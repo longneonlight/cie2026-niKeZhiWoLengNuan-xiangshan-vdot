@@ -1,7 +1,7 @@
 /* vdot.vv 基础功能测试（正数 / 负数 / 边界 / 混合 / vl 变体）
  *
  * 编码：funct6=111110 vm=1 | vs2 | vs1 | funct3=010 | vd | opcode=1010111
- *       vdot v3, v1, v2 = 0xFA20A1D7
+ *       vdot v3, v2, v1 = 0xFA20A1D7
  *
  * 语义：acc = Σ_{i<8} (int8)vs1[i] * (int8)vs2[i]（32 位回绕，题面 range(8)）
  *       vd[31:0] = acc，vd[127:32] = 0
@@ -54,7 +54,7 @@ static unsigned run_one(int vl, int *tail_ok) {
       "vle8.v v1, (%0)\n\t"
       "vle8.v v2, (%1)\n\t"
       "vsetvli t1, %3, e8, m1, ta, ma\n\t"   /* 只影响紧随其后的 vdot（而 vdot 不看 vl） */
-      ".word 0xFA20A1D7\n\t"        /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"        /* vdot v3, v2, v1 */
       "li t0, 16\n\t"
       "vsetvli t1, t0, e8, m1, ta, ma\n\t"
       "vse8.v v3, (%2)\n\t"

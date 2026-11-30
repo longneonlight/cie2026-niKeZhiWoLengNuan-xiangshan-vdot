@@ -1,0 +1,15 @@
+# VIMacU 逐拍统计 (由 VCD 直接读出, 非估算)
+# 源文件      : wave-vdot-800.vcd.gz
+# 统计脚本    : rtl/wave_burst.py
+# 信号        : clock, io_in_valid, io_out_valid, outIsVdot
+#
+采样拍数            : 201
+in_valid=1  的拍数  : 200  (99.5%)
+out_valid=1 的拍数  : 200  (99.5%)
+outIsVdot=1 的拍数  : 200  (99.5%)
+outIsVdot 上升沿数  : 1
+out_valid 连续段     : [200]
+out_valid 最长连续段 : 200 拍
+
+判据: in_valid 全高 => 每拍吃进一条 vdot (吞吐 1 条/拍);
+      out_valid 连续段长度 = 背靠背发射的条数。

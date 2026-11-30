@@ -2,7 +2,7 @@
 
 用途：不重跑 ~85 分钟的完整 emu 构建，直接对 `XiangShan/build/rtl/` 下**已生成**的
 Verilog 模块做实验，每轮 30~40 秒。定位 `vdot` 被判 illegal 就是靠它
-（见 `docs/19-decode-illegal-rootcause.md`）。
+（见 `docs/02-阶段二-设计与实现.md` 的 §3）。
 
 ## 两个测试台
 

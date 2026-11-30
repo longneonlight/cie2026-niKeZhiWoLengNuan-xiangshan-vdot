@@ -1,0 +1,12 @@
+side=base N=100 tag= rc=0 D=554 2026-11-30T19:08:41+08:00
+side=base N=0 tag= rc=0 D=92 2026-11-30T19:08:45+08:00
+side=vdot N=0 tag= rc=0 D=94 2026-11-30T19:09:09+08:00
+side=vdot N=100 tag= rc=0 D=255 2026-11-30T19:09:16+08:00
+side=base N=400 tag= rc=0 D=1754 2026-11-30T19:19:04+08:00
+side=base N=200 tag= rc=0 D=954 2026-11-30T19:19:05+08:00
+side=vdot N=400 tag= rc=0 D=543 2026-11-30T19:19:11+08:00
+side=vdot N=200 tag= rc=0 D=343 2026-11-30T19:19:39+08:00
+side=base N=800 tag=.rerun rc=0 D=3354 2026-11-30T19:26:37+08:00
+side=base N=800 tag= rc=0 D=3354 2026-11-30T19:26:40+08:00
+side=vdot N=800 tag=.rerun rc=0 D=943 2026-11-30T19:27:00+08:00
+side=vdot N=800 tag= rc=0 D=943 2026-11-30T19:27:08+08:00

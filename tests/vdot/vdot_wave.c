@@ -3,7 +3,7 @@
  * 目的：只跑一条 vdot，让波形窗口尽量小；结果经 UART 打印，便于确认跑对了。
  * 期望：vs1 = vs2 = 0x0101…01（16 字节），8 个 int8 乘积各为 1，结果 = 8 = 0x00000008。
  *
- * 编码：vdot v3, v1, v2 = 0xFA20A1D7（用 .word 嵌入，汇编器不认识自定义助记符）
+ * 编码：vdot v3, v2, v1 = 0xFA20A1D7（用 .word 嵌入，汇编器不认识自定义助记符）
  */
 #define UART_TX (*(volatile unsigned char *)0x40600004UL)
 
@@ -33,7 +33,7 @@ void kmain(void) {
       "li t2, 0x0101010101010101\n\t"
       "vmv.v.x v1, t2\n\t"
       "vmv.v.x v2, t2\n\t"
-      ".word 0xFA20A1D7\n\t"      /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"      /* vdot v3, v2, v1 */
       "vse8.v v3, (%0)\n\t"
       :
       : "r"(out)

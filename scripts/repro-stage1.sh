@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 阶段一复现：环境自检 → hello → vadd.vv → lane 隔离 → 机器码
 #
-# 对应文档：docs/08-stage1-vadd.md（§2 环境配置、§12 证据与复现）
+# 对应文档：docs/01-阶段一-向量加法执行过程.md（§2 环境配置、§12 证据与复现）
 #
 # 用法：
 #   bash scripts/repro-stage1.sh

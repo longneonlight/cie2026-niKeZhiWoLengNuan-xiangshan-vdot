@@ -4,7 +4,7 @@
  *   1. 作为 vdot.vv 语义的独立实现（与 RTL / NEMU 三方对照）
  *   2. 生成 tests/vectors/*.csv 的期望值
  *
- * 语义（唯一依据：赛题页面所附伪代码图，见 docs/01-semantics.md）：
+ * 语义（唯一依据：赛题页面所附伪代码图，见 docs/02-阶段二-设计与实现.md 的 §2）：
  *
  *     def vdot_vv(vs1, vs2, sew=8):
  *         result = 0

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 阶段三复现：协同仿真（difftest）→ 随机对拍 → 性能两组数字
 #
-# 对应文档：docs/34-stage3-explained.md（§4 功能验证、§5 性能、§8 复现）
+# 对应文档：docs/03-阶段三-协同仿真与性能.md（§4 功能验证、§5 性能、§10 复现）
 #
 # 用法：
 #   bash scripts/repro-stage3.sh          # 快速：定向 + 非法 + vstart（几分钟）

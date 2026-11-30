@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 阶段二复现：编码不撞车 → 反汇编核对 → 基础测试（功能 / 非法 / vstart）
 #
-# 对应文档：docs/33-stage2-explained.md（§1–§3 编码、§6 测试）
+# 对应文档：docs/02-阶段二-设计与实现.md（§1–§3 编码、§6 测试）
 #
 # 用法：
 #   bash scripts/repro-stage2.sh

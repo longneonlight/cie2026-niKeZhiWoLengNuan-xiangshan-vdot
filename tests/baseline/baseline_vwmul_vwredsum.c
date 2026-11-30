@@ -92,12 +92,12 @@ static unsigned read_v3(void) {
 }
 
 #ifdef WITH_VDOT
-/* vdot 内核：1 条指令（vdot v3, v1, v2） */
+/* vdot 内核：1 条指令（vdot v3, v2, v1） */
 static void kernel_vdot(void) {
   __asm__ volatile(
       "li t0, 8\n\t"
       "vsetvli t1, t0, e8, m1, ta, ma\n\t"
-      ".word 0xFA20A1D7\n\t"       /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"       /* vdot v3, v2, v1 */
       :
       :
       : "t0", "t1", "memory");

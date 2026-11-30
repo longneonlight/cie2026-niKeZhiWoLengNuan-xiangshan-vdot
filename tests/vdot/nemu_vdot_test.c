@@ -1,6 +1,6 @@
 /* NEMU 上的 vdot.vv 首次执行测试
  * 编码：funct6=111110 vm=1 vs2=2 vs1=1 funct3=010 vd=3 opcode=1010111
- *       = 0xFA20A1D7  (vdot v3, v1, v2)
+ *       = 0xFA20A1D7  (vdot v3, v2, v1)
  * 期望：a=b=[1..16] → sum(i^2) = 1496 = 0x000005D8
  */
 #define UART_TX (*(volatile unsigned char *)0x40600004UL)
@@ -37,7 +37,7 @@ void kmain(void) {
       "vsetvli t1, t0, e8, m1, ta, ma\n\t"
       "vle8.v v1, (%0)\n\t"
       "vle8.v v2, (%1)\n\t"
-      ".word 0xFA20A1D7\n\t"      /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"      /* vdot v3, v2, v1 */
       "vse8.v v3, (%2)\n\t"
       :
       : "r"(a), "r"(b), "r"(out)

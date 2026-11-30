@@ -1,3 +1,5 @@
+# [说明] 本日志是早期试错记录：当时 decode.h 新增的 pattern 是 funct6=110000，
+#        交付版定的是 funct6=111110（机器码 0xFA20A1D7）。正文保留原样，仅此说明。
 === stage3: vdot.vv on NEMU (first working run) ===
 2026-10-28T14:43:14+08:00
 

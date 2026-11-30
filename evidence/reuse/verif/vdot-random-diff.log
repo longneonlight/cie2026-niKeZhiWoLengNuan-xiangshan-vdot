@@ -1,0 +1,30 @@
+# A-group functional evidence (difftest) -- delivery RTL, vdot-only build
+# test       : vdot-random
+# emu        : /tmp/vdotonly-emu-notrace
+# emu sha256 : af3f2011b1149c4f3fd2ba305271f259d74636a3398a33ca80e4bf200e5243c2
+# emu note   : bit-identical (same BuildID) to /tmp/xs-vdotonly/build/emu @ 2026-11-30 18:12
+# prog       : /home/ubuntu/vdot-reuse/out/new-rtl/progs/vdot_random.bin
+# prog sha256: 2f243096d33e58bfaa7ce95d93b16804833dd22afecd572e8810d8d83f26ac56
+# ref        : /home/ubuntu/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+# stub       : /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin
+# cmd        : /tmp/vdotonly-emu-notrace -i /home/ubuntu/vdot-reuse/out/new-rtl/progs/vdot_random.bin -F /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin --diff /home/ubuntu/xs-env/NEMU/build/riscv64-nemu-interpreter-so -C 300000
+# date       : 2026-11-30T18:53:18+08:00
+# host       : ubuntu-virtual-machine
+#---------------------------------------------------------
+vdotonly-emu-notrace compiled at Nov 30 2026, 17:49:39
+Using simulated 32768B flash
+use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-reuse/out/new-rtl/progs/vdot_random.bin
+The reference model is /home/ubuntu/xs-env/NEMU/build/riscv64-nemu-interpreter-so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 12 bytes from file /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin to 0x0xf0000000[0m
+vdot.vv random tests: 100 cases, vl=1..16
+fails=0  checksum=1bd2ef2a
+RESULT: PASS
+# exit=143
+# NOTE: 全部用例已打印 RESULT: PASS 之后, 为让出 CPU 给并发进行的 trace 构建而人工 SIGTERM 终止;
+#       上方的 exit=143 即该人工终止(SIGTERM), 不是用例超时; 终止时程序已在 wfi 空转,
+#       功能性结论不受影响(所有用例结果已在此之前全部打印完毕).

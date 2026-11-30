@@ -17,6 +17,10 @@
 
 退出码：0 = 全部互斥；1 = 发现重叠（会打印前若干对）；2 = 找不到源码/解析失败
 
+运行记录（可复核的计数）：`evidence/decode-disjoint-20261130.txt`
+  源码树 = XiangShan @ 16ae9ddcd + rtl/final-diff/xiangshan-vdot.diff（干净基线，只加 VDOT_VV）
+  结果 = 467 条表项、108,811 对、0 处重叠；VDOT_VV 与其余 466 条比对，0 处重叠
+
 依赖：只读源码文本，不需要 mill、不需要编译。
 """
 import argparse

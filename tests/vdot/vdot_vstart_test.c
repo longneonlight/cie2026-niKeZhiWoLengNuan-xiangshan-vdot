@@ -72,7 +72,7 @@ static unsigned run_vstart(int vstart) {
       "vle8.v v1, (%0)\n\t"
       "vle8.v v2, (%1)\n\t"
       "csrw 0x008, %3\n\t"        /* vstart = vstart */
-      ".word 0xFA20A1D7\n\t"       /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"       /* vdot v3, v2, v1 */
       "csrw 0x008, zero\n\t"
       "li t0, 16\n\t"
       "vsetvli t1, t0, e8, m1, ta, ma\n\t"

@@ -1,0 +1,16 @@
+# C 组拍窗是怎么定的（实测, 非猜测）
+#
+# 程序 b-progs/wm-vdot-800.bin 里, 800 条 vdot.vv 是一条直线块:
+#   kernel = 0x80000078 .. 0x80000cf4   (objdump 确认 800 个 0xfa20a1d7)
+# 其后: fence / csrr mcycle / putc 打印 "D=943\n" / 最后停在 0x80000d74 的 wfi 死循环
+#
+# boot 极慢, 用 -C 扫 pc 得到 (notrace 构建, 与 trace 构建 RTL 相同、拍数一致):
+#   -C 8000  -> pc=0x1e6ab9dd353ea (boot 中)   instrCnt=3
+#   -C 8400  -> pc=0x80000032 (setup, 尚未进内核) instrCnt=146
+#   -C 8800  -> pc=0x80000520 (内核内, 第 ~298 条 vdot)
+#   -C 9200  -> pc=0x80000b5c (内核内, 第 ~697 条 vdot)
+#   -C10000  -> pc=0x80000d74 (已进 wfi 死循环), D=943
+# 推算内核执行区间 ~8500..9445 (D=943, 约 1.0 vdot/拍)
+#
+# 所以取窗口 [9000, 9200] (200 拍, 约 200 条 vdot 在动), 并令 -C 9400 收尾。
+# 若直接抓 [1500,2500] 之类会只拍到 boot, 波形里看不到 vdot。

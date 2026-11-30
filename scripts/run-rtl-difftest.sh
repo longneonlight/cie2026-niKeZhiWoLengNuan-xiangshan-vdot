@@ -1,6 +1,6 @@
 #!/bin/bash
 # 带 difftest 运行香山 RTL 仿真器
-# 关键：必须用 -F 指定 flash 存根，否则参考模型的 flash 内容会错位（见 docs/13-difftest-debug.md）
+# 关键：必须用 -F 指定 flash 存根，否则参考模型的 flash 内容会错位（见 docs/03-阶段三-协同仿真与性能.md 的 §2、§3）
 set -u
 
 REPO=${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}

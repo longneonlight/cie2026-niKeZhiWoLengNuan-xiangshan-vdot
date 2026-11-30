@@ -6,9 +6,9 @@ index e58f0797..ef36132b 100644
  #endif
  }
  
-+/* difftest API v2：直接接收 DUT 的 flash 镜像字节（而不是路径）。
-+ * 参考模型侧据此得到与 DUT 完全相同的 flash 内容，无需 -F，也不会有
-+ * CONFIG_FLASH_PRESET_CONTENT 残留导致的启动错位。 */
++/* difftest API v2: takes the DUT flash image bytes directly, instead of a path.
++ * the reference model therefore gets exactly the same flash contents as the DUT, with no -F and no
++ * boot misalignment caused by leftover CONFIG_FLASH_PRESET_CONTENT. */
 +void difftest_load_flash_v2(const void *flash_bin, size_t f_size){
 +#ifndef CONFIG_HAS_FLASH
 +  printf("nemu does not enable flash fetch!\n");
@@ -32,9 +32,9 @@ index 0b735a95..66df199f 100644
 +/**
 + * Load flash contents directly from memory (difftest API v2).
 + *
-+ * 与 load_flash_contents() 的区别：v1 只拿到"路径"，没有路径时回退到
-+ * CONFIG_FLASH_PRESET_CONTENT；v2 直接拿到 DUT 侧的 flash 镜像字节，
-+ * 与 DUT 完全一致，因此不需要 -F 也不会有预置内容残留。
++ * difference from load_flash_contents(): v1 receives only a path and falls back to
++ * CONFIG_FLASH_PRESET_CONTENT when no path is given; v2 receives the DUT flash image bytes,
++ * identical to the DUT, so no -F is needed and no preset content is left behind.
 + */
 +void load_flash_contents_from_mem(const void *src, size_t size) {
 +  assert(CONFIG_FLASH_SIZE <= 0x20000000UL);

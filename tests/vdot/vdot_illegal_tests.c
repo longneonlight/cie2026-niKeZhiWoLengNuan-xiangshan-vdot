@@ -1,6 +1,6 @@
 /* vdot.vv 非法指令条件测试
  *
- * 语义约定（见 docs/01-semantics.md）：
+ * 语义约定（见 docs/02-阶段二-设计与实现.md 的 §2）：
  *   SEW=e8、LMUL=1、vm=1 才是合法；其余组合必须报 illegal instruction。
  *
  * 做法：装一个最小 trap handler（记录 mcause、跳过 4 字节后 mret），

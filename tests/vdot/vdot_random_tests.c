@@ -113,7 +113,7 @@ static unsigned do_vdot(unsigned vl) {
       "vle8.v v2, (%1)\n\t"
       /* 再按参数设 vl —— vdot 不看 vl，这一步纯粹是为了验证「vl 不影响结果」 */
       "vsetvli t1, %3, e8, m1, ta, ma\n\t"
-      ".word 0xFA20A1D7\n\t"          /* vdot v3, v1, v2 */
+      ".word 0xFA20A1D7\n\t"          /* vdot v3, v2, v1 */
       "li t0, 16\n\t"
       "vsetvli t1, t0, e8, m1, ta, ma\n\t"
       "vse8.v v3, (%2)\n\t"

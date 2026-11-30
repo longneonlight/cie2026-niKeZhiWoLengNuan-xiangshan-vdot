@@ -1,3 +1,5 @@
+# [已作废] 第一版专用单元 VDotUnit 的模块级数字，交付版请用 evidence/synth/ltp-noff.txt 的 67,140 / 58
+# （下面的 VDotUnit.sv 来自第一版"新增专用单元"的构建，该单元未纳入交付；交付版复用 VIMac64b，没有这个文件）
 === Yosys 通用门级综合（2026-10-29 09:11）===
 工具：Yosys 0.9（Ubuntu 22.04 apt），流程：read_verilog -sv → synth -top X → stat
 说明：这是 generic gate 计数，不是工艺面积；只用来做“量级与构成”的对照。

@@ -1,0 +1,15 @@
+# 口径：本文件的 73,589 / 69,040 是 **含 FF** 的 cells 总数（Yosys stat 的 Number of cells）,
+#       与 ltp-noff.txt 的 71,599 / 67,140（**排 FF** 口径）不是一套，两者不要混用、不要相减。
+=== 整 FU 级综合（2026-11-21T09:40:24+08:00）===
+工具：Yosys 0.9 (git sha1 1979e0b)
+说明：Mgu.sv 用 flatten_mgu.py 把多维 net 声明拍平（语义等价，仅绕 Yosys 0.9 解析限制）
+
+=== [ship] synth VIMacU ===
+   Number of cells:                  0
+   Number of cells:              73589
+Longest topological path in VecDataSplitModule (length=0):
+
+=== [reuse] synth VIMacU ===
+   Number of cells:                  0
+   Number of cells:              69040
+Longest topological path in VecDataSplitModule (length=0):

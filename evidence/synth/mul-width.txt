@@ -1,0 +1,11 @@
+=== 16x16（现提交，CIRCT 生成）vs 8x8（等价改写） ===
+时间：2026-11-21T01:55:43+08:00  工具：Yosys 0.9 (git sha1 1979e0b)
+
+--- VDotUnit ---
+   Number of cells:               4887
+   Number of cells:               4887
+Longest topological path in VDotUnit (length=35):
+--- VDotUnit8 ---
+   Number of cells:               3966
+   Number of cells:               3966
+Longest topological path in VDotUnit8 (length=32):
