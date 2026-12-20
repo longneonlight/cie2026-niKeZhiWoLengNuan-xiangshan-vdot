@@ -1,72 +1,98 @@
-# 面向边缘 AI 推理的 vdot.vv 自定义指令（香山昆明湖 V2）
+# 面向边缘 AI 大语言模型推理的 RISC-V 自定义 `vdot` 指令设计与微架构优化（香山昆明湖 V2）
 
-2026CIE 全国 RISC-V 高水平创新及应用大赛 · 应用方向 · 参赛团队「你可知我冷暖」（陈炯、周振杨，武汉大学）
+**2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals_v6`）**  
+**参赛团队**：你可知我冷暖（陈炯、周振杨，武汉大学）
 
-在香山昆明湖 V2 的向量执行单元里新增一条自定义指令 **`vdot.vv`**（编码 `0xFA20A1D7`）：一条指令完成 8 个 int8 的乘加与归约，结果写回 `vd[31:0]`，高 96 位清零，32 位回绕。同时把 NEMU 扩展成能执行这条指令的参考模型，用它和 RTL 做逐指令协同仿真。
+在国产开源高性能处理器“香山”昆明湖 V2 上，**不新增一颗硬件乘法器**，复用既有 `VIMacU` 双 64×64 Booth 乘法阵列与单共享参数化 32 位 3:2 CSA 归约树，在 **关键路径逻辑深度 +0（严格 58 级）** 的前提下，100% 合规实现赛题标准 **`vdot.vv`**（`0xFA20A1D7`），并按 **方案 A（`hasVdotExt` 编译期独立开关）** 扩展面向边缘 LLM 推理的 5 指令家族与 **`SEW=8/16` 双精度满载多态**，完成从 NEMU difftest、45nm Nangate45 PPA/ABC 静态时序到真实边缘 LLM W8A8 Linear GEMV 与 Self-Attention `Q·K^T` 的全栈闭环。
 
 ---
 
-## 三份文档
+## 一、怎么读本仓库（推荐阅读顺序）
 
-| 阶段 | 文档 | 内容 |
+本仓库同时完整保留了 **总决赛最终定稿（`finals/`，推荐优先阅读）** 与 **选拔赛三阶段原始归档（根目录 `docs/`、`rtl/`、`nemu/`、`tests/`、`evidence/`）**。
+
+### 1. 评委 3 分钟速览（推荐入口）
+1. **14 页总决赛答辩 PPT（含 5 张 300-DPI 图表与逐页备注）**：  
+   [`finals/deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](finals/deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（源文件同目录 `.pptx`）
+2. **总决赛核心技术升级报告（微架构、45nm PPA、验证与边缘 LLM 实测）**：  
+   [`finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf)（同目录 `.md`）
+3. **单一数值来源表（全仓所有指标以此为准）**：  
+   [`finals/docs/数值表-总决赛版.md`](finals/docs/数值表-总决赛版.md)
+
+### 2. 对照官方 100 分评审表逐阶段审阅
+| 评审阶段 | 推荐文档 | 核心内容 |
 |---|---|---|
-| 一 | [`docs/01-阶段一-向量加法执行过程.md`](docs/01-阶段一-向量加法执行过程.md) | 环境配置、`vadd.vv` 从译码到写回的完整流水、波形读数 |
-| 二 | [`docs/02-阶段二-设计与实现.md`](docs/02-阶段二-设计与实现.md) | 编码选型、语义、微架构、RTL 改动、基础测试 |
-| 三 | [`docs/03-阶段三-协同仿真与性能.md`](docs/03-阶段三-协同仿真与性能.md) | difftest 两侧对齐、flash 注入、功能验证、性能与结构量化、波形 |
+| **阶段一**（15 分） | [`docs/01-阶段一-向量加法执行过程.md`](docs/01-阶段一-向量加法执行过程.md)（含 `.pdf`） | 香山环境部署、`vadd.vv` 端到端流水线拆解、lane 隔离实验与逐拍波形 |
+| **阶段二**（20 分） | [`finals/docs/02-阶段二-设计与实现.md`](finals/docs/02-阶段二-设计与实现.md) | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
+| **阶段三**（25 分） | [`finals/docs/03-阶段三-协同仿真与性能.pdf`](finals/docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
+| **总决赛深化**（可行/探索/创新 40 分） | [`finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v6` 单共享 32 位 CSA（58 级 +0）、操作数隔离、`SEW=8/16` 多态 5 指令家族、45nm ABC `stime`、公平 4 行分块强 RVV 与边缘 LLM GEMV/Attention 闭环 |
+| **答辩辅助** | [`finals/docs/答辩讲稿-总决赛版.md`](finals/docs/答辩讲稿-总决赛版.md) / [`评委高频追问QA备忘录.md`](finals/docs/评委高频追问QA备忘录.md) | 9–10 分钟逐页讲稿与 8 道高频技术追问定量答复 |
 
-每份文档都有同名的 `.pdf`。
+### 3. 按关注点直达代码与实测证据
+- **看 RTL / NEMU 硬件改动**：[`finals/patches/xiangshan-vdot-finals-v6.diff`](finals/patches/xiangshan-vdot-finals-v6.diff)、[`VdotOpcode.scala`](finals/patches/VdotOpcode.scala)、[`yunsuan-vdfull.diff`](finals/patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`nemu-vdot-finals-v6.diff`](finals/patches/nemu-vdot-finals-v6.diff)
+- **看通用内联宏、测试与边缘 LLM 基准源码**：[`finals/code/include/vdot_intrinsics.h`](finals/code/include/vdot_intrinsics.h)、[`finals/code/tests/`](finals/code/tests/)、[`finals/code/bench/`](finals/code/bench/)
+- **看原始验证与 45nm PPA 证据**：[`finals/evidence/`](finals/evidence/)（含 `ppa5_3pt.json`、`ppa5_final_*.txt` 及全部 `v6_*.summary.txt` / `v5_*.summary.txt`）与 5 张 300-DPI 图表 [`finals/charts/`](finals/charts/)
 
 ---
 
-## 关键结论
+## 二、核心实测结论一览（`finals_v6`）
 
-| 项 | 数值 | 出处 |
+| 维度 | 核心指标 | 实测结果（`emu-finals-v6` + `nemu-finals-v5.so`） |
 |---|---|---|
-| 编码 | `vdot.vv vd, vs2, vs1` = `0xFA20A1D7`（`funct6=111110`、`vm=1`、`funct3=010`、`opcode=1010111`；`vmul.vv v3,v2,v1` = `0x9620A1D7`，低 24 位相同） | 文档二 §1 |
-| 语义 | `vd[31:0] = Σ(int8 vs1[i] × int8 vs2[i])`，`i` 取 0..7，`vl` 不参与 | 文档二 §2 |
-| 性能 | baseline **4.000 拍/轮** vs vdot **1.000 拍/轮** = **4.00×**（最小单块 + `fence` 夹 `mcycle`，扫 N=0/100/200/400/800，用 200/400/800 三点拟合，两侧 R²=1.000000） | 文档三 §5 |
-| FU 输入到输出 | **2 拍**（波形 t=8318 进、t=8320 出） | 文档三 §8 |
-| 验证 | **116 次执行**（9 定向 + 4 非法 + 3 vstart + 100 随机），随机三方 checksum 一致 | 文档三 §4 |
-| 结构 | 整核 Yosys 通用门级：独立点积单元版 **71,599** → 复用版 **67,140**，净 **−4,459** 门；最长组合路径 **58 级**（两版相同） | 文档三 §6 |
+| **指令与编码** | 赛题标准 + 方案 A 4 条扩展 | `vdot.vv` (`0xFA20A1D7`, 严格 `SEW=8`) + `vdot.acc` / `vdot16` (`SEW=8/16`) / `vdot16.acc` (`SEW=8/16`) / `vdot2` (`0x15`, 全避让 `Zvdot4a8i`)；**471 条译码表项（110,685 对）0 冲突** |
+| **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) | Baseline **58 级** → Contest-Min **58 级 (+0)** → `finals_v6` **58 级 (+0)**；零新增乘法器，单共享参数化 32 位 CSA 树 + 操作数隔离 + 单级 2:1 输出 Mux |
+| **45nm 标准单元 PPA** | Nangate 45nm + ABC `stime`（`VIMacU` 单执行单元级） | Baseline：`81,328 µm²` / `1.517 ns` (`659 MHz`)<br>Contest-Min：`82,518 µm²` (**`+1.46%`**) / `1.644 ns` (`608 MHz`)<br>`finals_v6`：`94,054 µm²` (**`+15.65%` FU，整核 `<0.5%`**) / **`1.662 ns` (`602 MHz`)** |
+| **软硬件协同验证** | 香山 RTL + NEMU difftest | **363 项主家族 + 既有 `VIMacU` 交错回归**（含 CSA 进位保留对抗反例 `0x00014080`，62,344 指令 0 失配）+ **110 项 `SEW=16` 多态 difftest**（24,916 指令 0 失配）+ **16 项纯净陷阱** + 原赛题 **116 项** = **605 项全绿** |
+| **L1 峰值与 RAW** | `N=200/400/800` 拟合（`R²=1.000000`）+ 800 连发波形 | 赛题峰值 **4.00×**（`4.000` vs `1.000` 拍/轮，FU 延迟 2 拍）；`vdot16` 达 **16 MACs/拍**；背靠背 `vdot*.acc` RAW 环路精确 **7.000 拍**（4 路隐藏至 `1.750` 拍） |
+| **L2 长内积** | `K=1024`（1,024 MACs，含访存） | `vdot16.acc`（`366` 拍）相对强 RVV（`699` 拍）**1.91×**、相对题面 `vdot.vv`（`1,020` 拍）**2.79×**、相对标量（`2,085` 拍）**5.70×** |
+| **L3 边缘 LLM GEMV** | W8A8 Linear `32×256`（公平 4 行分块强 RVV + 热 Cache） | `vdot16.acc`（`1,578` 拍，**5.19 MAC/拍**）相对公平 4 行强 RVV（`3,655` 拍）**2.32×**、相对题面 `vdot.vv`（`7,054` 拍）**4.47×**、相对标量（`16,222` 拍）**10.28×**（指令压缩 **26.8×**） |
+| **L3 Self-Attention** | `Q·K^T` `32×128`（公平 4 行分块强 RVV + 热 Cache） | `vdot16.acc`（`975` 拍，**4.20 MAC/拍**）相对公平 4 行强 RVV（`2,055` 拍）**2.11×**、相对标量（`8,311` 拍）**8.52×** |
 
 ---
 
-## 目录
+## 三、仓库目录导航
 
 ```plain
-docs/       三份阶段文档（md + pdf）
-tests/      测试程序：定向、非法、随机、性能、基线、flash 存根
-scripts/    复现脚本：provision-2204.sh、repro-stage1/2/3.sh、run-all.sh
-evidence/   回归日志、性能、综合、波形窗口（vcd.gz）与逐拍记录
-rtl/        波形时序分析、译码表互斥检查
-nemu/       NEMU 参考模型的两份补丁
-ref/        点积的独立 C 参考实现
+finals/                 【总决赛定稿 finals_v6 — 推荐优先阅读】
+  ├── deck/             14 页总决赛答辩 PPT（.pptx + .pdf）与生成脚本
+  ├── docs/             总决赛技术升级报告（04）、修订版 02/03、数值表、答辩讲稿、Q&A 备忘录
+  ├── patches/          洁净补丁：xiangshan-vdot-finals-v6.diff、VdotOpcode.scala、yunsuan-vdfull.diff、nemu-vdot-finals-v6.diff
+  ├── code/             通用内联宏 vdot_intrinsics.h、全部 v5/v6 测试与公平 L1/L2/L3 基准、45nm PPA+ABC stime 脚本
+  ├── charts/           5 张 300-DPI 论文级配图（架构图、L2/L3 加速比、Roofline、流水线波形、45nm PPA）
+  └── evidence/         45nm 三点消融结果（ppa5_3pt.json / ppa5_final_*.txt）与全部 v6/v5 实测日志摘要
+
+docs/                   选拔赛三阶段原始归档文档（01/02/03 md + pdf）
+rtl/                    选拔赛 RTL 补丁、波形分析脚本与译码互斥检查
+nemu/                   选拔赛 NEMU 补丁（vdot.patch + difftest-flash-v2.patch）
+tests/                  选拔赛测试与基准程序（定向、非法、随机、wave_min、flash 存根）
+scripts/                选拔赛一键复现脚本（repro-stage1/2/3.sh、check-decode-disjoint.py、run-all.sh）
+evidence/               选拔赛原始回归、波形窗口（vcd.gz）与综合证据
+ref/                    点积独立 C 参考实现
 ```
 
 ---
 
-## 复现
+## 四、复现方法
 
-环境：Ubuntu 22.04，Verilator 5.x，JDK 17，RISC-V 交叉工具链。搭建步骤见文档一 §2，或直接跑 `scripts/provision-2204.sh`。
+环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），RISC-V 交叉工具链（`riscv64-linux-gnu-gcc`）。
 
 ```bash
-# 工作区位置按自己的环境设；脚本也会自动读取 xs-env 的 setup.sh 导出的
-# NOOP_HOME / NEMU_HOME，都取不到时退回 $HOME/XiangShan、$HOME/NEMU
-export XIANGSHAN_DIR=${XIANGSHAN_DIR:-$HOME/XiangShan}
-export NEMU_DIR=${NEMU_DIR:-$HOME/NEMU}
+# 1. 选拔赛三阶段一键复现（默认读取 NOOP_HOME / NEMU_HOME）
+bash scripts/repro-stage1.sh
+bash scripts/repro-stage2.sh
+bash scripts/repro-stage3.sh full
 
-bash scripts/repro-stage1.sh          # 环境自检 → hello → vadd 双端比对 → lane 隔离
-bash scripts/repro-stage2.sh          # 译码互斥 → 反汇编核对 → 基础测试
-bash scripts/repro-stage3.sh          # 协同仿真 9 例 + 非法 4 条 + vstart 3 条
-bash scripts/repro-stage3.sh full     # 再加 100 组随机三方对拍与性能
+# 2. 总决赛 finals_v6 补丁与验证
+#    在 XiangShan (base 16ae9ddcd) 上应用 finals/patches/xiangshan-vdot-finals-v6.diff、
+#    VdotOpcode.scala 与 yunsuan-vdfull.diff，在 NEMU 上应用 nemu-vdot-finals-v6.diff
+python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
+bash finals/code/synth/run_ppa5_buffered.sh finals_v6 "$NOOP_HOME/build/rtl/VIMacU.sv"
 ```
-
-每个脚本都会把原始日志写进 `evidence/` 下对应目录。
 
 ---
 
-## 三条限制
+## 五、口径与边界说明
 
-1. **没有工艺面积**。环境里没有 PDK 与标准单元库，71,599 / 67,140 是**整核** Yosys 通用门级综合的等效门数，不是某个工艺下的面积。
-2. **没有时序收敛证明**。没做 STA，不主张 Fmax；2 拍是 FU 的流水级数，波形实测。
-3. **异常类用例只在 RTL 侧判定**。本套 difftest 在指令触发 trap 时两侧不同步（`ecall` 与全零指令做对照同样失配，见 `evidence/final8/trap-diff-control.txt`），因此 `vm=0` / `vsew=e16` / `vlmul=m2` 与 `vstart≠0` 都按 RTL 的 `mcause` 判定。
+1. **PPA 口径明确为 `VIMacU` 单执行单元级**：综合顶层为 `-top VIMacU -flatten`，45nm 映射采用开源 `NangateOpenCellLibrary_typical.lib`（`buffer; upsize; dnsize; topo; stime`，`WireLoad = "none"`，为综合后逻辑延迟估算，未含后端布线寄生）。
+2. **Trap 路径验证口径**：香山 difftest 在异常陷入（trap）时与 NEMU 参考模型对 `mcause/mepc/mtval` 存在已知同步机制差异（`ecall` 对照同样失配，见 `evidence/final8/trap-diff-control.txt`），因此 16 项非法/`vstart` 陷阱用例在纯净 RTL 环境下通过自检 `mcause=2` 验证；全部 473 项普通路径用例（`363` 主家族回归 + `110` `SEW=16`）均通过逐指令 NEMU difftest 0 失配验证。
+3. **编译期双开关隔离**：`Parameters.scala` 中 `hasVdot` 与 `hasVdotExt` 可独立关断；关闭时译码表自动过滤对应表项落回非法指令，硬件侧不例化任何归约逻辑。
