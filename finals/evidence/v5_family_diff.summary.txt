@@ -1,3 +1,9 @@
+emu-finals-v5 compiled at Dec 20 2026, 14:13:58
+Using simulated 32768B flash
+use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/test_vdot_family_diff_v5.bin
+The reference model is /home/ubuntu/bin/nemu-finals-v5.so
 === CIE2026 Finals vdot-family + VIMacU regression (difftest) ===
 TOTAL_CHECKS=361 FAILS=0 CKSUM=df5e34df
 RESULT: PASS

@@ -1,0 +1,6 @@
+TAG=baseline
+GENERIC_CELLS=63768
+GENERIC_LTP_NOFF=58
+NANGATE45_CELLS=71725
+NANGATE45_AREA_UM2=81328.170000
+NANGATE45_STA=ABC: WireLoad = "none"  Gates =  69885 ( 14.1 %)   Cap =  3.7 ff (  0.7 %)   Area =    73004.50 ( 94.8 %)   Delay =  1516.96 ps  (  0.7 %)               

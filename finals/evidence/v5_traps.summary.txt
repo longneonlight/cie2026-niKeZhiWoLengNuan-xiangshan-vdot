@@ -1,3 +1,9 @@
+emu-finals-v5 compiled at Dec 20 2026, 14:13:58
+Using simulated 32768B flash
+use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/test_vdot_traps_clean_v5.bin
+=== Clean trap test (no mnstatus CSR) ===
 === Clean trap test (no mnstatus CSR) ===
 TRAP_CHECKS=16 FAILS=0
 RESULT: PASS

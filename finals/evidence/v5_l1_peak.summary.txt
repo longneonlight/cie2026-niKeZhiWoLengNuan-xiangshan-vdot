@@ -1,3 +1,9 @@
+emu-finals-v5 compiled at Dec 20 2026, 14:13:58
+Using simulated 32768B flash
+use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/bench_l1_peak_v5.bin
+=== L1 Peak Throughput & RAW Latency Sweep ===
 === L1 Peak Throughput & RAW Latency Sweep ===
 L1_base_contest: N200=886 N400=1686 N800=3286
 L1_vdot_indep: N200=270 N400=470 N800=870

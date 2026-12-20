@@ -33,19 +33,20 @@ for i in $(seq 1 10); do
   done
 done
 
-# Generic synth + ltp -noff
-yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; stat; ltp -noff" \
+# 1. Generic synth + ltp -noff + write BLIF (with native .latch for ABC STA!)
+yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; stat; ltp -noff; write_blif $WORK/comb.blif" \
   > "$OUT/ppa5_generic_${TAG}.log" 2>&1
 GEN_CELLS=$(grep -E "Number of cells:" "$OUT/ppa5_generic_${TAG}.log" | tail -1 | awk '{print $NF}')
 GEN_LTP=$(grep -E "Longest topological" "$OUT/ppa5_generic_${TAG}.log" | tail -1 | sed 's/.*length=\([0-9]*\).*/\1/')
 
-# Nangate45 standard-cell map + write_blif -gates + real ABC stime!
-yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; dfflibmap -liberty $LIB_PDK; abc -liberty $LIB_PDK; clean; stat -liberty $LIB_PDK; write_blif -gates $WORK/mapped.blif" \
+# 2. Full Nangate45 standard-cell area (comb + seq DFFs)
+yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; dfflibmap -liberty $LIB_PDK; abc -liberty $LIB_PDK; clean; stat -liberty $LIB_PDK" \
   > "$OUT/ppa5_n45_${TAG}.log" 2>&1
 N45_CELLS=$(grep -E "Number of cells:" "$OUT/ppa5_n45_${TAG}.log" | tail -1 | awk '{print $NF}')
 N45_AREA=$(grep -E "Chip area for module" "$OUT/ppa5_n45_${TAG}.log" | tail -1 | awk '{print $NF}')
 
-yosys-abc -c "read_lib $LIB_PDK; read_blif $WORK/mapped.blif; stime" \
+# 3. Real ABC Static Timing Analysis (reg-to-reg Delay in ps -> ns & Fmax MHz!)
+yosys-abc -c "read_lib $LIB_PDK; read_blif $WORK/comb.blif; strash; map; stime" \
   > "$OUT/ppa5_sta_${TAG}.log" 2>&1 || true
 STA_LINE=$(grep -iE "Delay =" "$OUT/ppa5_sta_${TAG}.log" | tail -1 || true)
 

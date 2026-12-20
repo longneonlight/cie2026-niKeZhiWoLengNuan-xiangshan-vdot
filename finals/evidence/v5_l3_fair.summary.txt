@@ -1,0 +1,12 @@
+emu-finals-v5 compiled at Dec 20 2026, 14:13:58
+Using simulated 32768B flash
+use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/bench_l3_fair_v5.bin
+=== L3 FAIR (Warm Cache + 4-Row Tiled Strong RVV) GEMV 32x256 ===
+=== L3 FAIR (Warm Cache + 4-Row Tiled Strong RVV) GEMV 32x256 ===
+GEMV_rvv_4row   cyc=3698 inst=3166 OK
+GEMV_vdot8      cyc=7302 inst=10504 OK
+GEMV_vdot8_acc  cyc=2894 inst=4540 OK
+GEMV_vdot16_acc cyc=1571 inst=2364 OK
+=== L3 FAIR (Warm Cach

@@ -1,0 +1,6 @@
+TAG=contest_min
+GENERIC_CELLS=64994
+GENERIC_LTP_NOFF=58
+NANGATE45_CELLS=73257
+NANGATE45_AREA_UM2=82517.988000
+NANGATE45_STA=ABC: WireLoad = "none"  Gates =  71417 ( 14.3 %)   Cap =  3.7 ff (  0.8 %)   Area =    74194.31 ( 94.4 %)   Delay =  1643.54 ps  (  1.0 %)               
