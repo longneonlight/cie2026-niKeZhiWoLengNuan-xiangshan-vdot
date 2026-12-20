@@ -1,0 +1,23 @@
+diff --git a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+index 16864ed..1882173 100644
+--- a/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
++++ b/src/main/scala/yunsuan/vector/vectorIMAC/VIMac64b.scala
+@@ -26,6 +26,10 @@ class VIMac64b extends Module {
+     val isFixP = Input(Bool())
+ 
+     val vd = Output(UInt(64.W))
++    /** 2026 CIE 实验：把内部 128 位乘积寄存器 walOut 直接引出（8 个 16 位乘积）。
++      * 供 vdot16 使用；对既有指令无影响（只是多一个输出端口）。
++      */
++    val vdFull = Output(UInt(128.W))
+     val vxsat = Output(UInt(8.W))
+   })
+ 
+@@ -292,5 +296,6 @@ class VIMac64b extends Module {
+   }
+ 
+   io.vd := Mux(isFixPS2, vdFixP.asUInt, Mux(isSubS2, VecInit(adderChainOut).asUInt, vdS2))
++  io.vdFull := walOut
+   io.vxsat := Mux(isFixPS2, vxsat, 0.U)
+ }
+\ No newline at end of file

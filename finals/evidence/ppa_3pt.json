@@ -1,0 +1,5 @@
+{
+  "baseline":    {"gen_cells": 63769, "gen_ltp": 58, "n45_cells": 55265, "n45_area": 69009.710, "n45_ltp": 58},
+  "contest_min": {"gen_cells": 64996, "gen_ltp": 58, "n45_cells": 56185, "n45_area": 70056.686, "n45_ltp": 58},
+  "finals_v4":   {"gen_cells": 70571, "gen_ltp": 59, "n45_cells": 62127, "n45_area": 81158.196, "n45_ltp": 59}
+}

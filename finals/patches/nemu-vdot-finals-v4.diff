@@ -1,0 +1,206 @@
+diff --git a/src/cpu/difftest/ref.c b/src/cpu/difftest/ref.c
+index e58f0797..7aec2165 100644
+--- a/src/cpu/difftest/ref.c
++++ b/src/cpu/difftest/ref.c
+@@ -91,6 +91,18 @@ void difftest_load_flash(void *flash_bin, size_t f_size){
+ #endif
+ }
+ 
++/* difftest API v2: takes the DUT flash image bytes directly, instead of a path.
++ * the reference model therefore gets exactly the same flash contents as the DUT, with no -F and no
++ * boot misalignment caused by leftover CONFIG_FLASH_PRESET_CONTENT. */
++void difftest_load_flash_v2(const void *flash_bin, size_t f_size){
++#ifndef CONFIG_HAS_FLASH
++  printf("nemu does not enable flash fetch!\n");
++#else
++  extern void load_flash_contents_from_mem(const void *src, size_t size);
++  load_flash_contents_from_mem(flash_bin, f_size);
++#endif
++}
++
+ void difftest_set_ramsize(size_t ram_size){
+   // should be called before difftest_init()
+ #ifdef CONFIG_USE_MMAP
+diff --git a/src/device/flash.c b/src/device/flash.c
+index 0b735a95..d6220951 100644
+--- a/src/device/flash.c
++++ b/src/device/flash.c
+@@ -75,6 +75,28 @@ void load_flash_contents(const char *flash_img) {
+   }
+ }
+ 
++/**
++ * Load flash contents directly from memory (difftest API v2).
++ *
++ * difference from load_flash_contents(): v1 receives only a path and falls back to
++ * CONFIG_FLASH_PRESET_CONTENT when no path is given; v2 receives the DUT flash image bytes,
++ * identical to the DUT, so no -F is needed and no preset content is left behind.
++ */
++void load_flash_contents_from_mem(const void *src, size_t size) {
++  assert(CONFIG_FLASH_SIZE <= 0x20000000UL);
++  void *ret = mmap((void *)flash_base, CONFIG_FLASH_SIZE, PROT_READ | PROT_WRITE,
++    MAP_ANONYMOUS | MAP_PRIVATE | MAP_FIXED, -1, 0);
++  if (ret != flash_base) {
++    perror("mmap");
++    assert(0);
++  }
++  size_t n = size > CONFIG_FLASH_SIZE ? CONFIG_FLASH_SIZE : size;
++  if (src != NULL && n > 0) {
++    memcpy((void *)flash_base, src, n);
++  }
++  Log("load flash from DUT via difftest_load_flash_v2: %zu bytes", n);
++}
++
+ uint8_t* get_flash_base() {
+   return flash_base;
+ }
+diff --git a/src/isa/riscv64/include/isa-all-instr.h b/src/isa/riscv64/include/isa-all-instr.h
+index 2f18ca17..b35931d3 100644
+--- a/src/isa/riscv64/include/isa-all-instr.h
++++ b/src/isa/riscv64/include/isa-all-instr.h
+@@ -201,7 +201,7 @@
+   f(vfwsub) f(vfwredosum) f(vfwadd_w) f(vfwsub_w) \
+   f(vfwmul) f(vfwmacc) f(vfwnmacc) f(vfwmsac) f(vfwnmsac) \
+   f(vandn) f(vbrev_v) f(vbrev8_v) f(vrev8_v) f(vclz_v) f(vctz_v) \
+-  f(vrol) f(vror) f(vwsll) f(vcpop_v)
++  f(vrol) f(vror) f(vwsll) f(vdot) f(vdot_acc) f(vdot16) f(vdot16_acc) f(vdot2) f(vcpop_v)
+ #else // CONFIG_RVV
+ #define VECTOR_INSTR_TERNARY(f)
+ #endif // CONFIG_RVV
+diff --git a/src/isa/riscv64/instr/rvv/decode.h b/src/isa/riscv64/instr/rvv/decode.h
+index ee7618e0..ee69a44e 100644
+--- a/src/isa/riscv64/instr/rvv/decode.h
++++ b/src/isa/riscv64/instr/rvv/decode.h
+@@ -316,6 +316,11 @@ def_THelper(vopmvv) {
+     return EXEC_ID_inv;
+   }
+   def_INSTR_TAB("000000 ? ????? ????? ??? ????? ????? ??", vredsum);
++  def_INSTR_TAB("111110 1 ????? ????? 010 ????? ????? ??", vdot);
++  def_INSTR_TAB("111001 1 ????? ????? 010 ????? ????? ??", vdot_acc);
++  def_INSTR_TAB("101110 1 ????? ????? 010 ????? ????? ??", vdot16);
++  def_INSTR_TAB("010110 1 ????? ????? 010 ????? ????? ??", vdot16_acc);
++  def_INSTR_TAB("101100 1 ????? ????? 010 ????? ????? ??", vdot2);
+   def_INSTR_TAB("000001 ? ????? ????? ??? ????? ????? ??", vredand);
+   def_INSTR_TAB("000010 ? ????? ????? ??? ????? ????? ??", vredor);
+   def_INSTR_TAB("000011 ? ????? ????? ??? ????? ????? ??", vredxor);
+diff --git a/src/isa/riscv64/instr/rvv/vcompute.h b/src/isa/riscv64/instr/rvv/vcompute.h
+index 2bcb6aae..e67d8db2 100644
+--- a/src/isa/riscv64/instr/rvv/vcompute.h
++++ b/src/isa/riscv64/instr/rvv/vcompute.h
+@@ -1352,4 +1352,116 @@ def_EHelper(vwsll) {
+   ARITH_WIDE(SLL, UNSIGNED)
+ }
+ 
++
++// 2026 CIE custom vdot instruction family (vdot.vv / vdot.acc.vv / vdot16.vv / vdot16.acc.vv / vdot2.vv)
++static inline bool vdot_check_legal(Decode *s) {
++  require_vector(true);
++  if (vtype->vsew != 0 || vtype->vlmul != 0 || ((s->isa.instr.val >> 25) & 1) == 0 || vstart->val != 0) {
++    longjmp_exception(EX_II);
++    return false;
++  }
++  return true;
++}
++
++static inline int32_t vdot_range_sum(int vs1, int vs2, int start, int count) {
++  int32_t acc = 0;
++  for (int idx = start; idx < start + count; idx++) {
++    rtlreg_t ra = 0, rb = 0;
++    get_vreg(vs1, idx, &ra, 0, 0, 1, 1);
++    get_vreg(vs2, idx, &rb, 0, 0, 1, 1);
++    int8_t a = (int8_t)(int64_t)ra;
++    int8_t b = (int8_t)(int64_t)rb;
++    acc += (int32_t)a * (int32_t)b;
++  }
++  return acc;
++}
++
++static inline uint32_t vdot_read_vd32(int vd) {
++  uint32_t old = 0;
++  for (int b = 0; b < 4; b++) {
++    rtlreg_t rb = 0;
++    get_vreg(vd, b, &rb, 0, 0, 0, 1);
++    old |= ((uint32_t)(uint8_t)rb) << (8 * b);
++  }
++  return old;
++}
++
++static inline void vdot_write_vd32_zero_hi(int vd, uint32_t val) {
++  for (int b = 0; b < 4; b++) {
++    set_vreg(vd, b, (val >> (8 * b)) & 0xff, 0, 0, 1);
++  }
++  for (int b = 4; b < VLEN / 8; b++) {
++    set_vreg(vd, b, 0, 0, 0, 1);
++  }
++  vp_set_dirty();
++}
++
++def_EHelper(vdot) {
++  vdot_check_legal(s);
++  uint32_t res = (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 0, 8);
++  vdot_write_vd32_zero_hi(id_dest->reg, res);
++}
++
++def_EHelper(vdot_acc) {
++  vdot_check_legal(s);
++  uint32_t old = vdot_read_vd32(id_dest->reg);
++  uint32_t res = old + (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 0, 8);
++  vdot_write_vd32_zero_hi(id_dest->reg, res);
++}
++
++static inline bool vdot16_check_legal(Decode *s) {
++  require_vector(true);
++  if ((vtype->vsew != 0 && vtype->vsew != 1) || vtype->vlmul != 0 || ((s->isa.instr.val >> 25) & 1) == 0 || vstart->val != 0) {
++    longjmp_exception(EX_II);
++    return false;
++  }
++  return true;
++}
++
++static inline int32_t vdot16_e16_sum(int vs1, int vs2) {
++  int32_t acc = 0;
++  for (int idx = 0; idx < 8; idx++) {
++    rtlreg_t ra = 0, rb = 0;
++    get_vreg(vs1, idx, &ra, 1, 0, 1, 1);
++    get_vreg(vs2, idx, &rb, 1, 0, 1, 1);
++    int16_t a = (int16_t)(int64_t)ra;
++    int16_t b = (int16_t)(int64_t)rb;
++    acc += (int32_t)a * (int32_t)b;
++  }
++  return acc;
++}
++
++def_EHelper(vdot16) {
++  vdot16_check_legal(s);
++  uint32_t res = (vtype->vsew == 1)
++    ? (uint32_t)vdot16_e16_sum(id_src1->reg, id_src2->reg)
++    : (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 0, 16);
++  vdot_write_vd32_zero_hi(id_dest->reg, res);
++}
++
++def_EHelper(vdot16_acc) {
++  vdot16_check_legal(s);
++  uint32_t old = vdot_read_vd32(id_dest->reg);
++  uint32_t dot = (vtype->vsew == 1)
++    ? (uint32_t)vdot16_e16_sum(id_src1->reg, id_src2->reg)
++    : (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 0, 16);
++  vdot_write_vd32_zero_hi(id_dest->reg, old + dot);
++}
++
++def_EHelper(vdot2) {
++  vdot_check_legal(s);
++  uint32_t lo = (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 0, 8);
++  uint32_t hi = (uint32_t)vdot_range_sum(id_src1->reg, id_src2->reg, 8, 8);
++  for (int b = 0; b < 4; b++) {
++    set_vreg(id_dest->reg, b, (lo >> (8 * b)) & 0xff, 0, 0, 1);
++  }
++  for (int b = 0; b < 4; b++) {
++    set_vreg(id_dest->reg, 4 + b, (hi >> (8 * b)) & 0xff, 0, 0, 1);
++  }
++  for (int b = 8; b < VLEN / 8; b++) {
++    set_vreg(id_dest->reg, b, 0, 0, 0, 1);
++  }
++  vp_set_dirty();
++}
++
+ #endif // CONFIG_RVV

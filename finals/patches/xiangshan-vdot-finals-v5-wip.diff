@@ -1,0 +1,357 @@
+diff --git a/src/main/scala/xiangshan/Parameters.scala b/src/main/scala/xiangshan/Parameters.scala
+index 40b33dfce..6f243d22a 100644
+--- a/src/main/scala/xiangshan/Parameters.scala
++++ b/src/main/scala/xiangshan/Parameters.scala
+@@ -357,6 +357,10 @@ case class XSCoreParameters
+   softPTWDelay: Int = 1,
+   hasMbist: Boolean = false,
+   hasSramCtl: Boolean = false,
++  // 2026 CIE 自定义向量点积指令 vdot.vv（见 docs/02-vdot-design.md）。
++  // 关掉时：译码表摘掉 VDOT_VV 表项（落回非法），且 VIMacU 不再例化任何归约树逻辑 —— 零面积开销。
++  hasVdot: Boolean = true,
++  hasVdotExt: Boolean = true,
+ ){
+   def ISABase = "rv64i"
+   def ISAExtensions = Seq(
+diff --git a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+index 5b1419eaa..7aa43eb95 100644
+--- a/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
++++ b/src/main/scala/xiangshan/backend/decode/DecodeUnit.scala
+@@ -802,7 +802,22 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+ 
+   private val inst: XSInstBitFields = io.enq.ctrlFlow.instr.asTypeOf(new XSInstBitFields)
+ 
+-  val decode_table: Array[(BitPat, List[BitPat])] = XDecode.table ++
++  /** vdot.vv 的编译期开关（见 `XSCoreParameters.hasVdot`）。
++    * 关掉时必须**同时**摘掉译码表项，否则指令仍能译出、而 FU 侧没有实现，会静默算错。
++    */
++  private val hasVdot    = p(XSCoreParamsKey).hasVdot
++  private val hasVdotExt = p(XSCoreParamsKey).hasVdotExt
++
++  private def isVdotCoreEntry(pat: BitPat): Boolean =
++    pat.value == VDot.VDOT_VV.value && pat.mask == VDot.VDOT_VV.mask
++
++  private def isVdotExtEntry(pat: BitPat): Boolean =
++    (pat.value == VDotAcc.VDOT_ACC_VV.value && pat.mask == VDotAcc.VDOT_ACC_VV.mask) ||
++      (pat.value == VDot16.VDOT16_VV.value && pat.mask == VDot16.VDOT16_VV.mask) ||
++      (pat.value == VDot16Acc.VDOT16_ACC_VV.value && pat.mask == VDot16Acc.VDOT16_ACC_VV.mask) ||
++      (pat.value == VDot2.VDOT2_VV.value && pat.mask == VDot2.VDOT2_VV.mask)
++
++  val decode_table: Array[(BitPat, List[BitPat])] = (XDecode.table ++
+     FpDecode.table ++
+ //    FDivSqrtDecode.table ++
+     BitmanipDecode.table ++
+@@ -815,6 +830,7 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+     ZicondDecode.table ++
+     ZimopDecode.table ++
+     ZfaDecode.table
++  ).filter { case (pat, _) => (hasVdot || !isVdotCoreEntry(pat)) && ((hasVdot && hasVdotExt) || !isVdotExtEntry(pat)) }
+ 
+   require(decode_table.map(_._2.length == 15).reduce(_ && _), "Decode tables have different column size")
+   // assertion for LUI: only LUI should be assigned `selImm === SelImm.IMM_U && fuType === FuType.alu`
+@@ -1050,12 +1066,15 @@ class DecodeUnit(implicit p: Parameters) extends XSModule with DecodeUnitConstan
+   val isFof = isVload && (decodedInst.fuOpType === VlduType.vleff)
+   val isWritePartVd = decodedInst.uopSplitType === UopSplitType.VEC_VRED || decodedInst.uopSplitType === UopSplitType.VEC_0XV || decodedInst.uopSplitType === UopSplitType.VEC_VWW
+   val isVma = vmaInsts.map(_ === inst.ALL).reduce(_ || _)
++  /** vdot.acc 也要读旧 vd（累加形态）：香山里这件事由本组谓词决定，
++    *  decode 表里的标志不参与，所以必须在这里显式加上。 */
++  val isVdotAccVd = (hasVdot && hasVdotExt).B && (VDotAcc.VDOT_ACC_VV === inst.ALL || VDot16Acc.VDOT16_ACC_VV === inst.ALL)
+   val emulIsFrac = Cat(~decodedInst.vpu.vlmul(2), decodedInst.vpu.vlmul(1, 0)) +& decodedInst.vpu.veew < 4.U +& decodedInst.vpu.vsew
+   val vstartIsNotZero = io.enq.vstart =/= 0.U
+   decodedInst.vpu.isNarrow := isNarrow
+   decodedInst.vpu.isDstMask := isDstMask
+   decodedInst.vpu.isOpMask := isOpMask
+-  decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) || isNarrow || isVlx || isVma || isFof || vstartIsNotZero
++  decodedInst.vpu.isDependOldVd := isVppu || isVecOPF || isVStore || (isDstMask && !isOpMask) || isNarrow || isVlx || isVma || isFof || isVdotAccVd || vstartIsNotZero
+   decodedInst.vpu.isWritePartVd := isWritePartVd || isVlm || isVle && emulIsFrac
+   decodedInst.vpu.vstart := io.enq.vstart
+   decodedInst.vpu.isVleff := isFof && inst.NF === 0.U
+diff --git a/src/main/scala/xiangshan/backend/decode/Instructions.scala b/src/main/scala/xiangshan/backend/decode/Instructions.scala
+index 0b2f535ab..032251bbc 100644
+--- a/src/main/scala/xiangshan/backend/decode/Instructions.scala
++++ b/src/main/scala/xiangshan/backend/decode/Instructions.scala
+@@ -21,6 +21,44 @@ object Zvbb {
+   def VWSLL_VX = BitPat("b110101???????????100?????1010111")
+ }
+ 
++object VDot {
++  // vdot.vv vd, vs1, vs2   (opcode=1010111, funct3=010=OPMVV, funct6=111110, vm=1)
++  // 选型依据（可复核）：
++  //  - RVV 1.0 的 OPMVV 里 funct6=111110 只有 `vwmaccus.vx`，它的 funct3=110；
++  //    本条用 funct3=010，两者编码不相交（0xFA20A1D7 vs 0xFA20E1D7）。
++  //  - 本仓 VecDecoder 现有 467 个表项与该模式两两不重叠（穷举比对，见
++  //    docs/AUDIT-VERIFY.md §2）。
++  //  - 已知寄生风险：111110 紧邻加宽乘加块（vwmaccu/vwmacc/vwmaccsu=111100/111101/111111），
++  //    若将来 RVV 补出 `vwmaccus.vv` 会占走这个槽。理由与风险见 docs/02-vdot-design.md §3。
++  def VDOT_VV = BitPat("b1111101??????????010?????1010111")
++}
++
++object VDotAcc {
++  // vdot.acc.vv vd, vs1, vs2  (opcode=1010111, funct3=010=OPMVV, funct6=111001, vm=1)
++  // 语义：vd[31:0] = old_vd[31:0] + sum_{i<8} int8(vs1[i])*int8(vs2[i])，32 位回绕，高 96 位清零。
++  // funct6=111001 是 OPMVV 里当前空闲的槽（13 个候选里取最大，与 VDOT_VV 的选法一致）。
++  def VDOT_ACC_VV = BitPat("b1110011??????????010?????1010111")
++}
++
++object VDot16 {
++  // vdot16.vv vd, vs1, vs2  (funct6=101110, funct3=010=OPMVV, vm=1)
++  // vd[31:0] = sum_{i<16} int8(vs1[i])*int8(vs2[i])，高 96 位清零。
++  def VDOT16_VV = BitPat("b1011101??????????010?????1010111")
++}
++
++object VDot2 {
++  // vdot2.vv vd, vs1, vs2  (funct6=010101, funct3=010=OPMVV, vm=1; avoids Zvdot4a8i draft slots)
++  // vd[31:0] = Σ_{i<8} int8(vs1[i])·int8(vs2[i])
++  // vd[63:32] = Σ_{i<8} int8(vs1[i+8])·int8(vs2[i+8]);  vd[127:64] = 0
++  def VDOT2_VV = BitPat("b0101011??????????010?????1010111")
++}
++
++object VDot16Acc {
++  // vdot16.acc.vv vd, vs1, vs2 (funct6=010110, funct3=010=OPMVV, vm=1)
++  // 16-element full-VLEN int8 accumulating dot product for edge LLM GEMV.
++  def VDOT16_ACC_VV = BitPat("b0101101??????????010?????1010111")
++}
++
+ object Zimop {
+   def MOP_R  = BitPat("b1?00??0111???????100?????1110011")
+   def MOP_RR = BitPat("b1?00??1??????????100?????1110011")
+diff --git a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+index 376419107..3ecfcbb53 100644
+--- a/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
++++ b/src/main/scala/xiangshan/backend/decode/VecDecoder.scala
+@@ -12,6 +12,12 @@ import xiangshan.backend.fu.FuType
+ import xiangshan._
+ import yunsuan.{VfpuType, VipuType, VimacType, VpermType, VialuFixType, VfaluType, VfmaType, VfdivType, VfcvtType, VidivType}
+ import xiangshan.backend.decode.Zvbb._
++import xiangshan.backend.decode.VDot._
++import xiangshan.backend.decode.VDotAcc._
++import xiangshan.backend.decode.VDot16._
++import xiangshan.backend.decode.VDot2._
++import xiangshan.backend.decode.VDot16Acc._
++import xiangshan.backend.fu.wrapper.VdotOpcode
+ 
+ abstract class VecDecode extends XSDecodeBase {
+   def generate() : List[BitPat]
+@@ -381,6 +387,16 @@ object VecDecoder extends DecodeConstants {
+     VIOTA_M      -> OPMVV(T, FuType.vipu, VipuType.viota_m, F, T, F, UopSplitType.VEC_MVV, src1 = SrcType.no), // viota.m vd, vs2, vm
+ 
+     VMACC_VV     -> OPMVV(T, FuType.vimac, VimacType.vmacc, F, T, F, UopSplitType.VEC_VVV),
++    // vdRen = F：VDOT_VV 的 BitPat 已把 vm 固定为 1，不需要读旧 vd 做掩码/尾部合并
++    // （FU 侧的输出也不经 Mgu——这两件事是一对，改一条要同时看另一条）。
++    // 对比 vmul（其 BitPat 的 vm 位是 ?，必须保守置 T），这里少一次 VRF 读请求
++    // 与一条对 vd 的假依赖；**物理读端口数不变**（VimacCfg.srcData 固定声明 3 个向量源）。
++    VDOT_VV      -> OPMVV(F, FuType.vimac, VdotOpcode.vdot, F, T, F, UopSplitType.VEC_VVV),
++    // vdRen = T：vdot.acc 要读旧 vd 做累加（与 VDOT_VV 的 F 相反），FU 侧用 outOldVd(31,0)
++    VDOT_ACC_VV  -> OPMVV(T, FuType.vimac, VdotOpcode.vdotAcc, F, T, F, UopSplitType.VEC_VVV),
++    VDOT16_VV    -> OPMVV(F, FuType.vimac, VdotOpcode.vdot16, F, T, F, UopSplitType.VEC_VVV),
++    VDOT16_ACC_VV-> OPMVV(T, FuType.vimac, VdotOpcode.vdot16Acc, F, T, F, UopSplitType.VEC_VVV),
++    VDOT2_VV     -> OPMVV(F, FuType.vimac, VdotOpcode.vdot2, F, T, F, UopSplitType.VEC_VVV),
+     VMADD_VV     -> OPMVV(T, FuType.vimac, VimacType.vmadd, F, T, F, UopSplitType.VEC_VVV),
+     VMAND_MM     -> OPMVV(T, FuType.vialuF, VialuFixType.vmand_mm, F, T, F, UopSplitType.dummy),
+     VMANDN_MM    -> OPMVV(T, FuType.vialuF, VialuFixType.vmandn_mm, F, T, F, UopSplitType.dummy),
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+index 27eb8012e..a34d5fa06 100644
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -5,9 +5,10 @@ import chisel3._
+ import chisel3.util._
+ import utility.XSError
+ import xiangshan.backend.fu.FuConfig
+-import xiangshan.backend.fu.vector.Bundles.VSew
++import xiangshan.backend.fu.vector.Bundles.{VLmul, VSew}
+ import xiangshan.backend.fu.vector.utils.VecDataSplitModule
+ import xiangshan.backend.fu.vector.{Mgu, Utils, VecPipedFuncUnit, VecSrcTypeModule}
++import xiangshan.XSCoreParamsKey
+ import xiangshan.ExceptionNO
+ import yunsuan.VialuFixType
+ import yunsuan.encoding.Opcode.VimacOpcode
+@@ -56,6 +57,35 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val widen   = format === VimacType.FMT.VVW
+   private val exchangeVs2Vd = VimacOpcode.overWriteMultiplicand(opcode)
+ 
++  /** `vdot.vv` 的编译期开关（与 `XSCoreParameters.hasVdot` 同一个参）。
++    *
++    * 方案 b)：**不新建乘法器**，复用本单元已有的 `numVecModule` 个 `VIMac64b`。
++    *
++    * 机制（逐条可在 yunsuan 源码里核）：
++    *  - `VIMac64b` 在 `widen = true`、SEW = e8 时，一个 64 位输出装 **4 个 16 位乘积**
++    *    （`vdS2` 的 widen 分支：`Mux(uopIdx(0), walOut(127,64), walOut(63,0))`）；
++    *  - 它有 2 份，喂的是 `vs*GroupedVec`：模块 0 = `{bytes 8..11, bytes 0..3}`、
++    *    模块 1 = `{bytes 12..15, bytes 4..7}`；两者都取 `uopIdx = 0`（低半区），
++    *    于是模块 0 出元素 0..3、模块 1 出元素 4..7 —— **一个 uop 内凑齐 8 个乘积**，
++    *    不需要跨 uop 收集；
++    *  - 乘积在 `walOut` 里就是精确的 16 位补码值（Wallace 树按 16 位分组屏蔽进位），
++    *    所以只需"符号扩展 + 8 项求和"，即方案 b) 的全部增量硬件。
++    *
++    * 现有 `vmacc/vwmul/vmulh` 的数据通路不受影响：`useWiden` 只在 `vdot` 时被额外置 1，
++    * 而 opcode = `0b111` 使 `highHalf/isMacc/isSub/isFixP/overWriteMultiplicand` 全为 false，
++    * 走的正是"普通 vmul"那一支。
++    */
++  private val hasVdot    = p(XSCoreParamsKey).hasVdot
++  private val hasVdotExt = hasVdot && p(XSCoreParamsKey).hasVdotExt
++
++  /** 输入级的 vdot 判定：操作数分组与 `widen` 都要在**喂进 MAC 的那一拍**生效。 */
++  private val isVdotIn   = hasVdot.B && (
++    VdotOpcode.isVdot(fuOpType) ||
++      (hasVdotExt.B && (VdotOpcode.isVdotAcc(fuOpType) || VdotOpcode.isVdot16(fuOpType) ||
++        VdotOpcode.isVdot16Acc(fuOpType) || VdotOpcode.isVdot2(fuOpType)))
++  )
++  private val useWiden  = widen || isVdotIn
++
+   // modules
+   private val typeMod = Module(new VIMacSrcTypeModule)
+   private val vs2Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
+@@ -92,8 +122,8 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   private val vs2GroupedVec: Vec[UInt] = VecInit(vs2Split.io.outVec32b.zipWithIndex.groupBy(_._2 % 2).map(x => x._1 -> x._2.map(_._1)).values.map(x => Cat(x.reverse)).toSeq)
+   private val vs1GroupedVec: Vec[UInt] = VecInit(vs1Split.io.outVec32b.zipWithIndex.groupBy(_._2 % 2).map(x => x._1 -> x._2.map(_._1)).values.map(x => Cat(x.reverse)).toSeq)
+ 
+-  private val vs2VecUsed: Vec[UInt] = Mux(widen, vs2GroupedVec, vs2Split.io.outVec64b)
+-  private val vs1VecUsed: Vec[UInt] = Mux(widen, vs1GroupedVec, vs1Split.io.outVec64b)
++  private val vs2VecUsed: Vec[UInt] = Mux(useWiden, vs2GroupedVec, vs2Split.io.outVec64b)
++  private val vs1VecUsed: Vec[UInt] = Mux(useWiden, vs1GroupedVec, vs1Split.io.outVec64b)
+   private val oldVdVecUsed: Vec[UInt] = WireInit(oldVdSplit.io.outVec64b)
+ 
+   vimacs.zipWithIndex.foreach {
+@@ -116,7 +146,7 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+       mod.io.highHalf    := VimacOpcode.highHalf(opcode)
+       mod.io.isMacc      := VimacOpcode.isMacc(opcode)
+       mod.io.isSub       := VimacOpcode.isSub(opcode)
+-      mod.io.widen       := widen
++      mod.io.widen       := useWiden
+       mod.io.isFixP      := VimacOpcode.isFixP(opcode)
+   }
+ 
+@@ -145,7 +175,124 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+   mgu.io.in.info.dstMask := 0.B
+   mgu.io.in.isIndexedVls := false.B
+ 
+-  io.out.bits.res.data := mgu.io.out.vd
+-  io.out.bits.res.vxsat.get := (outVxsat & mgu.io.out.active).orR
+-  io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := mgu.io.out.illegal
++  /**
++    * vdot.vv：在**既有的** VIMac64b 输出上做归约，不新增乘法器（方案 b）。
++    *
++    * 与"自写 8 个乘法器"版本的差别只在数据来源：
++    *  - 自写版：`Module(new VDotUnit)`，8 个 16x16 + 三级树，Yosys 4,887 门 / ltp 35；
++    *  - 本版：两个 VIMac64b 的 `io.vd` 各给 4 个 16 位乘积，只加"符号扩展 + 8 项求和"，
++    *    Yosys 543 门 / ltp 16（同流程、同口径，见 `evidence/synth/reuse-b.txt`）。
++    *
++    * 时序：`vimacs` 的输出本来就与本级 `outCtrl` 对齐（`outVd → mgu` 用的就是它），
++    * 所以 2 拍延迟不变；增量是**末级**多一层 16 级加法树。没有 STA，只能报逻辑级数。
++    */
++  private val outIsVdotCore  = hasVdot.B && VdotOpcode.isVdot(outCtrl.fuOpType)
++  private val outIsVdotAcc   = hasVdotExt.B && VdotOpcode.isVdotAcc(outCtrl.fuOpType)
++  private val outIsVdot16    = hasVdotExt.B && VdotOpcode.isVdot16(outCtrl.fuOpType)
++  private val outIsVdot16Acc = hasVdotExt.B && VdotOpcode.isVdot16Acc(outCtrl.fuOpType)
++  private val outIsVdot2     = hasVdotExt.B && VdotOpcode.isVdot2(outCtrl.fuOpType)
++  private val outIsVdot      = outIsVdotCore || outIsVdotAcc || outIsVdot16 || outIsVdot16Acc || outIsVdot2
++
++  if (hasVdot) {
++    /** 精确位宽符号扩展。 */
++    def sext(x: UInt, w: Int): UInt = {
++      val sw = x.getWidth
++      if (w <= sw) x(w - 1, 0) else Cat(Fill(w - sw, x(sw - 1)), x)
++    }
++
++    /** 3:2 进位保留加法器（CSA，1 级全加器延迟，消除串行进位传播）。 */
++    def csa3to2(a: UInt, b: UInt, c: UInt, w: Int): (UInt, UInt) = {
++      val sum   = a ^ b ^ c
++      val carry = Cat(((a & b) | (b & c) | (a & c))(w - 2, 0), 0.U(1.W))
++      (sum, carry)
++    }
++
++    /** 参数化 3:2 CSA 压缩树：支持任意 VLEN (numVecModule = VLEN / 64)。 */
++    def csaCompress(xs: Seq[UInt], w: Int): (UInt, UInt) = {
++      if (xs.length == 1) (xs.head, 0.U(w.W))
++      else if (xs.length == 2) (xs(0), xs(1))
++      else {
++        val next = xs.grouped(3).flatMap {
++          case Seq(a, b, c) =>
++            val (s, cy) = csa3to2(a, b, c, w)
++            Seq(s, cy)
++          case rem => rem
++        }.toSeq
++        csaCompress(next, w)
++      }
++    }
++
++    val isE8    = outVecCtrl.vsew === VSew.e8
++    val isE16   = outVecCtrl.vsew === VSew.e16
++    val isM1    = outVecCtrl.vlmul === VLmul.m1
++    val vstartZ = outVecCtrl.vstart === 0.U
++    val nLow    = 4 * numVecModule // VLEN=128 -> 8, VLEN=256 -> 16, VLEN=512 -> 32
++
++    if (hasVdotExt) {
++      val use16      = outIsVdot16 || outIsVdot16Acc
++      val useAcc     = outIsVdotAcc || outIsVdot16Acc
++      val is16E16    = use16 && isE16
++      val highNeedE8 = (use16 || outIsVdot2) && isE8
++
++      /** Scheme A 非法判定（含显式 vstart =/= 0 检查）：
++        * - vdot.vv (赛题标准), vdot.acc.vv, vdot2.vv: 严格 SEW=e8, LMUL=m1, vstart=0
++        * - vdot16.vv, vdot16.acc.vv (满载多态扩展): SEW=e8 (16x int8) 或 SEW=e16 (8x int16), LMUL=m1, vstart=0
++        */
++      val vdotIllegal = !isM1 || !vstartZ || Mux(use16, !(isE8 || isE16), !isE8)
++
++      /** 参数化采集：零硬编码 vimacs(0)/vimacs(1)，直接适配任意 VLEN。 */
++      val lowRawE8  = Cat(vimacs.reverse.map(_.io.vd))
++      val highRawE8 = Cat(vimacs.reverse.map(_.io.vdFull(127, 64)))
++      val e16Raw    = Cat(vimacs.reverse.map(_.io.vdFull))
++
++      /** 单共享 CSA 树（SEW=8 低半区 与 SEW=16 满载前置复用 + 操作数隔离 + oldVd 并入首轮 9->6 压缩）。 */
++      val sharedTerms32 = (0 until nLow).map { i =>
++        val tE8  = sext(lowRawE8(16 * i + 15, 16 * i), 32)
++        val tE16 = e16Raw(32 * i + 31, 32 * i)
++        Mux(is16E16, tE16, Mux(outIsVdot && isE8, tE8, 0.U(32.W)))
++      }
++      val accTerm32 = Mux(useAcc, outOldVd(31, 0), 0.U(32.W))
++      val (mainS32, mainC32) = csaCompress(sharedTerms32 :+ accTerm32, 32)
++
++      /** SEW=8 高半区 19 位精确 CSA 树（按需门控）。 */
++      val highTerms19 = (0 until nLow).map { i =>
++        Mux(highNeedE8, sext(highRawE8(16 * i + 15, 16 * i), 19), 0.U(19.W))
++      }
++      val (hiS19, hiC19) = csaCompress(highTerms19, 19)
++
++      /** 合并高半区（仅 vdot16/vdot16.acc @ SEW=8 生效），整条主通路仅 1 个 32 位 CPA！ */
++      val hS32 = Mux(use16 && isE8, sext(hiS19, 32), 0.U(32.W))
++      val hC32 = Mux(use16 && isE8, sext(hiC19, 32), 0.U(32.W))
++      val (finS, finC) = csaCompress(Seq(mainS32, mainC32, hS32, hC32), 32)
++      val finalSum32   = finS + finC
++
++      /** vdot2 复用 finalSum32 作低路（因 acc=0 且 use16=0），仅增 1 个 19 位并行 CPA 算高路。 */
++      val d2High32 = sext(hiS19 + hiC19, 32)
++      val vdotRes  = Mux(outIsVdot2,
++        Cat(0.U((dataWidth - 64).W), d2High32, finalSum32),
++        Cat(0.U((dataWidth - 32).W), finalSum32))
++
++      /** 既有 Mgu 路径仅经过单级 2:1 Mux，保证零额外输出级延迟。 */
++      io.out.bits.res.data := Mux(outIsVdot, vdotRes, mgu.io.out.vd)
++      io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
++        Mux(outIsVdot, vdotIllegal, mgu.io.out.illegal)
++    } else {
++      val vdotIllegal = !isE8 || !isM1 || !vstartZ
++      val lowRawE8    = Cat(vimacs.reverse.map(_.io.vd))
++      val lowTerms19  = (0 until nLow).map { i =>
++        Mux(outIsVdot && isE8, sext(lowRawE8(16 * i + 15, 16 * i), 19), 0.U(19.W))
++      }
++      val (lowS19, lowC19) = csaCompress(lowTerms19, 19)
++      val lowSum32 = sext(lowS19 + lowC19, 32)
++      io.out.bits.res.data := Mux(outIsVdot, Cat(0.U((dataWidth - 32).W), lowSum32), mgu.io.out.vd)
++      io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
++        Mux(outIsVdot, vdotIllegal, mgu.io.out.illegal)
++    }
++
++    io.out.bits.res.vxsat.get := Mux(outIsVdot, false.B, (outVxsat & mgu.io.out.active).orR)
++  } else {
++    io.out.bits.res.data := mgu.io.out.vd
++    io.out.bits.res.vxsat.get := (outVxsat & mgu.io.out.active).orR
++    io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := mgu.io.out.illegal
++  }
+ }
+diff --git a/yunsuan b/yunsuan
+--- a/yunsuan
++++ b/yunsuan
+@@ -1 +1 @@
+-Subproject commit cadd3c2f43096e253d61296b33ac697be8354e29
++Subproject commit cadd3c2f43096e253d61296b33ac697be8354e29-dirty
