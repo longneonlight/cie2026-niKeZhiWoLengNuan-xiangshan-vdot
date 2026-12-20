@@ -150,7 +150,7 @@ index 376419107..3ecfcbb53 100644
      VMAND_MM     -> OPMVV(T, FuType.vialuF, VialuFixType.vmand_mm, F, T, F, UopSplitType.dummy),
      VMANDN_MM    -> OPMVV(T, FuType.vialuF, VialuFixType.vmandn_mm, F, T, F, UopSplitType.dummy),
 diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
-index 27eb8012e..a34d5fa06 100644
+index 27eb8012e..d896c8da0 100644
 --- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
 +++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
 @@ -5,9 +5,10 @@ import chisel3._
@@ -221,7 +221,7 @@ index 27eb8012e..a34d5fa06 100644
        mod.io.isFixP      := VimacOpcode.isFixP(opcode)
    }
  
-@@ -145,7 +175,124 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
+@@ -145,7 +175,125 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
    mgu.io.in.info.dstMask := 0.B
    mgu.io.in.isIndexedVls := false.B
  
@@ -307,20 +307,20 @@ index 27eb8012e..a34d5fa06 100644
 +      val accTerm32 = Mux(useAcc, outOldVd(31, 0), 0.U(32.W))
 +      val (mainS32, mainC32) = csaCompress(sharedTerms32 :+ accTerm32, 32)
 +
-+      /** SEW=8 高半区 19 位精确 CSA 树（按需门控）。 */
-+      val highTerms19 = (0 until nLow).map { i =>
-+        Mux(highNeedE8, sext(highRawE8(16 * i + 15, 16 * i), 19), 0.U(19.W))
++      /** SEW=8 高半区 32 位 CSA 树（按需门控；直接 32 位压缩避免窄位宽进位保留对单独符号扩展误差，且兼容任意 VLEN）。 */
++      val highTerms32 = (0 until nLow).map { i =>
++        Mux(highNeedE8, sext(highRawE8(16 * i + 15, 16 * i), 32), 0.U(32.W))
 +      }
-+      val (hiS19, hiC19) = csaCompress(highTerms19, 19)
++      val (hiS32, hiC32) = csaCompress(highTerms32, 32)
 +
 +      /** 合并高半区（仅 vdot16/vdot16.acc @ SEW=8 生效），整条主通路仅 1 个 32 位 CPA！ */
-+      val hS32 = Mux(use16 && isE8, sext(hiS19, 32), 0.U(32.W))
-+      val hC32 = Mux(use16 && isE8, sext(hiC19, 32), 0.U(32.W))
++      val hS32 = Mux(use16 && isE8, hiS32, 0.U(32.W))
++      val hC32 = Mux(use16 && isE8, hiC32, 0.U(32.W))
 +      val (finS, finC) = csaCompress(Seq(mainS32, mainC32, hS32, hC32), 32)
 +      val finalSum32   = finS + finC
 +
-+      /** vdot2 复用 finalSum32 作低路（因 acc=0 且 use16=0），仅增 1 个 19 位并行 CPA 算高路。 */
-+      val d2High32 = sext(hiS19 + hiC19, 32)
++      /** vdot2 复用 finalSum32 作低路（因 acc=0 且 use16=0），并行 1 个 32 位 CPA 算高路。 */
++      val d2High32 = hiS32 + hiC32
 +      val vdotRes  = Mux(outIsVdot2,
 +        Cat(0.U((dataWidth - 64).W), d2High32, finalSum32),
 +        Cat(0.U((dataWidth - 32).W), finalSum32))
@@ -332,11 +332,12 @@ index 27eb8012e..a34d5fa06 100644
 +    } else {
 +      val vdotIllegal = !isE8 || !isM1 || !vstartZ
 +      val lowRawE8    = Cat(vimacs.reverse.map(_.io.vd))
-+      val lowTerms19  = (0 until nLow).map { i =>
-+        Mux(outIsVdot && isE8, sext(lowRawE8(16 * i + 15, 16 * i), 19), 0.U(19.W))
++      val minW        = 16 + log2Ceil(nLow) + 1 // VLEN=128 (nLow=8) -> 20b; VLEN=256 -> 21b (零溢出)
++      val lowTermsMin = (0 until nLow).map { i =>
++        Mux(outIsVdot && isE8, sext(lowRawE8(16 * i + 15, 16 * i), minW), 0.U(minW.W))
 +      }
-+      val (lowS19, lowC19) = csaCompress(lowTerms19, 19)
-+      val lowSum32 = sext(lowS19 + lowC19, 32)
++      val (lowSMin, lowCMin) = csaCompress(lowTermsMin, minW)
++      val lowSum32 = sext(lowSMin + lowCMin, 32)
 +      io.out.bits.res.data := Mux(outIsVdot, Cat(0.U((dataWidth - 32).W), lowSum32), mgu.io.out.vd)
 +      io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
 +        Mux(outIsVdot, vdotIllegal, mgu.io.out.illegal)

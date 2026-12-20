@@ -1,4 +1,4 @@
-emu-finals-v5 compiled at Dec 20 2026, 14:13:58
+emu-finals-v6 compiled at Dec 20 2026, 15:30:56
 Using simulated 32768B flash
 use /home/ubuntu/cie2026-vdot-repo/tests/flash/stub.bin as flash bin
 Using simulated 8386560MB RAM

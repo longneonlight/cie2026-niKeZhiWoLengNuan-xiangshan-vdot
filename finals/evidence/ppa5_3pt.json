@@ -1,5 +1,5 @@
 {
   "baseline":    {"gen_cells": 63768, "gen_ltp": 58, "n45_cells": 71725, "n45_area": 81328.170, "abc_delay_ps": 1516.96, "fmax_mhz": 659.2},
   "contest_min": {"gen_cells": 64994, "gen_ltp": 58, "n45_cells": 73257, "n45_area": 82517.988, "abc_delay_ps": 1643.54, "fmax_mhz": 608.4},
-  "finals_v5":   {"gen_cells": 69685, "gen_ltp": 58, "n45_cells": 80073, "n45_area": 94080.210, "abc_delay_ps": 1671.26, "fmax_mhz": 598.4}
+  "finals_v6":   {"gen_cells": 69718, "gen_ltp": 58, "n45_cells": 80054, "n45_area": 94053.876, "abc_delay_ps": 1661.55, "fmax_mhz": 601.8}
 }

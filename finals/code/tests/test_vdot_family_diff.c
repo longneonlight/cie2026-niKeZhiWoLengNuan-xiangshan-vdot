@@ -98,6 +98,13 @@ void kmain(void) {
     run_op(0, 16, 0, 0); check_eq("vdot 127*-128",    load_u32_le(out), (uint32_t)(-130048), hi_zero(4));
     run_op(2, 16, 0, 0); check_eq("vdot16 127*-128",  load_u32_le(out), (uint32_t)(-260096), hi_zero(4));
 
+    /* 2b. Adversarial CSA carry-save sign-ext corner case (high_prods = [-16256, 0, +16384*6] = +82048 = 0x00014080) */
+    for (int i = 0; i < 8; i++) { a[i] = 0; b[i] = 0; }
+    a[8] = -128; b[8] = 127; a[9] = 0; b[9] = 0;
+    for (int i = 10; i < 16; i++) { a[i] = -128; b[i] = -128; }
+    run_op(2, 16, 0, 0);          check_eq("vdot16 CSA corner",     load_u32_le(out), 0x00014080u, hi_zero(4));
+    run_op(3, 16, 0, 0x00001000); check_eq("vdot16.acc CSA corner", load_u32_le(out), 0x00015080u, hi_zero(4));
+
     /* 3. Register aliasing (vd==vs1, vd==vs2) + back-to-back RAW chain */
     for (int i = 0; i < 16; i++) { a[i] = (int8_t)(i + 1); b[i] = 2; }
     /* sum8 = 2*(1..8)=72, sum16 = 2*(1..16)=272 */

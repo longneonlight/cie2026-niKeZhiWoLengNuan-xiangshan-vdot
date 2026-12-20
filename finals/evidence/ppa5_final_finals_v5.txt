@@ -1,6 +1,0 @@
-TAG=finals_v5
-GENERIC_CELLS=69685
-GENERIC_LTP_NOFF=58
-NANGATE45_CELLS=80073
-NANGATE45_AREA_UM2=94080.210000
-NANGATE45_STA=ABC: WireLoad = "none"  Gates =  77079 ( 14.5 %)   Cap =  3.6 ff (  0.8 %)   Area =    80538.15 ( 94.5 %)   Delay =  1671.26 ps  (  2.5 %)               
