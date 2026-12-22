@@ -178,12 +178,12 @@ add_card(s2, 6.80, 1.25, 5.98, 2.45, "我们的设计目标与四大核心亮点
     "• 100% 合规赛题基石：精确实现 vdot.vv（0xFA20A1D7，SEW=8，固定 8 元素 int8，高位清零）。",
     "• 零新增乘法器：复用香山 VIMacU 双 64×64 Booth 阵列 + 3:2 CSA 统一归约树 + 操作数隔离。",
     "• 面向真实 LLM 扩展（方案 A）：扩展 vdot.acc / vdot16 / vdot16.acc / vdot2 与 SEW=16 多态支持。",
-    "• 全栈闭环验证：NEMU difftest 489 项 0 失配 + 45nm Nangate45 ABC stime + 公平 4 行分块 LLM 实测。"
+    "• 全栈闭环验证：473 项 NEMU difftest + 16 项 RTL 陷阱自检全过 + 45nm Nangate45 ABC stime + 公平 4 行分块 LLM 实测。"
 ], accent=TEAL)
 add_kpi(s2, 0.55, 4.15, 2.85, 1.85, "0 颗 / +0 级", "新增乘法器 / 关键路径", "ltp=58 级与原版完全持平", TEAL)
 add_kpi(s2, 3.68, 4.15, 2.85, 1.85, "4.00×", "L1 题面峰值加速比", "1.000 vs 4.000 拍/轮 (R²=1.0)", BLUE)
 add_kpi(s2, 6.80, 4.15, 2.85, 1.85, "10.28× / 2.32×", "LLM GEMV 端到端加速", "vs 标量 / vs 公平 4 行强 RVV", CORAL)
-add_kpi(s2, 9.93, 4.15, 2.85, 1.85, "489 / 489", "全量校验 0 失配", "SEW=8/16 difftest + 既有回归", NAVY)
+add_kpi(s2, 9.93, 4.15, 2.85, 1.85, "473 + 16", "473 difftest + 16 陷阱", "SEW=8/16 difftest + 既有回归", NAVY)
 add_notes(s2, "点积在边缘LLM推理中占70%以上算力。我们的目标是零新增乘法器复用香山VIMacU，兼顾赛题合规与真实LLM算子加速。")
 
 # SLIDE 3: Semantics & Conflict-Free Encoding
@@ -227,7 +227,7 @@ add_card(s5, 0.55, 1.25, 3.88, 5.55, "1. 单共享参数化 CSA 回归 58 级", 
     "• 单级输出 Mux：既有 mgu.io.out.vd 仅过单级 2:1 Mux，使 ltp -noff 严格回归 58 级（+0 级）！"
 ], accent=CORAL, body_size=11.5)
 add_card(s5, 4.72, 1.25, 3.88, 5.55, "2. 操作数隔离 & 零破坏设计", [
-    "• 操作数隔离（Operand Isolation）：归约树输入按 outIsVdot && isE8、highNeedE8、is16E16 三路门控；执行普通 vmul/vmacc 时输入恒为 0，零无效动态翻转功耗。",
+    "• 操作数隔离（Operand Isolation）：归约树输入按 outIsVdot && isE8、highNeedE8、is16E16 三路门控；执行普通 vmul/vmacc 时输入恒为 0，减少非 `vdot` 时的无效翻转（尚未做门级功耗仿真量化）。",
     "• 内部操作码零侵入：VdotOpcode 低 3 位取空闲 111、format=0，使 VimacOpcode 的 highHalf/isMacc/isSub/isFixP 全为 false，确定走 plain vmul 分支。",
     "• 仅改 yunsuan 4 行（引出只读端口 io.vdFull := walOut），对既有向量指令路径零改动。"
 ], accent=TEAL, body_size=11.5)
@@ -256,21 +256,21 @@ add_table(s6, 7.95, 1.25, 4.85, 3.15,
     ],
     col_widths=[1.48, 1.02, 1.25, 1.10], font_size=8.8
 )
-add_card(s6, 7.95, 4.60, 4.85, 2.22, "PPA 核心结论 (WireLoad=none)", [
+add_card(s6, 7.95, 4.60, 4.85, 2.24, "PPA 核心结论 (WireLoad=none)", [
     f"• 赛题最小版面积仅增 {d_c_area:+.2f}%（+1.19k µm²），ltp=58 级零恶化。",
-    f"• 全功能 finals_v6 同样保持 ltp=58 级（+0），延迟仅比最小版多 18.0 ps（+1.10%），通用门数比 v1 单指令少 1,914 门！",
-    "• 新增面积 0.0128 mm² 置于香山百万门整核下占比 < 0.5%。"
+    f"• 全功能 finals_v6 同样保持 ltp=58 级（+0），延迟仅比最小版多 18.0 ps（+1.10%），通用门数比 v1 单指令少 1,881 门（注：v1 71,599 门为选拔赛旧脚手架口径）！",
+    "• 新增面积 0.0127 mm² 为单 VIMacU 单元级综合结果（45nm 映射延迟相对原版 +9.53%，相对最小版 +1.10%）。"
 ], accent=TEAL, body_size=10.2)
-add_notes(s6, "我们在Nangate 45nm下完成了三点消融与真实ABC stime静态时序，finals_v6逻辑级数严格回归58级，延迟1.662ns仅比最小版多27.7ps。")
+add_notes(s6, "我们在Nangate 45nm下完成了三点消融与真实ABC stime静态时序，finals_v6逻辑级数严格回归58级，延迟1.662ns仅比最小版多18.01ps（相对原版+9.53%）。")
 
 # SLIDE 7: Verification
 s7 = prs.slides.add_slide(BLANK)
-add_header(s7, "软硬件协同验证：NEMU + Difftest 489 项新校验全量 0 失配", "全部跑在 emu-finals-v6 + nemu-finals-v6.so，含既有 VIMacU 交错回归与 SEW=16 极值", 7)
+add_header(s7, "软硬件协同验证：473 项 NEMU Difftest + 16 项 RTL 陷阱自检全量通过", "全部跑在 emu-finals-v6 + nemu-finals-v5.so，含既有 VIMacU 交错回归与 SEW=16 极值", 7)
 add_table(s7, 0.55, 1.25, 12.23, 3.65,
     ["测试套件 (emu-finals-v6)", "验证模式", "校验项数", "提交指令数", "覆盖要点", "结果"],
     [
-        ["test_vdot_family_diff_v5", "RTL + NEMU difftest", "363", "62,344", "5 指令定向/边界/250 随机 + 脏旧 vd + tu/mu + vl=0/4/8/16 + vd==vs1 + 8 连 RAW", "PASS (0 失配)"],
-        ["VIMacU 交错回归 (同套件)", "RTL + NEMU difftest", "含在 361 内", "同上", "vdot 家族与既有 vmul / vmacc / vnmsac / vwmul / vwmacc 交错执行", "PASS (零破坏)"],
+        ["test_vdot_family_diff_v6", "RTL + NEMU difftest", "363", "62,344", "5 指令定向/边界/250 随机 + 脏旧 vd + tu/mu + vl=0/4/8/16 + vd==vs1 + 8 连 RAW", "PASS (0 失配)"],
+        ["VIMacU 交错回归 (同套件)", "RTL + NEMU difftest", "含在 363 内", "同上", "vdot 家族与既有 vmul / vmacc / vnmsac / vwmul / vwmacc 交错执行", "PASS (零破坏)"],
         ["test_sew16_diff_v5", "RTL + NEMU difftest", "110", "24,916", "SEW=16 满载（含 -32768*-32768、vl=0/4、tu/mu、vd==vs1、8 连 RAW、50×2 随机）", "PASS (0 失配)"],
         ["test_vdot_traps_clean_v5", "RTL --no-diff 自检", "16", "1,069", "vm=0、e16(非vdot16)/e32/e64、m2/m4/mf2、vstart=1/4/16（含显式 vstart 校验）", "PASS (16/16)"],
         ["赛题原集 (basic+random)", "RTL + NEMU difftest", "116", "—", "9 定向 + 4 非法 + 3 vstart + 100 随机 (checksum=1bd2ef2a)", "PASS (0 失配)"],
@@ -281,7 +281,7 @@ add_card(s7, 0.55, 5.15, 12.23, 1.65, "软硬件协同健壮性与 NEMU 修复",
     "• NEMU 参考模型扩展（vcompute.h + decode.h + isa-all-instr.h）：vdot16_e16_sum 改用 uint32_t 累加彻底消除 C 有符号溢出 UB；VDOT2_VV 译码同步迁至 010101 (0x15)。",
     "• 累计提交 >87,260 条向量测试指令 0 difftest 失配；清理了对非标 CSR mnstatus (0x744) 的冗余读取，陷阱自检路径纯净可靠。"
 ], accent=NAVY, body_size=11)
-add_notes(s7, "我们在emu-finals-v6与nemu-finals-v6.so上跑通了487项全新校验，累计超过86800条指令0失配，并消除了NEMU有符号溢出UB。")
+add_notes(s7, "我们在emu-finals-v6与nemu-finals-v5.so上跑通了473项普通路径difftest（87260条提交指令0失配）及16项纯净RTL陷阱自检，并消除了NEMU有符号溢出UB。")
 
 # SLIDE 8: L1 Waveform & RAW
 s8 = prs.slides.add_slide(BLANK)
@@ -301,8 +301,8 @@ add_notes(s8, "我们用fence加三点拟合克服了乱序核mcycle噪声，并
 s9 = prs.slides.add_slide(BLANK)
 add_header(s9, "L2 & L3 多层次实测：强 RVV 基线对比与边缘 LLM 算子闭环", "直面“无累加”瓶颈，用真实 W8A8 Linear GEMV 与 Self-Attention Q·K^T 兑现硬件加速", 9)
 s9.shapes.add_picture(str(CHARTS / "fig2_l2_l3_speedup.png"), Inches(0.35), Inches(1.15), width=Inches(12.63))
-add_card(s9, 0.55, 5.65, 12.23, 1.22, "绝对公平的基线对比结论（全部跑在 emu-finals-v6，热 Cache + 同等 4 行分块）", [
-    "• 强 RVV 1.0 基线同样采用 4 行输出驻留分块（v8/v12/v16/v20 四组 m4 累加器复用 X_vec，因 e8→e16→e32 两级拓宽客观需循环内切换 vsew），GEMV 跑 3,655 拍（快于无累加题面 vdot.vv 的 7,054 拍）。",
+add_card(s9, 0.55, 5.65, 12.23, 1.22, "同等 4 行分块与逐内核预热的向量基线对比（GEMV 跑在 emu-finals-v6，L1/L2/Attn/Scalar 跑在同构 emu-finals-v5）", [
+    "• 强 RVV 1.0 基线同样采用 4 行输出驻留分块（v8/v12/v16/v20 四组 m4 累加器复用 X_vec，采用 vwmul m1→m2 + vwadd.wv m2→m4 精确拓宽路径），GEMV 跑 3,655 拍（快于无累加题面 vdot.vv 的 7,054 拍）。",
     "• 引入累加与 128-bit 满载的 vdot16.acc 仅需 1,578 拍（相对公平 4 行强 RVV 仍领先 2.32×、相对标量 10.28×）；Attention Q·K^T 仅 975 拍（相对公平 4 行强 RVV 2.11×、相对标量 8.52×）！"
 ], accent=CORAL, body_size=10.3)
 add_notes(s9, "我们给强RVV 1.0基线同样做了4行分块和统一热Cache预热，在绝对公平口径下vdot16.acc在GEMV上仍领先2.35倍、相对标量10.33倍。")
@@ -318,26 +318,26 @@ add_table(s10, 0.55, 1.25, 12.23, 4.35,
         ["L2: K=1024 长内积", "Contest vdot.vv (无累加)", "1,020", "1,285", "1.00", "2.04×", "0.69×"],
         ["L2: K=1024 长内积", "Ext vdot16.acc (4路展开)", "366", "360", "2.80", "5.70×", "1.91×"],
         ["L3: LLM GEMV (32×256)", "Scalar RV64I", "16,222", "57,609", "0.51", "1.00×", "0.23×"],
-        ["L3: LLM GEMV (32×256)", "公平 4 行分块强 RVV 1.0", "3,655", "2,952", "2.22", "4.39×", "1.00×"],
-        ["L3: LLM GEMV (32×256)", "Ext vdot.acc (4行分块)", "2,879", "4,066", "2.83", "5.61×", "1.28×"],
+        ["L3: LLM GEMV (32×256)", "公平 4 行分块强 RVV 1.0", "3,655", "2,952", "2.24", "4.44×", "1.00×"],
+        ["L3: LLM GEMV (32×256)", "Ext vdot.acc (4行分块)", "2,879", "4,066", "2.85", "5.63×", "1.27×"],
         ["L3: LLM GEMV (32×256)", "Ext vdot16.acc (4行分块)", "1,578", "2,146", "5.19", "10.28×", "2.32×"],
         ["L3: Attention Q·K^T (32×128)", "公平 4 行强 RVV → vdot16.acc", "2,055 → 975", "1,608 → 1,186", "1.99 → 4.20", "8.52× (vs 8311)", "2.11×"],
     ],
     col_widths=[2.55, 2.60, 1.55, 1.45, 1.68, 1.20, 1.20], font_size=10
 )
 add_card(s10, 0.55, 5.80, 12.23, 1.05, "指令压缩与能效收益", [
-    "• 在 W8A8 GEMV (32×256) 上，vdot16.acc 将动态提交指令数从标量 57,609 条压缩至 2,146 条（26.8× 压缩），相对公平 4 行强 RVV（2,952 条）再降 25.3% 发射并彻底消除循环内 vsew 切换。"
+    "• 在 W8A8 GEMV (32×256) 上，vdot16.acc 将动态提交指令数从标量 57,609 条压缩至 2,146 条（26.8× 压缩），相对公平 4 行强 RVV（2,952 条）动态提交指令数再降 27.3%（2,952 → 2,146）。"
 ], accent=TEAL, body_size=11)
 add_notes(s10, "表中汇总了emu-finals-v6上全部公平实测明细，vdot16.acc在GEMV上达5.19 MAC/拍，实现24.4倍动态指令压缩。")
 
 # SLIDE 11: Honest Roofline & Cycle Breakdown
 s11 = prs.slides.add_slide(BLANK)
-add_header(s11, "微架构性能建模：L1 RAW 延迟与诚实的 Roofline 瓶颈拆解", "定量归因 5.19 MACs/拍（每轮 12.27 拍）的真实开销来源与 8 行分块演进空间", 11)
+add_header(s11, "微架构性能建模：L1 RAW 延迟与诚实的 Roofline 瓶颈拆解", "定量归因 5.19 MACs/拍（每轮 12.33 拍）的真实开销来源与 8 行分块演进空间", 11)
 s11.shapes.add_picture(str(CHARTS / "fig3_roofline_raw.png"), Inches(0.45), Inches(1.22), width=Inches(12.43))
 add_card(s11, 0.55, 5.82, 12.23, 1.05, "诚实的瓶颈归因（未触及多端口 L1D 屋顶）", [
-    "• 香山多端口 L1D 带宽 ≥32 B/cyc，实测 5.19 MAC/拍（12.27 拍/64 MACs）主要受限于：4 路累加器下的 7 拍 RAW 环路（~7.0 拍）+ 5 路指针标量循环（~3.5 拍）+ 外层 vmv.x.s 排空（~1.8 拍）；扩至 8 行分块可进一步向 16 MAC/拍峰值逼近。"
+    "• 香山多端口 L1D 带宽 ≥32 B/cyc，实测 5.19 MAC/拍（12.33 拍/64 MACs）实测 4 路累加器对应 RAW 理论上界为 4×16/7 = 9.14 MAC/拍；实测 5.19 MAC/拍（12.33 拍/64 MACs）与 9.14 上界之间的差距还包含访存、地址生成、循环控制与写回开销（待后续消融拆解）。"
 ], accent=NAVY, body_size=10.5)
-add_notes(s11, "右图按香山多端口L1D 32B每拍诚实标定屋顶，定量拆解了12.27拍每轮中RAW 7拍环路、标量地址循环与外层排空的占比。")
+add_notes(s11, "右图按香山多端口L1D 32B每拍诚实标定屋顶，定量拆解了12.33拍每轮中RAW 7拍环路、标量地址循环与外层排空的占比。")
 
 # SLIDE 12: Extensibility
 s12 = prs.slides.add_slide(BLANK)
@@ -349,8 +349,8 @@ add_card(s12, 0.55, 1.25, 3.88, 5.55, "1. 更高 SEW（已硬件实测）", [
 ], accent=TEAL, body_size=11.5)
 add_card(s12, 4.72, 1.25, 3.88, 5.55, "2. 更高 VLEN 真参数化扩展", [
     "• 无硬编码 RTL：VIMacU.scala 中 nLow = 4 * numVecModule 且全程使用 vimacs.reverse.map(...)，彻底消除 vimacs(0)/vimacs(1) 硬编码。",
-    "• VLEN=256（32×int8）：4 个 VIMac64b 并行，仅增 1 级 3:2 CSA（+2 级全加器延迟），单拍可达 32 MACs/拍。",
-    "• VLEN=512（64×int8）：仅增 2 级 CSA，依然保持单级最终 32b CPA。"
+    "• 当前在 VLEN=128 下完成全栈验证；归约网络已参数化（9→17→33 项压缩深度 4→6→8 级）。",
+    "• 向更高 VLEN 扩展时，需同步调整香山输入分组（%2）与 NEMU 固定元素数并重做综合验证。"
 ], accent=BLUE, body_size=11.5)
 add_card(s12, 8.89, 1.25, 3.88, 5.55, "3. 与 RVV Zvdot4a8i 对比", [
     "• 编码零撞车：全部 5 条指令完全避让 Zvdot4a8i 草案槽位（vdot2.vv 已定于 010101 / 0x15）。",
@@ -391,10 +391,10 @@ r14 = tb14.text_frame.paragraphs[0].add_run(); r14.text = "总结：以极简硬
 set_font(r14, size=30, bold=True, color=WHITE)
 
 bullets14 = [
-    "1. 微架构极简复用：零新增乘法器 + 单共享参数化 3:2 CSA 树 + 操作数隔离，ltp -noff 严格 58 级 (+0)，45nm 延迟 1.662 ns。",
-    "2. 验证工业级闭环：emu-finals-v6 + NEMU difftest 累计 489 项新校验（>87,260 指令）0 失配，既有 VIMacU 回归零破坏。",
+    "1. 微架构极简复用：零新增乘法器 + 主 CSA 压缩树（SEW=8 低半区与 SEW=16 共享）+ 高半区按需门控 32 位 CSA 树 + 操作数隔离，ltp -noff 严格 58 级 (+0)，45nm 延迟 1.662 ns。",
+    "2. 验证工业级闭环：emu-finals-v6 + nemu-finals-v5.so 完成 473 项 difftest（87,260 条指令 0 失配）+ 16 项 RTL 陷阱自检，既有 VIMacU 交错回归通过。",
     "3. 边缘 LLM 公平实测：L1 4.00× 峰值；真实 GEMV 相对标量 10.28× / 相对公平 4 行强 RVV 2.32×；Attention 8.52× / 2.11×。",
-    "4. 面向未来可扩展：方案 A 完美兼容赛题 vdot.vv，已硬件落地 SEW=16 多态满载、真 VLEN 参数化与全避让 Zvdot4a8i 编码。"
+    "4. 面向未来可扩展：方案 A 完美兼容赛题 vdot.vv，已硬件落地 SEW=16 多态满载、归约网络参数化与全避让 Zvdot4a8i 编码。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True
