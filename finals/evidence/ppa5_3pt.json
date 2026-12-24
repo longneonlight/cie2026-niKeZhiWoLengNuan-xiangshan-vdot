@@ -1,5 +1,34 @@
 {
-  "baseline":    {"gen_cells": 63768, "gen_ltp": 58, "n45_cells": 71725, "n45_area": 81328.170, "abc_delay_ps": 1516.96, "fmax_mhz": 659.2},
-  "contest_min": {"gen_cells": 64994, "gen_ltp": 58, "n45_cells": 73257, "n45_area": 82517.988, "abc_delay_ps": 1643.54, "fmax_mhz": 608.4},
-  "finals_v6":   {"gen_cells": 69718, "gen_ltp": 58, "n45_cells": 80054, "n45_area": 94053.876, "abc_delay_ps": 1661.55, "fmax_mhz": 601.8}
+  "baseline": {
+    "gen_cells": 63768,
+    "gen_ltp": 58,
+    "n45_cells": 71725,
+    "n45_area": 81328.17,
+    "abc_delay_ps": 1516.96,
+    "fmax_mhz": 659.2
+  },
+  "contest_min": {
+    "gen_cells": 64994,
+    "gen_ltp": 58,
+    "n45_cells": 73257,
+    "n45_area": 82517.988,
+    "abc_delay_ps": 1643.54,
+    "fmax_mhz": 608.4
+  },
+  "finals_v6": {
+    "gen_cells": 69718,
+    "gen_ltp": 58,
+    "n45_cells": 80054,
+    "n45_area": 94053.876,
+    "abc_delay_ps": 1661.55,
+    "fmax_mhz": 601.8
+  },
+  "finals_v7": {
+    "gen_cells": 67336,
+    "gen_ltp": 58,
+    "n45_cells": 77166,
+    "n45_area": 86364.614,
+    "abc_delay_ps": 1689.23,
+    "fmax_mhz": 592.0
+  }
 }

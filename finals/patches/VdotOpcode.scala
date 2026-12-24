@@ -1,35 +1,37 @@
-// SPDX-License-Identifier: MulanPSL-2.0
-// Copyright (c) 2026 CHEN JIONG (2026 CIE RISC-V Contest, XiangShan track)
+/***************************************************************************************
+* Copyright (c) 2020-2024 Institute of Computing Technology, Chinese Academy of Sciences
+* Copyright (c) 2020-2024 Peng Cheng Laboratory
+*
+* XiangShan is licensed under Mulan PSL v2.
+* You can use this software according to the terms and conditions of the Mulan PSL v2.
+* You may obtain a copy of Mulan PSL v2 at:
+*          http://license.coscl.org.cn/MulanPSL2
+*
+* THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+* EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+* MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+*
+* See the Mulan PSL v2 for more details.
+***************************************************************************************/
 
 package xiangshan.backend.fu.wrapper
 
 import chisel3._
+import yunsuan.OpType
 
-/** `vdot` 指令家族内部操作码（复用 `VimacType` 的 9 位 `fuOpType` 布局）。
-  *
-  * 布局：
-  *   [8:7] pad(2) | [6] vs2sign | [5] vs1sign | [4] vdsign | [3] format(1) | [2:0] opcode(3)
-  *
-  * 低 3 位统一取空闲的 `111`，bit3 (`format`) 统一取 `0` (VVV)，`vs2sign=1, vs1sign=1`：
-  *   - `highHalf/isMacc/isSub/isFixP/overWriteMultiplicand` 一律为 `false`
-  *   - 在既有 VIMac64b 数据通路中严格走 plain `vmul` 路径（`useWiden` 由 `VIMacU` 显式控制）
-  *   - 通过 `pad[8:7]` 区分模式（8-elem / 16-elem / dual-8），通过 `vdsign[4]` 区分是否累加旧 `vd`。
-  */
+// Internal 9-bit fuOpType encoding for custom vdot family in VIMacU.
+// Low 3 bits = 111 (unused by VimacOpcode) and format = 00 so VIMac64b executes plain vmul.
 object VdotOpcode {
-  /** 赛题标准 `vdot.vv`（8 元素 int8 点积，高位清零）: 0x067 */
-  def vdot: UInt      = "b00_110_0_111".U(9.W)
-  /** 扩展 `vdot.acc.vv`（8 元素 int8 累加点积，vd[31:0] += dot8）: 0x077 */
-  def vdotAcc: UInt   = "b00_111_0_111".U(9.W)
-  /** 扩展 `vdot16.vv`（16 元素满载 int8 点积，VLEN=128 利用率 100%）: 0x0E7 */
-  def vdot16: UInt    = "b01_110_0_111".U(9.W)
-  /** 扩展 `vdot16.acc.vv`（16 元素满载 int8 累加点积，面向边缘 LLM GEMV）: 0x0F7 */
-  def vdot16Acc: UInt = "b01_111_0_111".U(9.W)
-  /** 扩展 `vdot2.vv`（双路独立 8 元素点积，vd[31:0]=lo, vd[63:32]=hi）: 0x167 */
-  def vdot2: UInt     = "b10_110_0_111".U(9.W)
+  def vdot      = "b00_110_0_111".U(OpType.Width.W) // 0x067: vdot.vv       (8x int8 -> int32)
+  def vdotAcc   = "b00_111_0_111".U(OpType.Width.W) // 0x077: vdot.acc.vv   (8x int8 + oldVd)
+  def vdot16    = "b01_110_0_111".U(OpType.Width.W) // 0x0E7: vdot16.vv     (16x int8 / 8x int16)
+  def vdot16Acc = "b01_111_0_111".U(OpType.Width.W) // 0x0F7: vdot16.acc.vv (16x int8 / 8x int16 + oldVd)
+  def vdot2     = "b10_110_0_111".U(OpType.Width.W) // 0x167: vdot2.vv      (2x 8x int8 -> 2x int32)
 
-  def isVdot(fuOpType: UInt): Bool      = fuOpType === vdot
-  def isVdotAcc(fuOpType: UInt): Bool   = fuOpType === vdotAcc
-  def isVdot16(fuOpType: UInt): Bool    = fuOpType === vdot16
-  def isVdot16Acc(fuOpType: UInt): Bool = fuOpType === vdot16Acc
-  def isVdot2(fuOpType: UInt): Bool     = fuOpType === vdot2
+  def isVdot(op: UInt): Bool      = op === vdot
+  def isVdotAcc(op: UInt): Bool   = op === vdotAcc
+  def isVdot16(op: UInt): Bool    = op === vdot16
+  def isVdot16Acc(op: UInt): Bool = op === vdot16Acc
+  def isVdot2(op: UInt): Bool     = op === vdot2
+  def isAnyVdot(op: UInt): Bool   = isVdot(op) || isVdotAcc(op) || isVdot16(op) || isVdot16Acc(op) || isVdot2(op)
 }

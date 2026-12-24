@@ -31,7 +31,7 @@
 ### 3. 按关注点直达代码与实测证据
 - **看 RTL / NEMU 硬件改动**：[`finals/patches/xiangshan-vdot-finals-v6.diff`](finals/patches/xiangshan-vdot-finals-v6.diff)、[`VdotOpcode.scala`](finals/patches/VdotOpcode.scala)、[`yunsuan-vdfull.diff`](finals/patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`nemu-vdot-finals-v6.diff`](finals/patches/nemu-vdot-finals-v6.diff)
 - **看通用内联宏、测试与边缘 LLM 基准源码**：[`finals/code/include/vdot_intrinsics.h`](finals/code/include/vdot_intrinsics.h)、[`finals/code/tests/`](finals/code/tests/)、[`finals/code/bench/`](finals/code/bench/)
-- **看原始验证与 45nm PPA 证据**：[`finals/evidence/`](finals/evidence/)（含 `ppa5_3pt.json`、`ppa5_final_*.txt` 及全部 `v6_*.summary.txt` / `v5_*.summary.txt`）与 5 张 300-DPI 图表 [`finals/charts/`](finals/charts/)
+- **看原始验证与 45nm PPA 证据**：[`finals/evidence/`](finals/evidence/)（含 `ppa5_3pt.json`、`ppa5_final_*.txt` 及全部 `v6_*.log` / 仓库版 `v6_*.summary.txt`）与 5 张 300-DPI 图表 [`finals/charts/`](finals/charts/)
 
 ---
 
@@ -40,13 +40,13 @@
 | 维度 | 核心指标 | 实测结果（`emu-finals-v6` + `nemu-finals-v5.so`） |
 |---|---|---|
 | **指令与编码** | 赛题标准 + 方案 A 4 条扩展 | `vdot.vv` (`0xFA20A1D7`, 严格 `SEW=8`) + `vdot.acc` / `vdot16` (`SEW=8/16`) / `vdot16.acc` (`SEW=8/16`) / `vdot2` (`0x15`, 全避让 `Zvdot4a8i`)；**471 条译码表项（110,685 对）0 冲突** |
-| **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) | Baseline **58 级** → Contest-Min **58 级 (+0)** → `finals_v6` **58 级 (+0)**；零新增乘法器，共享主 32 位 CSA 树 + 门控高半区树 + 操作数隔离 + 单级 2:1 输出 Mux |
-| **45nm 标准单元 PPA** | Nangate 45nm + ABC `stime`（`VIMacU` 单执行单元级） | Baseline：`81,328 µm²` / `1.517 ns` (`659 MHz`)<br>Contest-Min：`82,518 µm²` (**`+1.46%`**) / `1.644 ns` (`608 MHz`)<br>`finals_v6`：`94,054 µm²` (**`+15.65%` FU 面积**) / **`1.662 ns` (`602 MHz`，+9.53% vs 原版 / +1.10% vs 最小版)** |
-| **软硬件协同验证** | 香山 RTL + NEMU difftest | **363 项主家族 + 既有 `VIMacU` 交错回归**（含 CSA 进位保留对抗反例 `0x00014080`，62,344 指令 0 失配）+ **110 项 `SEW=16` 多态 difftest**（24,916 指令 0 失配）+ **16 项独立 RTL 异常自检**（`--no-diff`，合计 473 项 difftest + 16 项异常自检）；另归档选拔赛原始 **116 项** |
+| **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) | Baseline **58 级** → Contest-Min **58 级 (+0)** → `finals_v6` **58 级 (+0)**；零新增乘法器，单共享参数化 32 位 CSA 树 + 操作数隔离 + 单级 2:1 输出 Mux |
+| **45nm 标准单元 PPA** | Nangate 45nm + ABC `stime`（`VIMacU` 单执行单元级） | Baseline：`81,328 µm²` / `1.517 ns` (`659 MHz`)<br>Contest-Min：`82,518 µm²` (**`+1.46%`**) / `1.644 ns` (`608 MHz`)<br>`finals_v7` 极简面积版：**`86,365 µm²`（`+6.19%` FU，0 新增 DFF；较 `v6` 纯组合增量降 32.9%）** / **`1.689 ns` (`592 MHz`)** |
+| **软硬件协同验证** | 香山 RTL + NEMU difftest | **363 项主家族 + 既有 `VIMacU` 交错回归**（含 CSA 进位保留对抗反例 `0x00014080`，62,344 指令 0 失配）+ **110 项 `SEW=16` 多态 difftest**（24,916 指令 0 失配）+ **16 项独立 RTL 异常自检**（`--no-diff`）；另保留选拔赛 116 项历史归档 |
 | **L1 峰值与 RAW** | `N=200/400/800` 拟合（`R²=1.000000`）+ 800 连发波形 | 赛题峰值 **4.00×**（`4.000` vs `1.000` 拍/轮，FU 延迟 2 拍）；`vdot16` 达 **16 MACs/拍**；背靠背 `vdot*.acc` RAW 环路精确 **7.000 拍**（4 路隐藏至 `1.750` 拍） |
-| **L2 长内积** | `K=1024`（1,024 MACs，含访存） | `vdot16.acc`（`366` 拍）相对强 RVV（`699` 拍）**1.91×**、相对题面 `vdot.vv`（`1,020` 拍）**2.79×**、相对标量（`2,085` 拍）**5.70×** |
-| **L3 边缘 LLM GEMV** | W8A8 Linear `32×256`（公平 4 行分块强 RVV + 热 Cache） | `vdot16.acc`（`1,578` 拍，**5.19 MAC/拍**）相对公平 4 行强 RVV（`3,655` 拍）**2.32×**、相对题面 `vdot.vv`（`7,054` 拍）**4.47×**、相对标量（`16,222` 拍）**10.28×**（指令压缩 **26.8×**） |
-| **L3 Self-Attention** | `Q·K^T` `32×128`（公平 4 行分块强 RVV + 热 Cache） | `vdot16.acc`（`975` 拍，**4.20 MAC/拍**）相对公平 4 行强 RVV（`2,055` 拍）**2.11×**、相对标量（`8,311` 拍）**8.52×** |
+| **L2 长内积** | `K=1024`（1,024 MACs，同程序热 Cache + 标量参考） | `vdot16.acc`（`366` 拍）相对最优强 RVV（`vwmul+vwadd`，`699` 拍）**1.91×**、相对 4 路零 `vsetvli` `e16,m2` RVV（`842` 拍）**2.30×**、相对题面 `vdot.vv`（`1,020` 拍）**2.79×**、相对标量（`2,128` 拍）**5.81×** |
+| **L3 边缘 LLM GEMV** | W8A8 Linear `32×256`（同程序热 Cache + 标量参考 + 4/8 行消融） | `vdot16.acc` 同 4 行分块 **`1,623` 拍（5.05 MAC/拍，2.25× vs 4 行强 RVV / 9.83× vs 标量）**；**8 行分块消融 `1,407` 拍（5.82 MAC/拍）**，相对最优 4 行强 RVV（`3,654` 拍）**2.60×**、相对 `vdot.vv`（`7,053` 拍）**5.01×**、相对标量（`15,961` 拍）**11.34×**（指令压缩 **29.5×**） |
+| **L3 Self-Attention** | `Q·K^T` `32×128`（同程序热 Cache + 标量参考 + 4/8 行消融） | `vdot16.acc` 同 4 行分块 **`964` 拍（4.25 MAC/拍，2.14× vs 4 行强 RVV / 8.69× vs 标量）**；**8 行分块消融 `838` 拍（4.89 MAC/拍）**，相对最优 4 行强 RVV（`2,065` 拍）**2.46×**、相对标量（`8,377` 拍）**10.00×** |
 
 ---
 

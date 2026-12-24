@@ -1,0 +1,120 @@
+emu-finals-v6 compiled at Dec 20 2026, 15:30:56
+Using simulated 32768B flash
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/bench_l3_attn_fair_v6.bin
+=== L3 UNIFIED FAIR (Warm Cache + Scalar Ref + 4/8-Row Tiling) ATTN 32x128 ===
+ATTN_scalar          cyc=8377 inst=28936 OK
+ATTN_rvv_4row        cyc=2065 inst=1608 OK
+ATTN_rvv_4row_e16m2  cyc=2847 inst=1552 OK
+ATTN_vdot8           cyc=3639 inst=5422 OK
+ATTN_vdot8_acc       cyc=1584 inst=2146 OK
+ATTN_vdot16_acc      cyc=964 inst=1186 OK
+ATTN_vdot16_acc_8row cyc=838 inst=1085 OK
+L3_ATTN_FAIR_DONE
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.metaArray: meta_refill_num,                   73
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.metaArray: flush,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.metaArray: flush_all,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: data_corrupt_0,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: data_corrupt_1,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: meta_corrupt_0,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: meta_corrupt_1,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: to_missUnit_stall,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: icache_bubble_s2_miss,                 6566
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.mainPipe: icache_bubble_s0_wayLookup,                68897
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.missUnit: enq_fetch_req,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.missUnit: enq_prefetch_req,                  238
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: bpu_s0_flush,                  196
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: bpu_s1_flush,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: prefetch_req_receive_hw,                40945
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: prefetch_req_receive_sw,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: prefetch_req_send_hw,                  598
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: prefetch_req_send_sw,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache.prefetcher: to_missUnit_stall,                 5997
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache: softPrefetch_drop_not_ready,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache: softPrefetch_drop_multi_req,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.icache: softPrefetch_block_ftq,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_pred_1_way_hit,                26670
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_update_1_way_hit,                  347
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_pred_2_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_update_2_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_pred_3_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_update_3_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_pred_4_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_update_4_way_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way0,                  161
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way0_has_empty,                  161
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_hit_way0,                24452
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way1,                   21
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way1_has_empty,                   21
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_hit_way1,                 2187
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way2,                    1
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way2_has_empty,                    1
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_hit_way2,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way3,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_replace_way3_has_empty,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb.ftbBank: ftb_hit_way3,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_s2_multi_hit,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_s2_multi_hit_enable,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_req_reopen_counter,                    7
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: false_hit_reopen_Counter,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ifuRedirec_needReopen,                    7
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: this_cycle_is_close,                21251
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: this_cycle_is_open,                21746
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_read_hits,                 3980
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_read_misses,                42507
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_commit_hits,                   34
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_commit_misses,                19113
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_update_req,                19147
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_update_ignored,                18561
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_updated,                  564
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.ftb: ftb_closing_update_counter,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_read_hits,                26255
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_read_misses,                20232
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_commit_hits,                18604
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_commit_misses,                  543
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_commit_read_hit_pred_miss,                  353
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_0,                   23
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_0,                 2452
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_1,                   67
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_1,                  162
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_2,                  347
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_2,                  151
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_3,                   31
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_3,                  147
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_4,                   16
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_4,                  176
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_5,                   78
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_5,                  229
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_6,                 5760
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_6,                  226
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_7,                    3
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_7,                  175
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_8,                   72
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_8,                  219
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_9,                   37
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_9,                  184
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_10,                  344
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_10,                  210
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_11,                    0
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_11,                  244
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_12,                   41
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_12,                  117
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_13,                  110
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_13,                  315
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_14,                   23
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_14,                  147
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_15,                   18
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_15,                  180
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_16,                   36
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_16,                 6227
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_17,                   53
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_17,                  209
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_18,                   60
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_18,                  156
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_19,                  635
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_19,                  102
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_20,                  220
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_20,                  162
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_21,                    2
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_replace_way_21,                  292
+[PERF ][time=              105849] SimTop.l_soc.core_with_l2.core.frontend.inner.bpu.predictors.uftb: uftb_pred_hit_way_22,                   63
