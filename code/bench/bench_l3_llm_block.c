@@ -7,7 +7,7 @@
  *         -> Output Proj W_o (32x32) + Residual -> Integer-Gated FFN (W_gate 64x32, W_up 64x32, W_down 32x64)
  *         + Residual -> LM Head (16x32) -> Argmax Next-Token ID!
  * Total MACs: 3072 (QKV) + 512 (QK^T) + 512 (weighted V) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,776 MACs.
- * (Note: original v7_l3_llm_block.log banner printed "11,264" before adding the 512 weighted-V MACs.)
+ * (Note: original v7_l3_llm_block.log banner omitted the 512 weighted-V MACs in its print string; actual executed MACs = 11,776.)
  */
 #define DIM     32
 #define NHEAD   2
@@ -180,7 +180,7 @@ static void fill_s8(int8_t *p, int n, uint32_t *rng) {
 }
 
 void kmain(void) {
-    puts_u("=== L3 END-TO-END W8A8 Transformer Decoder Layer (D=32, H=2, FFN=64, V=16, 11,264 MACs) ===\n");
+    puts_u("=== L3 W8A8 Integer Proxy Micro-Layer (D=32, H=2, FFN=64, V=16, 11,776 MACs) ===\n");
     uint32_t rng = 0x20261115u;
     fill_s8(X_in, DIM, &rng);
     fill_s8(W_q, DIM*DIM, &rng); fill_s8(W_k, DIM*DIM, &rng);

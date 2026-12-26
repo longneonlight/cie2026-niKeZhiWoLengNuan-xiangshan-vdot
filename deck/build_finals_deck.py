@@ -207,7 +207,7 @@ add_card(s3, 0.55, 4.78, 5.95, 2.05, "工程排坑：从编码冲突到 110,685 
     "• 双编译期开关 hasVdot / hasVdotExt：关闭时自动摘除译码表项（落回非法指令）。"
 ], accent=CORAL)
 add_card(s3, 6.80, 4.78, 5.98, 2.05, "软件与工具链：通用宏 + GNU Binutils 2.42 原生支持", [
-    "• 通用内联宏 vdot_intrinsics.h 支持 v0..v31 任意向量寄存器，已在全部 L2/L3 与端到端 Transformer 基准中启用。",
+    "• 通用内联宏 vdot_intrinsics.h 支持 v0..v31 任意向量寄存器，已在全部 L2/L3 与 W8A8 整数代理微层基准中启用。",
     "• 提交 GNU binutils 2.42 补丁（binutils-2.42-vdot.diff），as-new 原生汇编 vdot.vv v3,v2,v1 → 0xfa20a1d7，objdump -d 直接反汇编真实 LLM ELF 为 vdot16.acc.vv。",
     "• 非法条件严格对齐：vm=0、LMUL≠m1、vstart≠0、越界 SEW 精确触发 mcause=2。"
 ], accent=BLUE)
@@ -239,14 +239,13 @@ add_card(s5, 8.89, 1.25, 3.88, 5.55, "3. 香山乱序核真实排错亮点", [
 ], accent=BLUE, body_size=11.5)
 add_notes(s5, "这一页总结三项最硬核的微架构工程细节：finals_v7用Baugh-Wooley 19位无符号高半区CSA加并行14位accHiDec偏置将组合面积大幅压缩且严格保持原版58级、操作数隔离抑制非vdot无效翻转、以及解决香山乱序核isDependOldVd静默丢失旧vd的坑。")
 
-# SLIDE 6: 45nm PPA + Real ABC stime (4-point evolution -> finals_v7 min-area!)
+# SLIDE 6: 45nm PPA + ABC stime (3-point apples-to-apples perfVec-stripped!)
 s6 = prs.slides.add_slide(BLANK)
-add_header(s6, "45nm Nangate45 四点演化 PPA 与 CSA 极简面积设计依据 (finals_v7)", "明确口径：VIMacU 单执行单元级（非整核），ltp=58 (+0)，45nm 映射延迟 1.517→1.689 ns", 6)
+add_header(s6, "45nm Nangate45 三点同口径 PPA 与 CSA 极简面积设计依据 (finals_v7)", "明确口径：VIMacU 单执行单元级（perfVec 裁剪，非整核），ltp=58 (+0)，ABC 估算延迟 1.517→1.689 ns", 6)
 if (CHARTS / "fig5_ppa_45nm.png").exists():
     s6.shapes.add_picture(str(CHARTS / "fig5_ppa_45nm.png"), Inches(0.38), Inches(1.22), width=Inches(7.35))
-b = PPA["baseline"]; c = PPA["contest_min"]; f6 = PPA["finals_v6"]; f7 = PPA["finals_v7"]
+b = PPA["baseline"]; c = PPA["contest_min"]; f7 = PPA["finals_v7"]
 d_c_area = (c["n45_area"] - b["n45_area"]) / b["n45_area"] * 100.0
-d_6_area = (f6["n45_area"] - b["n45_area"]) / b["n45_area"] * 100.0
 d_7_area = (f7["n45_area"] - b["n45_area"]) / b["n45_area"] * 100.0
 add_table(s6, 7.88, 1.22, 4.92, 3.30,
     ["VIMacU (perfVec 裁剪)", "通用门 / ltp", "45nm 面积 (µm²)", "延迟 / Fmax"],
@@ -258,11 +257,11 @@ add_table(s6, 7.88, 1.22, 4.92, 3.30,
     col_widths=[1.48, 1.04, 1.30, 1.10], font_size=8.6
 )
 add_card(s6, 7.88, 4.65, 4.92, 2.20, "偏置式 19b 极简面积设计依据与时序说明", [
-    "• 同口径（1,836 DFF_X1，0 新增 DFF）单 FU 仅增 +6.19% (+5.04k µm²)；较 v6 纯组合逻辑增量削减 32.9%。",
+    "• 同口径（1,836 DFF_X1 + 4 DFFR，0 新增 DFF）单 FU 仅增 +6.19% (+5.04k µm²)，三点归档 top 可直接复现。",
     "• 5 项设计依据：0 乘法器 + 32b 主 CSA + 19b 偏置无符号高半区 (393,216<2¹⁹) + 1×32b/1×19b CPA + 单级 Mux。",
     "• 诚实说明：无 SDC ABC 估算延迟 1.517→1.689 ns (Fmax -10.2%，非后端 sign-off)。"
 ], accent=TEAL, body_size=9.2)
-add_notes(s6, "我们在Nangate 45nm下完成了四点演化实测：finals_v7严格0新增DFF，单VIMacU面积仅增+6.19%（+5036平方微米），较v6纯组合面积增量削减32.9%，严格保持ltp=58级不变，总门数比初版单指令少4263门。")
+add_notes(s6, "我们在Nangate 45nm下完成了三点同口径实测（perfVec裁剪，严格0新增DFF）：finals_v7单VIMacU面积仅增+6.19%（+5036平方微米），逻辑深度保持58级，无SDC ABC估算延迟1.689 ns（Fmax降10.2%）。")
 
 # SLIDE 7: Verification
 s7 = prs.slides.add_slide(BLANK)
@@ -302,15 +301,15 @@ add_notes(s8, "我们用fence加三点拟合克服了乱序核mcycle噪声，并
 s9 = prs.slides.add_slide(BLANK)
 add_header(s9, "L2 & L3 多层次实测：强 RVV 基线对比与边缘 LLM 算子闭环", "直面“无累加”瓶颈，用真实 W8A8 Linear GEMV 与 Self-Attention Q·K^T 兑现硬件加速", 9)
 s9.shapes.add_picture(str(CHARTS / "fig2_l2_l3_speedup.png"), Inches(0.35), Inches(1.15), width=Inches(12.63))
-add_card(s9, 0.55, 5.65, 12.23, 1.22, "全量 emu-finals-v7 统一实测：对称 4 路强 RVV + 8 行 GEMV 消融 + 端到端 W8A8 Transformer 解码层", [
+add_card(s9, 0.55, 5.65, 12.23, 1.22, "全量 emu-finals-v7 实测：同 4 路强 RVV + 8 行 GEMV 消融 + W8A8 整数代理微层（L1 热 Cache 上限）", [
     "• L2 K=1024 新增同 4 路强 RVV (586 拍)，vdot16.acc (366 拍) 领先 1.60×；L3 GEMV 同 4 行 2.25×（8 行消融 2.60× / 11.34× 标量）。",
     "• W8A8 整数代理微层（llama2.c micro-layer，11,776 MACs，未含浮点 Softmax/RMSNorm/RoPE）实测 6,027 拍，8 行 vs 4 行强 RVV 1.87× / 标量 3.85×，Next-Token (tok=11) 逐比特一致！"
 ], accent=CORAL, body_size=9.8)
-add_notes(s9, "全部基准统一在emu-finals-v7实测，L2补齐了对称4路强RVV基线，L3不仅GEMV 8行消融达2.60倍/11.34倍，端到端完整Transformer解码层也实现1.87倍/3.85倍实测加速且Next-Token逐比特一致。")
+add_notes(s9, "全部基准统一在emu-finals-v7实测，L2补齐了同4路强RVV基线，L3 GEMV同4行领先2.25倍（8行消融2.60倍/11.34倍），W8A8整数代理微层8行vs4行RVV达1.87倍/标量3.85倍且逐比特一致。")
 
 # SLIDE 10: L2 & L3 Table
 s10 = prs.slides.add_slide(BLANK)
-add_header(s10, "L2 & L3 全量 v7 实测明细：含对称 4 路强 RVV 与端到端 Transformer 层", "100% 实测自 emu-finals-v7，全部经独立标量参考逐元素/逐比特校验 (OK)", 10)
+add_header(s10, "L2 & L3 全量 v7 实测明细：含同 4 路强 RVV 与 W8A8 整数代理微层", "100% 实测自 emu-finals-v7（L1 热 Cache 计算侧上限），全部经标量参考校验 (OK)", 10)
 add_table(s10, 0.55, 1.22, 12.23, 4.45,
     ["基准算子", "实现方案 (100% emu-finals-v7)", "周期数 (cyc)", "提交指令数", "有效算力 (MAC/拍)", "相对标量", "相对最优强 RVV"],
     [
@@ -326,8 +325,8 @@ add_table(s10, 0.55, 1.22, 12.23, 4.45,
     ],
     col_widths=[2.30, 2.90, 1.70, 1.55, 1.53, 1.15, 1.10], font_size=9.0
 )
-add_card(s10, 0.55, 5.82, 12.23, 1.03, "指令压缩与整层 Transformer 端到端闭环收益", [
-    "• W8A8 GEMV 上 8 行分块将指令数从标量 57,608 条压缩至 1,953 条（29.5×），较 4 行强 RVV 再降 33.8%；完整 Transformer 解码层计入 KV-Cache/Attention/SwiGLU/LMHead/Argmax 后仍达 1.87× RVV / 3.85× 标量。"
+add_card(s10, 0.55, 5.82, 12.23, 1.03, "指令压缩与 W8A8 整数代理微层实测收益", [
+    "• W8A8 GEMV 上 8 行分块将指令数从标量 57,608 条压缩至 1,953 条（29.5×），较 4 行强 RVV 再降 33.8%；W8A8 整数代理微层（11,776 MACs）8 行 vs 4 行强 RVV 1.87× / 标量 3.85×。"
 ], accent=TEAL, body_size=10.3)
 add_notes(s10, "表中汇总了emu-finals-v6全量统一实测明细，vdot16.acc 8行分块在GEMV上达5.82 MAC/拍，动态指令相对标量压缩29.5倍、相对强RVV减少33.8%。")
 
@@ -373,8 +372,8 @@ add_card(s13, 0.55, 1.25, 5.95, 5.55, "代码补丁与工程规范", [
 add_card(s13, 6.80, 1.25, 5.98, 5.55, "端到端可复现工具链与证据链", [
     "• 静态检查：scripts/check-decode-disjoint.py（471 条 110,685 对 0 冲突）。",
     "• 功能回归：test_vdot_family_diff_v7 (370 项含 CSA/借位/三源别名) + test_sew16_diff_v5 (110 项) + test_vdot_traps_clean_v5 (16 项)。",
-    "• 性能与工具链：L1/L2/L3（含端到端 Transformer 层 bench_l3_llm_block）+ GNU binutils 2.42 原生汇编/反汇编补丁。",
-    "• PPA 与翻转率：run_ppa5_buffered.sh（Nangate 45nm 四点演化 + VLEN=256 实测）+ Verilator 操作数隔离翻转率测试台。",
+    "• 性能与工具链：L1/L2/L3（含 W8A8 整数代理微层 bench_l3_llm_block）+ GNU binutils 2.42 原生汇编/反汇编补丁。",
+    "• PPA 与翻转率：run_ppa5_buffered.sh（Nangate 45nm 三点归档 top 可复现 + VLEN=256 实验性综合）+ Verilator 单元测试脚本。",
     "• 开源作品仓：github.com/longneonlight / cie2026-niKeZhiWoLengNuan-xiangshan-vdot"
 ], accent=TEAL, body_size=11.0)
 add_notes(s13, "全部补丁、验证套件、L1-L3基准和45nm PPA脚本均已规范化沉淀，并具备hasVdot和hasVdotExt双参数开关，便于香山社区复用。")

@@ -2,13 +2,15 @@
 set -euo pipefail
 TAG=$1
 TOP_SV=$2
-RTL=${3:-$HOME/xs-env/XiangShan/build/rtl}
-LIB_PDK="$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib"
+RTL="${3:-${NOOP_HOME:-$HOME/xs-env/XiangShan}/build/rtl}"
+LIB_PDK="${NANGATE_LIB:-$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCR="$SCRIPT_DIR/abc_stime.scr"
 FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
 WORK="/tmp/ppa5buf_${TAG}"
-OUT="$HOME/vdot-finals/out"
+OUT="${PPA_OUT:-$HOME/vdot-finals/out}"
+[ -f "$LIB_PDK" ] || { echo "ERROR: PDK lib not found: $LIB_PDK (export NANGATE_LIB=...)"; exit 1; }
+[ -d "$RTL" ] || { echo "ERROR: RTL dir not found: $RTL (export NOOP_HOME=...)"; exit 1; }
 [ -f "$TOP_SV" ] || { echo "ERROR: TOP_SV not found: $TOP_SV"; exit 1; }
 mkdir -p "$OUT"
 echo "TOP_SV_SHA256=$(sha256sum "$TOP_SV" | awk '{print $1}')"

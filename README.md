@@ -23,7 +23,7 @@
 | **阶段一**（15 分） | [`docs/01-阶段一-向量加法执行过程.pdf`](docs/01-阶段一-向量加法执行过程.pdf)（同目录 `.md`） | 香山环境部署、`vadd.vv` 端到端流水线拆解、lane 隔离实验与逐拍波形 |
 | **阶段二**（20 分） | [`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)（同目录 `.md`） | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
 | **阶段三**（25 分） | [`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
-| **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v7` 极简面积微架构（Baugh-Wooley 19b 偏置、58 级 +0、0 新增 DFF）、Verilator 操作数隔离翻转率实测、GNU `binutils 2.42` 原生工具链、45nm PPA（`VLEN=128/256`）、对称强 RVV 与端到端 W8A8 Transformer 解码层闭环 |
+| **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v7` 极简面积微架构（偏置式 19b 高半区、58 级 +0、0 新增 DFF）、Verilator 操作数隔离内部翻转率实测、GNU `binutils 2.42` 原生工具链、45nm PPA（`VLEN=128` 三点 + `VLEN=256` 实验性综合）、对称强 RVV 与 W8A8 整数代理微层闭环 |
 
 ### 3. 按关注点直达代码与实测证据
 - **看 RTL / NEMU / Binutils 硬件与工具链改动**：[`patches/xiangshan-vdot-finals-v7.diff`](patches/xiangshan-vdot-finals-v7.diff)、[`patches/VdotOpcode.scala`](patches/VdotOpcode.scala)、[`patches/yunsuan-vdfull.diff`](patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`patches/nemu-vdot-finals-v6.diff`](patches/nemu-vdot-finals-v6.diff)、[`patches/binutils-2.42-vdot.diff`](patches/binutils-2.42-vdot.diff)
@@ -55,7 +55,7 @@
 deck/                   14 页总决赛答辩 PPT（.pptx + .pdf）与图表/PPT 生成脚本
 docs/                   01/02/03 三阶段报告与 04 总决赛技术报告（.md + .pdf）
 patches/                洁净补丁：xiangshan-vdot-finals-v7.diff、VdotOpcode.scala、yunsuan-vdfull.diff、nemu-vdot-finals-v6.diff、binutils-2.42-vdot.diff
-code/                   通用内联宏 vdot_intrinsics.h、全部 v7 测试与公平 L1/L2/L3（含端到端 Transformer 层）基准、Verilator 翻转率测试台、45nm PPA 脚本
+code/                   通用内联宏 vdot_intrinsics.h、全部 v7 测试与 L1/L2/L3（含 W8A8 整数代理微层）基准、Verilator 翻转率与百万随机测试台、45nm PPA 脚本与归档顶层
 scripts/                静态译码互斥穷举校验脚本 check-decode-disjoint.py（471 条 110,685 对 0 冲突）
 charts/                 5 张 300-DPI 论文级配图（架构图、L2/L3 加速比、Roofline、流水线波形、45nm PPA）
 evidence/               45nm 演化结果（VLEN=128/256）、翻转率量化日志、binutils objdump 实测、800 连发波形统计及全部 v7 实测日志摘要
@@ -68,16 +68,22 @@ evidence/               45nm 演化结果（VLEN=128/256）、翻转率量化日
 环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），RISC-V 交叉工具链（`riscv64-linux-gnu-gcc`）。
 
 ```bash
+# 0. 先设置环境变量（非交互 shell 下必须显式导出）
+export NOOP_HOME="$HOME/xs-env/XiangShan"
+export NANGATE_LIB="$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib"  # 开源 Nangate45 / FreePDK45 典型角库
+export PPA_OUT="/tmp/vdot_ppa_out"
+
 # 1. 在 XiangShan (base 16ae9ddcd) 上应用 patches/xiangshan-vdot-finals-v7.diff、
 #    patches/VdotOpcode.scala 与 patches/yunsuan-vdfull.diff；
 #    在 NEMU 上应用 patches/nemu-vdot-finals-v6.diff；
 #    在 GNU binutils 2.42 上应用 patches/binutils-2.42-vdot.diff
 
-# 2. 静态译码互斥验证（471 条表项 110,685 对 0 冲突）
+# 2. 静态译码互斥验证（471 条表项 110,685 对 0 冲突 + Zvdot4a8i 全 32-bit 交叉检查）
 python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
 
 # 3. Nangate 45nm PPA + ABC stime 综合（单 VIMacU 执行单元级，使用已归档的 perfVec 裁剪顶层）
-#    以下 3 个归档 top 均为 1,836 DFF_X1 + 4 DFFR (1,840 seq)，可直接复现文中全部 VLEN=128 PPA 数值：
+#    以下 3 个归档 top 均为 1,836 DFF_X1 + 4 DFFR (1,840 seq)，可直接复现文中同口径 VLEN=128 三点 PPA 数值
+#    （旧 finals_v6 含 perfVec 仅作历史对照，不在此三点复现范围）：
 #    - Baseline   : code/synth/rtl_tops/VIMacU-baseline.sv    (sha256: a4b342d8..., 81,328.17 µm²)
 #    - Contest-Min: code/synth/rtl_tops/VIMacU-contest-min.sv (sha256: de03ad98..., 82,517.99 µm²)
 #    - finals_v7  : code/synth/rtl_tops/VIMacU-finals-v7.sv   (sha256: 81615dab..., 86,364.61 µm²)
@@ -101,5 +107,5 @@ bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
    - `VLEN=256` 实验性综合：`patches/vlen256-experimental.diff`（仅在 `finals_v7` 基础上泛化 `VIMacU.scala` 输入分组与 `ByteMaskTailGen.scala`，**仅完成 Chisel 生成与 Nangate 45nm 综合，未进行全核仿真**）。
 2. **PPA 口径与 `perfVec` 裁剪 top 归档**：综合顶层为 `-top VIMacU -flatten`（开源 `NangateOpenCellLibrary_typical.lib`，`buffer; upsize; dnsize; topo; stime`，无 SDC、`WireLoad = "none"`，属综合后逻辑延迟估算而非后端 sign-off）。`VLEN=128` 三点（Baseline / Contest-Min / `finals_v7`）所用剔除 `perfVec` 调试计数器的顶层已全部归档在 `code/synth/rtl_tops/`（含 SHA256，均严格 `1,836` `DFF_X1` + `4` `DFFR` = `1,840` 时序单元，0 新增 DFF），按第 4 节命令可直接复现；完整带 `perfVec` 的 `build/rtl/VIMacU.sv` 额外包含 `1,154` bit 调试计数寄存器（`2,990` `DFF_X1`，`+5,218.4 µm²`，旧 `finals_v6` 与 `VLEN=256` 即含 `perfVec`）。逻辑深度 `ltp -noff` 保持 58 级，映射延迟因 S2 归约树 `XOR/FA` 较重增至 `1.689 ns`（`+11.36%`，Fmax `659 → 592 MHz`）。
 3. **Trap 路径与验证口径**：香山 difftest 在异常陷入（trap）时与 NEMU 对 `mcause/mepc/mtval` 存在已知同步机制差异，因此 16 项非法/`vstart` 陷阱用例在纯净 RTL 环境下通过自检 `mcause=2` 验证；普通路径通过 **2 套核内程序逐指令 lock-step NEMU difftest（`88,204` 条提交指令 0 失配，含 `480` 项自检断言）** 与 **1,050,000 次 Verilator RTL 随机等价性验证（0 失配）** 双重闭环。
-4. **性能基准边界**：L2/L3 与整层 Transformer 均为 L1 热 Cache 下的计算侧加速上限（未含片外 DRAM 权重带宽约束），在片上缓存驻留、Prefill 与小块 KV-Cache Attention 场景下最能直接兑现。
+4. **性能基准边界**：L2/L3 与 W8A8 整数代理微层均为 L1 热 Cache 下的计算侧加速上限（未含片外 DRAM 权重带宽约束），在片上缓存驻留、Prefill 与小块 KV-Cache Attention 场景下最能直接兑现。
 5. **编译期双开关隔离**：`Parameters.scala` 中 `hasVdot` 与 `hasVdotExt` 可独立关断；关闭时译码表自动过滤对应表项落回非法指令，硬件侧不例化任何归约逻辑。

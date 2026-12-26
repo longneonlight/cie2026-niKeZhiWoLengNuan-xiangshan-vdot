@@ -140,7 +140,7 @@ for ax, (title, cycs, lbls, rvv_idx, cols) in zip(axes, datasets):
                 fontweight="bold" if i == last_i else "normal",
                 color=C_CORAL if i == last_i else "#1F2937")
 
-fig.suptitle("全量 emu-finals-v7 统一实测：对称 4 路强 RVV + 8 行 GEMV 消融 + 端到端 W8A8 Transformer 解码层（逐比特 OK）",
+fig.suptitle("全量 emu-finals-v7 实测：对称 4 路强 RVV + 8 行 GEMV 消融 + W8A8 整数代理微层（逐比特 OK）",
              fontsize=10.8, fontweight="bold", color=C_NAVY, y=1.01)
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig2_l2_l3_speedup.png", dpi=300, bbox_inches="tight", facecolor="white")
