@@ -9,6 +9,9 @@ SCR="$SCRIPT_DIR/abc_stime.scr"
 FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
 WORK="/tmp/ppa5buf_${TAG}"
 OUT="$HOME/vdot-finals/out"
+[ -f "$TOP_SV" ] || { echo "ERROR: TOP_SV not found: $TOP_SV"; exit 1; }
+mkdir -p "$OUT"
+echo "TOP_SV_SHA256=$(sha256sum "$TOP_SV" | awk '{print $1}')"
 rm -rf "$WORK" && mkdir -p "$WORK/lib" "$WORK/top"
 
 clean() { sed -E "s/[0-9]+'\(/\(/g" "$1" > "$2"; }

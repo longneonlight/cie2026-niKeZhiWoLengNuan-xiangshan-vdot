@@ -1,12 +1,13 @@
 #include "baremetal.h"
 #include "vdot_intrinsics.h"
 
-/* End-to-End W8A8 Quantized Edge LLM Transformer Decoder Layer (llama2.c micro-layer)
+/* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; omits float Softmax/RMSNorm/RoPE/causal mask)
  * Dimensions: D=32, n_heads=2, head_dim=16, seq_len=16, ffn_dim=64, vocab=16
- * Stages: QKV Proj (3x 32x32) -> Dynamic KV-Cache Append -> Multi-Head Attention (Q*K^T + weighted V)
- *         -> Output Proj W_o (32x32) + Residual -> SwiGLU FFN (W_gate 64x32, W_up 64x32, W_down 32x64)
+ * Stages: QKV Proj (3x 32x32) -> KV-Cache Slot Update -> Integer Attention (Q*K^T + weighted V)
+ *         -> Output Proj W_o (32x32) + Residual -> Integer-Gated FFN (W_gate 64x32, W_up 64x32, W_down 32x64)
  *         + Residual -> LM Head (16x32) -> Argmax Next-Token ID!
- * Total MACs: 3072 (QKV) + 512 (QK^T) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,264 int8 MACs + non-MAC ops.
+ * Total MACs: 3072 (QKV) + 512 (QK^T) + 512 (weighted V) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,776 MACs.
+ * (Note: original v7_l3_llm_block.log banner printed "11,264" before adding the 512 weighted-V MACs.)
  */
 #define DIM     32
 #define NHEAD   2

@@ -1,32 +1,47 @@
 {
+  "note": "VLEN=128 baseline/contest_min/finals_v7 use perfVec-stripped VIMacU tops archived in code/synth/rtl_tops/ (1836 DFF_X1 + 4 DFFR = 1840 seq cells, 0 new DFFs). Legacy finals_v6 included 1154-bit perfVec debug counters (2990 DFF_X1).",
   "baseline": {
+    "top_sv": "code/synth/rtl_tops/VIMacU-baseline.sv",
+    "sha256": "a4b342d8344790b23a30b53efddbdf9cfec728084b054b07129df468136efcd4",
     "gen_cells": 63768,
     "gen_ltp": 58,
     "n45_cells": 71725,
+    "dff_x1": 1836,
+    "seq_cells": 1840,
     "n45_area": 81328.17,
     "abc_delay_ps": 1516.96,
     "fmax_mhz": 659.2
   },
   "contest_min": {
+    "top_sv": "code/synth/rtl_tops/VIMacU-contest-min.sv",
+    "sha256": "de03ad98614409ba3e894b304b10b0e0d6035afc9f2dac46feb19c25bcd66197",
     "gen_cells": 64994,
     "gen_ltp": 58,
     "n45_cells": 73257,
+    "dff_x1": 1836,
+    "seq_cells": 1840,
     "n45_area": 82517.988,
     "abc_delay_ps": 1643.54,
     "fmax_mhz": 608.4
   },
-  "finals_v6": {
+  "finals_v6_legacy_with_perfvec": {
     "gen_cells": 69718,
     "gen_ltp": 58,
     "n45_cells": 80054,
+    "dff_x1": 2990,
+    "seq_cells": 2994,
     "n45_area": 94053.876,
     "abc_delay_ps": 1661.55,
     "fmax_mhz": 601.8
   },
   "finals_v7": {
+    "top_sv": "code/synth/rtl_tops/VIMacU-finals-v7.sv",
+    "sha256": "81615dab67fc4251e6ba7fec37a3b02663423b31457983f85f79a51e137f959b",
     "gen_cells": 67336,
     "gen_ltp": 58,
     "n45_cells": 77166,
+    "dff_x1": 1836,
+    "seq_cells": 1840,
     "n45_area": 86364.614,
     "abc_delay_ps": 1689.23,
     "fmax_mhz": 592.0

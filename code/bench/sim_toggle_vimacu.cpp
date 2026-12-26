@@ -15,7 +15,7 @@ static inline uint32_t xorshift32() {
 }
 static inline int popcnt32(uint32_t x) { return __builtin_popcount(x); }
 
-// Real XiangShan VimacOpcode values: vmul=0x60, vmacc=0x68, vwmul=0x72
+// Real XiangShan VimacOpcode values: vmul=0x60, vwmul=0x68, vmacc=0x72
 static const uint32_t REAL_NON_VDOT_OPS[3] = {0x60, 0x68, 0x72};
 
 struct Stats { uint64_t total_toggles, hi_toggles, out_mismatches; };
@@ -105,7 +105,7 @@ int main() {
     printf("=== VIMacU finals_v7 Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===\n");
     printf("Scope: vdot internal reduction network ONLY (%d wires, %d bits; high-half 19b CSA subset: %d bits), NOT full-FU power.\n",
            NUM_MON_WIRES, TOTAL_MON_BITS, HI_MON_BITS);
-    printf("Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vmacc(0x68)/vwmul(0x72), 2-cycle pipeline aligned.\n");
+    printf("Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vwmul(0x68)/vmacc(0x72), 2-cycle pipeline aligned.\n");
     VVIMacU_iso* iso = new VVIMacU_iso;
     VVIMacU_noiso* noiso = new VVIMacU_noiso;
     run_workload("W1: 100% Non-vdot RVV (2000 cyc)",      0, 2000, iso, noiso);

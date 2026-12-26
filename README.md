@@ -34,7 +34,7 @@
 
 ## 二、核心实测结论一览（`finals_v7`）
 
-| 维度 | 核心指标 | 实测结果（100% 实测自 `emu-finals-v7` + `nemu-finals-v5.so`） |
+| 维度 | 核心指标 | 实测结果（`emu-finals-v7`；普通路径联调 `nemu-finals-v5.so`，陷阱与性能为 `--no-diff`） |
 |---|---|---|
 | **指令与编码** | 赛题标准 + 方案 A 4 条扩展 + GNU 工具链 | `vdot.vv` (`0xFA20A1D7`, 严格 `SEW=8`) + `vdot.acc` / `vdot16` (`SEW=8/16`) / `vdot16.acc` (`SEW=8/16`) / `vdot2` (`0x15`)；自定义归约语义（忽略 `vl`/`vta`/`vma`，高位清零）；**471 条译码表项（110,685 对）0 冲突且 `funct6+funct3` 与 `Zvdot4a8i` 草案 0 重叠**（`evidence/decode-disjoint-v7.txt`）；已提供 GNU `binutils 2.42` 原生汇编/反汇编补丁 |
 | **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) 与映射延迟 | Baseline **58 级** (`1.517 ns`) → Contest-Min **58 级 (+0)** (`1.644 ns`) → `finals_v7` **58 级 (+0)**（`1.689 ns`, `+11.36%` 映射延迟 / Fmax `659 → 592 MHz`）；零新增乘法器、**0 新增 DFF（`1,836` `DFF_X1`）** |
@@ -76,8 +76,19 @@ evidence/               45nm 演化结果（VLEN=128/256）、翻转率量化日
 # 2. 静态译码互斥验证（471 条表项 110,685 对 0 冲突）
 python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
 
-# 3. Nangate 45nm PPA + ABC stime 静态时序综合（单 VIMacU 执行单元级）
-bash code/synth/run_ppa5_buffered.sh finals_v7_minarea "$NOOP_HOME/build/rtl/VIMacU.sv"
+# 3. Nangate 45nm PPA + ABC stime 综合（单 VIMacU 执行单元级，使用已归档的 perfVec 裁剪顶层）
+#    以下 3 个归档 top 均为 1,836 DFF_X1 + 4 DFFR (1,840 seq)，可直接复现文中全部 VLEN=128 PPA 数值：
+#    - Baseline   : code/synth/rtl_tops/VIMacU-baseline.sv    (sha256: a4b342d8..., 81,328.17 µm²)
+#    - Contest-Min: code/synth/rtl_tops/VIMacU-contest-min.sv (sha256: de03ad98..., 82,517.99 µm²)
+#    - finals_v7  : code/synth/rtl_tops/VIMacU-finals-v7.sv   (sha256: 81615dab..., 86,364.61 µm²)
+#    注：完整带 perfVec 调试计数器的 $NOOP_HOME/build/rtl/VIMacU.sv 额外含 1,154 bit 调试寄存器 (2,990 DFF_X1)
+bash code/synth/run_ppa5_buffered.sh baseline    code/synth/rtl_tops/VIMacU-baseline.sv    "$NOOP_HOME/build/rtl"
+bash code/synth/run_ppa5_buffered.sh contest_min code/synth/rtl_tops/VIMacU-contest-min.sv "$NOOP_HOME/build/rtl"
+bash code/synth/run_ppa5_buffered.sh finals_v7   code/synth/rtl_tops/VIMacU-finals-v7.sv   "$NOOP_HOME/build/rtl"
+
+# 4. 编译全部测试与基准二进制 / 复跑 Verilator 单元随机 (105 万向量) 与翻转率测试
+bash code/bench/build_all.sh /tmp/vdot_bins
+bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
 ```
 
 ---
@@ -88,7 +99,7 @@ bash code/synth/run_ppa5_buffered.sh finals_v7_minarea "$NOOP_HOME/build/rtl/VIM
    - `VLEN=128` 最终定稿 RTL：`patches/xiangshan-vdot-finals-v7.diff` + `patches/VdotOpcode.scala` + `patches/yunsuan-vdfull.diff`（`emu-finals-v7`、`ppa5_final_finals_v7_minarea.txt`、`v7_toggle_rate.log`、`v7_rtl_1m_random.log` 及全部 `v7_*.summary.txt` 均源于此版；diff 中仅随后整理注释风格与修复 `VdotOpcode.scala` `9.W`，零逻辑改动）。
    - NEMU 参考模型：`patches/nemu-vdot-finals-v6.diff`（对应仿真所用 `nemu-finals-v5.so`，`v5→v7` 期间 ISA 语义零变更，两者源码完全一致；当前仅实现 `VLEN=128` 语义）。
    - `VLEN=256` 实验性综合：`patches/vlen256-experimental.diff`（仅在 `finals_v7` 基础上泛化 `VIMacU.scala` 输入分组与 `ByteMaskTailGen.scala`，**仅完成 Chisel 生成与 Nangate 45nm 综合，未进行全核仿真**）。
-2. **PPA 口径与 `perfVec` 说明**：综合顶层为 `-top VIMacU -flatten`（开源 `NangateOpenCellLibrary_typical.lib`，`buffer; upsize; dnsize; topo; stime`，无 SDC、`WireLoad = "none"`，属综合后逻辑延迟估算而非后端 sign-off）。`VLEN=128` 三点（Baseline / Contest-Min / `finals_v7`）均在剔除 `XSPerfAccumulate` 调试计数器（`perfVec`）的同一 `VIMacU` 综合口径下测得（严格 `1,836` `DFF_X1` + `4` `DFFR` = `1,840` 时序单元，0 新增 DFF）；完整带 `perfVec` 的 `build/rtl/VIMacU.sv` 额外包含 `1,154` bit 调试计数寄存器（`+5,218.4 µm²`，旧 `finals_v6` 与 `VLEN=256` 即含 `perfVec`）。逻辑深度 `ltp -noff` 保持 58 级，映射延迟因 S2 归约树 `XOR/FA` 较重增至 `1.689 ns`（`+11.36%`，Fmax `659 → 592 MHz`）。
+2. **PPA 口径与 `perfVec` 裁剪 top 归档**：综合顶层为 `-top VIMacU -flatten`（开源 `NangateOpenCellLibrary_typical.lib`，`buffer; upsize; dnsize; topo; stime`，无 SDC、`WireLoad = "none"`，属综合后逻辑延迟估算而非后端 sign-off）。`VLEN=128` 三点（Baseline / Contest-Min / `finals_v7`）所用剔除 `perfVec` 调试计数器的顶层已全部归档在 `code/synth/rtl_tops/`（含 SHA256，均严格 `1,836` `DFF_X1` + `4` `DFFR` = `1,840` 时序单元，0 新增 DFF），按第 4 节命令可直接复现；完整带 `perfVec` 的 `build/rtl/VIMacU.sv` 额外包含 `1,154` bit 调试计数寄存器（`2,990` `DFF_X1`，`+5,218.4 µm²`，旧 `finals_v6` 与 `VLEN=256` 即含 `perfVec`）。逻辑深度 `ltp -noff` 保持 58 级，映射延迟因 S2 归约树 `XOR/FA` 较重增至 `1.689 ns`（`+11.36%`，Fmax `659 → 592 MHz`）。
 3. **Trap 路径与验证口径**：香山 difftest 在异常陷入（trap）时与 NEMU 对 `mcause/mepc/mtval` 存在已知同步机制差异，因此 16 项非法/`vstart` 陷阱用例在纯净 RTL 环境下通过自检 `mcause=2` 验证；普通路径通过 **2 套核内程序逐指令 lock-step NEMU difftest（`88,204` 条提交指令 0 失配，含 `480` 项自检断言）** 与 **1,050,000 次 Verilator RTL 随机等价性验证（0 失配）** 双重闭环。
 4. **性能基准边界**：L2/L3 与整层 Transformer 均为 L1 热 Cache 下的计算侧加速上限（未含片外 DRAM 权重带宽约束），在片上缓存驻留、Prefill 与小块 KV-Cache Attention 场景下最能直接兑现。
 5. **编译期双开关隔离**：`Parameters.scala` 中 `hasVdot` 与 `hasVdotExt` 可独立关断；关闭时译码表自动过滤对应表项落回非法指令，硬件侧不例化任何归约逻辑。

@@ -58,3 +58,5 @@ LLM_LAYER_DONE
 [PERF ][time=              216954] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_Invalid_Opcode_fire,                    0
 [PERF ][time=              216954] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_Invalid_Opcode_stall,                    0
 [PERF ][time=              216954] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_Grant_fire,                  178
+
+# Note: original console banner printed 11,264 MACs (omitting 512 weighted-V MACs); exact total is 11,776 MACs.

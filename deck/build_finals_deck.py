@@ -266,7 +266,7 @@ add_notes(s6, "我们在Nangate 45nm下完成了四点演化实测：finals_v7�
 
 # SLIDE 7: Verification
 s7 = prs.slides.add_slide(BLANK)
-add_header(s7, "软硬件协同验证：核内 Lock-Step Difftest + 105 万次 RTL 单元随机", "全部在最终极简面积版 emu-finals-v7 + nemu-finals-v5.so 上 0 失配通过", 7)
+add_header(s7, "软硬件协同验证：核内 Lock-Step Difftest + 105 万次 RTL 单元随机", "实测自 emu-finals-v7（普通路径联调 nemu-finals-v5.so，陷阱为 --no-diff 自检）", 7)
 add_table(s7, 0.55, 1.25, 12.23, 3.65,
     ["测试套件", "验证模式", "自检 / 样本数", "提交指令数", "覆盖要点", "结果"],
     [
@@ -342,7 +342,7 @@ add_notes(s11, "右图标出了4路RAW上界9.14 MAC/拍。由于4行实测5.05�
 
 # SLIDE 12: Extensibility
 s12 = prs.slides.add_slide(BLANK)
-add_header(s12, "扩展应用潜力：更高 SEW、更高 VLEN 与 RVV 标准草案对比", "直击创新性评审要点：其他向量指令 + 更高 SEW + 更高 VLEN 三维落地", 12)
+add_header(s12, "扩展应用潜力：更高 SEW、更高 VLEN 实验性综合与提案定位", "直击创新性评审要点：其他向量指令 + 更高 SEW + 更高 VLEN 综合评估", 12)
 add_card(s12, 0.55, 1.25, 3.88, 5.55, "1. 更高 SEW 与混合精度 AI 场景", [
     "• AI 场景驱动：LLM 激活离群点敏感层（原生单指令 W16A16，配合 vsext.vf2 支持 W8A16）与端侧语音 ASR（Whisper）/ 音频 DSP 需 16-bit 动态范围（受控定点缩放防 int32 溢出）。",
     "• 硬件零新增乘法器：方案 A 隔离赛题 vdot.vv (SEW=8)，vdot16/vdot16.acc 原生多态支持 SEW=16（8×int16→int32），复用同一套主 CSA 树。",
@@ -352,16 +352,16 @@ add_card(s12, 4.72, 1.25, 3.88, 5.55, "2. 更高 VLEN 实验性综合与边界",
     "• AI 场景梯度：VLEN=128（16 MAC/拍）端侧 → VLEN=256（32 MAC/拍）车载/AI PC → VLEN=512（64 MAC/拍）服务器。",
     "• VLEN=256 综合评估（patches/vlen256-experimental.diff，仅综合未仿真，归约元素随 VLEN 缩放，NEMU 现固定 128b）：面积 129,994 → 139,819 µm² (+7.56% FU，0 新增 DFF)，ltp 58→60，延迟 1.559→1.704 ns (+9.34%, Fmax -8.5%)。"
 ], accent=BLUE, body_size=10.1)
-add_card(s12, 8.89, 1.25, 3.88, 5.55, "3. 与 RVV Zvdot4a8i / IME 对比", [
-    "• 对比 IME：IME 2D Tile 在边缘 batch=1 Decode (M=1) 下利用率跌至 1/M (12.5%–25%)，1D vdot16.acc 保持 100% 满载且零矩阵状态。",
-    "• 对比 Zvdot4a8i：行主序 .vv 每行尾需 vredsum（短维 Attention 开销大）；.vx 消尾归约则需 4B VNNI 重排（不适合在线动态 KV-Cache）。vdot16.acc 兼得零重排与零尾归约。",
-    "• 编码避让与共存：全家族避让 Zvdot4a8i 槽位（vdot2=0x15），vdot2.vv 验证了同底座仅改路由即可共存。"
-], accent=AMBER, body_size=10.4)
+add_card(s12, 8.89, 1.25, 3.88, 5.55, "3. 与 RVV Zvdot4a8i / IME 定位分析", [
+    "• 对比 IME：IME 2D Tile 面向大 batch Prefill GEMM，边缘 batch=1 Decode (M=1) 下 2D 行维利用率低；1D vdot16.acc 零矩阵状态即可满载。",
+    "• 对比 Zvdot4a8i：行主序 .vv 每行尾需 vredsum；.vx 需离线 4B VNNI 重排（不适合动态追加行主序的 KV-Cache）。vdot16.acc 兼得零重排与零尾归约。",
+    "• 编码无重叠：全家族全 32-bit 模式与已知 Zvdot4a8i 草案 0 重叠（0x2E 靠 funct3=010/110 互斥，已由脚本验证）。"
+], accent=AMBER, body_size=10.2)
 add_notes(s12, "针对评审表扩展应用潜力，我们从更高SEW（已硬件通过110项SEW=16 difftest）、更高VLEN参数化CSA扩展、以及与Zvdot4a8i草案的架构定位对比三个维度给出完整落地。")
 
 # SLIDE 13: Reproducibility
 s13 = prs.slides.add_slide(BLANK)
-add_header(s13, "工程化沉淀与一键可复现开源交付", "非侵入式补丁 + 编译期双开关 + 全流程自动化验证脚本", 13)
+add_header(s13, "工程化沉淀与可复现开源交付", "非侵入式补丁 + 编译期双开关 + 归档 PPA 顶层与自动化验证脚本", 13)
 add_card(s13, 0.55, 1.25, 5.95, 5.55, "代码补丁与工程规范", [
     "• 香山 RTL 补丁：仅修改 5 个既有文件 + 新增 VdotOpcode.scala + yunsuan 4 行引出 vdFull。",
     "• 编译期双开关（Parameters.scala）：",

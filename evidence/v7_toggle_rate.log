@@ -1,6 +1,6 @@
 === VIMacU finals_v7 Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===
 Scope: vdot internal reduction network ONLY (82 wires, 1917 bits; high-half 19b CSA subset: 483 bits), NOT full-FU power.
-Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vmacc(0x68)/vwmul(0x72), 2-cycle pipeline aligned.
+Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vwmul(0x68)/vmacc(0x72), 2-cycle pipeline aligned.
 W1: 100% Non-vdot RVV (2000 cyc)       | no_iso= 1574319 (41.06%) | iso=       0 ( 0.00%) | ALL_RED=100.00% | HI19B_RED=100.00% | OUT_DIFF=0
 W2: 100% 8-elem vdot.acc (2000 cyc)    | no_iso= 1697585 (44.28%) | iso= 1283743 (33.48%) | ALL_RED= 24.38% | HI19B_RED=100.00% | OUT_DIFF=0
 W3: Mixed 10% vdot16.acc + 90% RVV     | no_iso= 1612349 (42.05%) | iso=  344286 ( 8.98%) | ALL_RED= 78.65% | HI19B_RED= 80.83% | OUT_DIFF=0
