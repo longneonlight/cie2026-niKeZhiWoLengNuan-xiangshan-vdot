@@ -1,3 +1,0 @@
-=== [reuse_nomux] ===
-cells=66273
-Longest topological path in VIMacU (length=119):

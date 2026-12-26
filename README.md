@@ -9,29 +9,29 @@
 
 ## 一、怎么读本仓库（推荐阅读顺序）
 
-本仓库同时完整保留了 **总决赛最终定稿（`finals/`，推荐优先阅读）** 与 **选拔赛三阶段原始归档（根目录 `docs/`、`rtl/`、`nemu/`、`tests/`、`evidence/`）**。
+本仓库为 **总决赛最终定稿（`finals_v7`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
 
 ### 1. 评委 3 分钟速览（推荐入口）
 1. **14 页总决赛答辩 PPT（含 5 张 300-DPI 图表与逐页备注）**：  
-   [`finals/deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](finals/deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（源文件同目录 `.pptx`）
+   [`deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（源文件同目录 `.pptx`）
 2. **总决赛核心技术升级报告（微架构、45nm PPA、验证与边缘 LLM 实测）**：  
-   [`finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf)（同目录 `.md`）
+   [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf)（同目录 `.md`）
 3. **单一数值来源表（全仓所有指标以此为准）**：  
-   [`finals/docs/数值表-总决赛版.md`](finals/docs/数值表-总决赛版.md)
+   [`docs/数值表-总决赛版.md`](docs/数值表-总决赛版.md)
 
 ### 2. 对照官方 100 分评审表逐阶段审阅
 | 评审阶段 | 推荐文档 | 核心内容 |
 |---|---|---|
-| **阶段一**（15 分） | [`docs/01-阶段一-向量加法执行过程.md`](docs/01-阶段一-向量加法执行过程.md)（含 `.pdf`） | 香山环境部署、`vadd.vv` 端到端流水线拆解、lane 隔离实验与逐拍波形 |
-| **阶段二**（20 分） | [`finals/docs/02-阶段二-设计与实现.md`](finals/docs/02-阶段二-设计与实现.md) | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
-| **阶段三**（25 分） | [`finals/docs/03-阶段三-协同仿真与性能.pdf`](finals/docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
-| **总决赛深化**（可行/探索/创新 40 分） | [`finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](finals/docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v7` 极简面积微架构（Baugh-Wooley 19b 偏置、58 级 +0、0 新增 DFF）、Verilator 操作数隔离翻转率实测、GNU `binutils 2.42` 原生工具链、45nm PPA（`VLEN=128/256`）、对称强 RVV 与端到端 W8A8 Transformer 解码层闭环 |
-| **答辩辅助** | [`finals/docs/答辩讲稿-总决赛版.md`](finals/docs/答辩讲稿-总决赛版.md) / [`评委高频追问QA备忘录.md`](finals/docs/评委高频追问QA备忘录.md) | 8 分 35 秒逐页讲稿与 8 道高频技术追问定量答复 |
+| **阶段一**（15 分） | [`docs/01-阶段一-向量加法执行过程.pdf`](docs/01-阶段一-向量加法执行过程.pdf)（同目录 `.md`） | 香山环境部署、`vadd.vv` 端到端流水线拆解、lane 隔离实验与逐拍波形 |
+| **阶段二**（20 分） | [`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)（同目录 `.md`） | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
+| **阶段三**（25 分） | [`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
+| **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v7` 极简面积微架构（Baugh-Wooley 19b 偏置、58 级 +0、0 新增 DFF）、Verilator 操作数隔离翻转率实测、GNU `binutils 2.42` 原生工具链、45nm PPA（`VLEN=128/256`）、对称强 RVV 与端到端 W8A8 Transformer 解码层闭环 |
+| **答辩辅助** | [`docs/答辩讲稿-总决赛版.md`](docs/答辩讲稿-总决赛版.md) / [`docs/评委高频追问QA备忘录.md`](docs/评委高频追问QA备忘录.md) | 8 分 35 秒逐页讲稿与 8 道高频技术追问定量答复 |
 
 ### 3. 按关注点直达代码与实测证据
-- **看 RTL / NEMU / Binutils 硬件与工具链改动**：[`finals/patches/xiangshan-vdot-finals-v7.diff`](finals/patches/xiangshan-vdot-finals-v7.diff)、[`VdotOpcode.scala`](finals/patches/VdotOpcode.scala)、[`yunsuan-vdfull.diff`](finals/patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`nemu-vdot-finals-v6.diff`](finals/patches/nemu-vdot-finals-v6.diff)、[`binutils-2.42-vdot.diff`](finals/patches/binutils-2.42-vdot.diff)
-- **看通用内联宏、测试、翻转率测试台与边缘 LLM 基准源码**：[`finals/code/include/vdot_intrinsics.h`](finals/code/include/vdot_intrinsics.h)、[`finals/code/tests/`](finals/code/tests/)、[`finals/code/bench/`](finals/code/bench/)
-- **看原始验证、45nm PPA、翻转率与反汇编证据**：[`finals/evidence/`](finals/evidence/)（含 `ppa5_3pt.json`、`ppa5_final_*.txt`、`v7_toggle_rate.log`、`objdump_vdot_demo.txt` 及全部 `v7_*.log`）与 5 张 300-DPI 图表 [`finals/charts/`](finals/charts/)
+- **看 RTL / NEMU / Binutils 硬件与工具链改动**：[`patches/xiangshan-vdot-finals-v7.diff`](patches/xiangshan-vdot-finals-v7.diff)、[`patches/VdotOpcode.scala`](patches/VdotOpcode.scala)、[`patches/yunsuan-vdfull.diff`](patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`patches/nemu-vdot-finals-v6.diff`](patches/nemu-vdot-finals-v6.diff)、[`patches/binutils-2.42-vdot.diff`](patches/binutils-2.42-vdot.diff)
+- **看通用内联宏、测试、翻转率测试台与边缘 LLM 基准源码**：[`code/include/vdot_intrinsics.h`](code/include/vdot_intrinsics.h)、[`code/tests/`](code/tests/)、[`code/bench/`](code/bench/)
+- **看原始验证、45nm PPA、翻转率与反汇编证据**：[`evidence/`](evidence/)（含 `ppa5_3pt.json`、`ppa5_final_*.txt`、`v7_toggle_rate.log`、`objdump_vdot_demo.txt` 及全部 `v7_*.summary.txt`）与 5 张 300-DPI 图表 [`charts/`](charts/)
 
 ---
 
@@ -55,21 +55,13 @@
 ## 三、仓库目录导航
 
 ```plain
-finals/                 【总决赛定稿 finals_v7 — 推荐优先阅读】
-  ├── deck/             14 页总决赛答辩 PPT（.pptx + .pdf）与生成脚本
-  ├── docs/             总决赛技术升级报告（04）、修订版 02/03、数值表、答辩讲稿、Q&A 备忘录
-  ├── patches/          洁净补丁：xiangshan-vdot-finals-v7.diff、VdotOpcode.scala、yunsuan-vdfull.diff、nemu-vdot-finals-v6.diff、binutils-2.42-vdot.diff
-  ├── code/             通用内联宏 vdot_intrinsics.h、全部 v7 测试与公平 L1/L2/L3（含端到端 Transformer 层）基准、Verilator 翻转率测试台、45nm PPA 脚本
-  ├── charts/           5 张 300-DPI 论文级配图（架构图、L2/L3 加速比、Roofline、流水线波形、45nm PPA）
-  └── evidence/         45nm 演化结果（含 VLEN=128/256）、翻转率量化日志、binutils objdump 实测及全部 v7 实测日志摘要
-
-docs/                   选拔赛三阶段原始归档文档（01/02/03 md + pdf）
-rtl/                    选拔赛 RTL 补丁、波形分析脚本与译码互斥检查
-nemu/                   选拔赛 NEMU 补丁（vdot.patch + difftest-flash-v2.patch）
-tests/                  选拔赛测试与基准程序（定向、非法、随机、wave_min、flash 存根）
-scripts/                选拔赛一键复现脚本（repro-stage1/2/3.sh、check-decode-disjoint.py、run-all.sh）
-evidence/               选拔赛原始回归、波形窗口（vcd.gz）与综合证据
-ref/                    点积独立 C 参考实现
+deck/                   14 页总决赛答辩 PPT（.pptx + .pdf）与图表/PPT 生成脚本
+docs/                   01/02/03/04 完整技术文档（.md + .pdf）、数值表、答辩讲稿、Q&A 备忘录
+patches/                洁净补丁：xiangshan-vdot-finals-v7.diff、VdotOpcode.scala、yunsuan-vdfull.diff、nemu-vdot-finals-v6.diff、binutils-2.42-vdot.diff
+code/                   通用内联宏 vdot_intrinsics.h、全部 v7 测试与公平 L1/L2/L3（含端到端 Transformer 层）基准、Verilator 翻转率测试台、45nm PPA 脚本
+scripts/                静态译码互斥穷举校验脚本 check-decode-disjoint.py（471 条 110,685 对 0 冲突）
+charts/                 5 张 300-DPI 论文级配图（架构图、L2/L3 加速比、Roofline、流水线波形、45nm PPA）
+evidence/               45nm 演化结果（VLEN=128/256）、翻转率量化日志、binutils objdump 实测、800 连发波形统计及全部 v7 实测日志摘要
 ```
 
 ---
@@ -79,17 +71,16 @@ ref/                    点积独立 C 参考实现
 环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），RISC-V 交叉工具链（`riscv64-linux-gnu-gcc`）。
 
 ```bash
-# 1. 选拔赛三阶段一键复现（默认读取 NOOP_HOME / NEMU_HOME）
-bash scripts/repro-stage1.sh
-bash scripts/repro-stage2.sh
-bash scripts/repro-stage3.sh full
+# 1. 在 XiangShan (base 16ae9ddcd) 上应用 patches/xiangshan-vdot-finals-v7.diff、
+#    patches/VdotOpcode.scala 与 patches/yunsuan-vdfull.diff；
+#    在 NEMU 上应用 patches/nemu-vdot-finals-v6.diff；
+#    在 GNU binutils 2.42 上应用 patches/binutils-2.42-vdot.diff
 
-# 2. 总决赛 finals_v7 补丁与验证
-#    在 XiangShan (base 16ae9ddcd) 上应用 finals/patches/xiangshan-vdot-finals-v7.diff、
-#    VdotOpcode.scala 与 yunsuan-vdfull.diff，在 NEMU 上应用 nemu-vdot-finals-v6.diff，
-#    在 GNU binutils 2.42 上应用 binutils-2.42-vdot.diff
+# 2. 静态译码互斥验证（471 条表项 110,685 对 0 冲突）
 python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
-bash finals/code/synth/run_ppa5_buffered.sh finals_v7_minarea "$NOOP_HOME/build/rtl/VIMacU.sv"
+
+# 3. Nangate 45nm PPA + ABC stime 静态时序综合（单 VIMacU 执行单元级）
+bash code/synth/run_ppa5_buffered.sh finals_v7_minarea "$NOOP_HOME/build/rtl/VIMacU.sv"
 ```
 
 ---
