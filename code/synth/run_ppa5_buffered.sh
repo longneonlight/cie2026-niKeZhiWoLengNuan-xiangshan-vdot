@@ -4,8 +4,9 @@ TAG=$1
 TOP_SV=$2
 RTL=${3:-$HOME/xs-env/XiangShan/build/rtl}
 LIB_PDK="$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib"
-SCR="$HOME/vdot-finals/synth/abc_stime.scr"
-FLATTEN="$HOME/cie2026-vdot-repo/evidence/synth/flatten_mgu.py"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCR="$SCRIPT_DIR/abc_stime.scr"
+FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
 WORK="/tmp/ppa5buf_${TAG}"
 OUT="$HOME/vdot-finals/out"
 rm -rf "$WORK" && mkdir -p "$WORK/lib" "$WORK/top"

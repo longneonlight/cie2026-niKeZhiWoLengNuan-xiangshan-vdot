@@ -114,7 +114,7 @@ datasets = [
      [15961, 3654, 7053, 3005, 1623, 1407],
      ["Scalar\nRV64I", "4行强RVV\n(最优RVV)", "Contest\nvdot.vv", "4行\nvdot.acc", "4行\nvdot16.acc", "8行消融\nvdot16.acc"],
      1, colors_l3),
-    ("L3: W8A8 Transformer 解码层\n(端到端 QKV+Attn+FFN+LMHead)",
+    ("L3: W8A8 整数代理微层\n(11,776 MACs, QKV+Attn+FFN+LMHead)",
      [23178, 11287, 6027],
      ["Scalar\nRV64I", "4行强RVV\n(最优RVV)", "8行\nvdot16.acc"],
      1, [C_GRAY, C_BLUE, C_CORAL]),
@@ -151,7 +151,7 @@ plt.close()
 # =========================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 4.6))
 
-l1_names = ["赛题基线\n(4指令/轮)", "vdot.vv\n(独立吞吐)", "vdot16.vv\n(独立吞吐)", "vdot*.acc\n(背靠背RAW)", "vdot16.acc\n(4路交错)"]
+l1_names = ["自建朴素环\n(4指令/轮)", "vdot.vv\n(独立吞吐)", "vdot16.vv\n(独立吞吐)", "vdot*.acc\n(背靠背RAW)", "vdot16.acc\n(4路交错)"]
 l1_cpi   = [4.00, 1.00, 1.00, 7.00, 1.75]
 l1_cols  = [C_GRAY, C_BLUE, C_TEAL, C_CORAL, C_AMBER]
 x1 = np.arange(len(l1_names))
@@ -244,39 +244,38 @@ plt.close()
 # =========================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.5))
 
-names = ["Baseline\n(原版)", "Contest-Min\n(20b CSA)", "finals_v6\n(32b 高半区)", "finals_v7\n(19b 偏置极简)"]
-areas = [81.328, 82.518, 94.054, 86.365]
-cols  = [C_GRAY, C_TEAL, C_AMBER, C_CORAL]
+names = ["Baseline\n(原版)", "Contest-Min\n(20b CSA)", "finals_v7\n(19b 偏置极简)"]
+areas = [81.328, 82.518, 86.365]
+cols  = [C_GRAY, C_TEAL, C_CORAL]
 x = np.arange(len(names))
-bars = ax1.bar(x, areas, color=cols, width=0.52, edgecolor="#1F2937", lw=0.8)
-ax1.set_title("45nm 标准单元面积演化 (单 VIMacU 单元级)", fontsize=10.0, fontweight="bold", color=C_NAVY)
-ax1.set_xticks(x); ax1.set_xticklabels(names, fontsize=8.0)
+bars = ax1.bar(x, areas, color=cols, width=0.46, edgecolor="#1F2937", lw=0.8)
+ax1.set_title("45nm 标准单元面积 (单 VIMacU, perfVec 裁剪同口径)", fontsize=9.8, fontweight="bold", color=C_NAVY)
+ax1.set_xticks(x); ax1.set_xticklabels(names, fontsize=8.4)
 ax1.set_ylabel("芯片面积 (×10³ µm²)", fontsize=9.0, color=C_NAVY)
-ax1.set_ylim(0, 114)
+ax1.set_ylim(0, 108)
 ax1.grid(axis="y", ls="--", alpha=0.4); ax1.set_axisbelow(True)
 a_lbls = [
     "81.33k µm²\n(基准, 58级)",
     "82.52k µm²\n(+1.46%, 58级)",
-    "94.05k µm²\n(+15.65%, 58级)",
     "86.36k µm²\n(+6.19% FU!\n0新增DFF)"
 ]
-for b, t, i in zip(bars, a_lbls, range(4)):
+for b, t, i in zip(bars, a_lbls, range(3)):
     ax1.text(b.get_x() + b.get_width()/2, b.get_height() + 1.8, t, ha="center", va="bottom",
-             fontsize=7.3, fontweight="bold" if i == 3 else "normal", color=cols[i] if i > 0 else "#1F2937")
+             fontsize=8.0, fontweight="bold" if i == 2 else "normal", color=cols[i] if i > 0 else "#1F2937")
 
-delays  = [1.517, 1.644, 1.662, 1.689]
-fmaxs   = [659.2, 608.4, 601.8, 592.0]
-b2 = ax2.bar(x, delays, color=cols, width=0.52, edgecolor="#1F2937", lw=0.8)
-ax2.set_title("45nm ABC 静态时序延迟 (stime, WireLoad=none)", fontsize=10.0, fontweight="bold", color=C_NAVY)
-ax2.set_xticks(x); ax2.set_xticklabels(names, fontsize=8.0)
-ax2.set_ylabel("关键路径延迟 (ns)", fontsize=9.0, color=C_NAVY)
+delays  = [1.517, 1.644, 1.689]
+fmaxs   = [659.2, 608.4, 592.0]
+b2 = ax2.bar(x, delays, color=cols, width=0.46, edgecolor="#1F2937", lw=0.8)
+ax2.set_title("45nm ABC 综合后延迟估算 (无 SDC, 非 sign-off)", fontsize=9.8, fontweight="bold", color=C_NAVY)
+ax2.set_xticks(x); ax2.set_xticklabels(names, fontsize=8.4)
+ax2.set_ylabel("关键路径估算延迟 (ns)", fontsize=9.0, color=C_NAVY)
 ax2.set_ylim(0, 2.28)
 ax2.grid(axis="y", ls="--", alpha=0.4); ax2.set_axisbelow(True)
-d_notes = ["基准, ltp=58", "+8.3%, ltp=58", "+9.5%, ltp=58", "+11.4% vs原版\n(+2.8% vs最小版)"]
-for bar, d, fmz, note, i in zip(b2, delays, fmaxs, d_notes, range(4)):
+d_notes = ["基准, ltp=58", "+8.3%, ltp=58", "+11.4% vs原版\n(Fmax -10.2%)"]
+for bar, d, fmz, note, i in zip(b2, delays, fmaxs, d_notes, range(3)):
     ax2.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.04,
              f"{d:.3f} ns ({fmz:.0f}M)\n{note}", ha="center", va="bottom",
-             fontsize=7.2, fontweight="bold" if i == 3 else "normal", color=cols[i] if i > 0 else "#1F2937")
+             fontsize=7.8, fontweight="bold" if i == 2 else "normal", color=cols[i] if i > 0 else "#1F2937")
 
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig5_ppa_45nm.png", dpi=300, bbox_inches="tight", facecolor="white")

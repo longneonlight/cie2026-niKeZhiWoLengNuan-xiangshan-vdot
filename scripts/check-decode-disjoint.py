@@ -4,8 +4,8 @@
 
 背景：本作品往香山的 `VecDecoder.decode_table` 里加了一条 `VDOT_VV`。
 "加一条指令不会改变任何既有指令的行为"这个结论，依赖两件事：
-  (1) 新 BitPat 与表里其它 466 条**没有任何重叠**（否则谁先匹配谁赢，行为会变）；
-  (2) 表里原有的 466 条彼此本来就互斥（香山的 ListLookup 是优先级 mux，重叠就意味着
+  (1) 新 BitPat 与表里其它 471 条**没有任何重叠**（否则谁先匹配谁赢，行为会变）；
+  (2) 表里原有的 471 条彼此本来就互斥（香山的 ListLookup 是优先级 mux，重叠就意味着
       某条指令的实际匹配结果取决于它排在第几个）。
 
 这个脚本把两件事都算一遍，输出可复核的计数。
@@ -19,7 +19,7 @@
 
 运行记录（可复核的计数）：`evidence/decode-disjoint-20261130.txt`
   源码树 = XiangShan @ 16ae9ddcd + rtl/final-diff/xiangshan-vdot.diff（干净基线，只加 VDOT_VV）
-  结果 = 467 条表项、108,811 对、0 处重叠；VDOT_VV 与其余 466 条比对，0 处重叠
+  结果 = 471 条表项、110,685 对、0 处重叠；VDOT_VV 与其余 471 条比对，0 处重叠
 
 依赖：只读源码文本，不需要 mill、不需要编译。
 """
@@ -154,6 +154,37 @@ def main():
             print(f"     {c[2]}  [{c[4]}]")
             print(f"     {c[3]}  [{c[5]}]")
         print("\nRESULT: FAIL")
+        return 1
+
+
+    # [6] Cross-check all 5 custom vdot instructions against Zvdot4a8i draft full 32-bit patterns
+    ours = [
+        ("vdot.vv",       0x3E, 0b010),
+        ("vdot.acc.vv",   0x39, 0b010),
+        ("vdot16.vv",     0x2E, 0b010),
+        ("vdot16.acc.vv", 0x16, 0b010),
+        ("vdot2.vv",      0x15, 0b010),
+    ]
+    zvdot4a8i = [
+        ("vqdot.vv",      0b101100, 0b010),
+        ("vqdotu.vv",     0b101000, 0b010),
+        ("vqdotsu.vv",    0b101010, 0b010),
+        ("vqdot.vx",      0b101100, 0b110),
+        ("vqdotu.vx",     0b101000, 0b110),
+        ("vqdotsu.vx",    0b101010, 0b110),
+        ("vqdotus.vx",    0b101110, 0b110),
+    ]
+    print("\n[6] Zvdot4a8i 草案全 32-bit 编码交叉检查（funct6 + funct3 + OP-V=0x57）")
+    z_overlaps = 0
+    for n1, f1, t1 in ours:
+        for n2, f2, t2 in zvdot4a8i:
+            if f1 == f2 and t1 == t2:
+                print(f"  OVERLAP: {n1} vs {n2}")
+                z_overlaps += 1
+            elif f1 == f2:
+                print(f"  NOTE (同 funct6=0x{f1:02x}，funct3 互斥): {n1} (OPMVV=010) vs {n2} (OPMVX=110)")
+    print(f"  Zvdot4a8i 全 32-bit 模式重叠数: {z_overlaps}")
+    if z_overlaps:
         return 1
 
     print("\nRESULT: PASS（%d 条两两互斥，0 处重叠）" % n)

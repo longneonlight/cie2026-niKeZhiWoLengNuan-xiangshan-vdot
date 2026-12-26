@@ -19,8 +19,8 @@
 [5] VDOT_VV 专项：与 470 条比对，重叠 0 处
   模式 = 1111101??????????010?????1010111
 
-RESULT: PASS（471 条两两互斥，0 处重叠）
+[6] Zvdot4a8i 草案全 32-bit 编码交叉检查（funct6 + funct3 + OP-V=0x57）
+  NOTE (同 funct6=0x2e，funct3 互斥): vdot16.vv (OPMVV=010) vs vqdotus.vx (OPMVX=110)
+  Zvdot4a8i 全 32-bit 模式重叠数: 0
 
-=== Zvdot4a8i Draft Cross-Check (funct6 + funct3 + OP-V=0x57) ===
-NOTE (same funct6=0x2e, disjoint funct3): vdot16.vv (OPMVV=010) vs vqdotus.vx (OPMVX=110)
-Zvdot4a8i (funct6, funct3) overlaps = 0
+RESULT: PASS（471 条两两互斥，0 处重叠）
