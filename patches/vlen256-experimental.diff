@@ -1,0 +1,33 @@
+--- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
++++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
+@@ -102,8 +102,8 @@
+   //   Cat(vs2(95,64),  vs2(31,0)),
+   //   Cat(vs2(127,96), vs2(63,32)),
+   // )
+-  private val vs2GroupedVec: Vec[UInt] = VecInit(vs2Split.io.outVec32b.zipWithIndex.groupBy(_._2 % 2).map(x => x._1 -> x._2.map(_._1)).values.map(x => Cat(x.reverse)).toSeq)
+-  private val vs1GroupedVec: Vec[UInt] = VecInit(vs1Split.io.outVec32b.zipWithIndex.groupBy(_._2 % 2).map(x => x._1 -> x._2.map(_._1)).values.map(x => Cat(x.reverse)).toSeq)
++  private val vs2GroupedVec: Vec[UInt] = VecInit(vs2Split.io.outVec32b.zipWithIndex.groupBy(_._2 % numVecModule).toSeq.sortBy(_._1).map(x => Cat(x._2.map(_._1).reverse)))
++  private val vs1GroupedVec: Vec[UInt] = VecInit(vs1Split.io.outVec32b.zipWithIndex.groupBy(_._2 % numVecModule).toSeq.sortBy(_._1).map(x => Cat(x._2.map(_._1).reverse)))
+ 
+   private val vs2VecUsed: Vec[UInt] = Mux(useWiden, vs2GroupedVec, vs2Split.io.outVec64b)
+   private val vs1VecUsed: Vec[UInt] = Mux(useWiden, vs1GroupedVec, vs1Split.io.outVec64b)
+--- a/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala
++++ b/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala
+@@ -13,7 +13,7 @@
+ class ByteMaskTailGenIO(vlen: Int)(implicit p: Parameters) extends Bundle {
+   private val numBytes = vlen / 8
+   private val maxVLMUL = 8
+-  private val maxVLMAX = 8 * 16 // TODO: parameterize this
++  private val maxVLMAX = 8 * numBytes // TODO: parameterize this
+   private val elemIdxWidth = log2Up(maxVLMAX + 1)
+   println(s"elemIdxWidth: $elemIdxWidth")
+ 
+@@ -49,7 +49,7 @@
+   private val numBytes = vlen / 8
+   private val byteWidth = log2Up(numBytes) // vlen=128, numBytes=16, byteWidth=log2(16)=4
+   private val maxVLMUL = 8
+-  private val maxVLMAX = 8 * 16 // TODO: parameterize this
++  private val maxVLMAX = 8 * numBytes // TODO: parameterize this
+   private val elemIdxWidth = log2Up(maxVLMAX + 1)
+ 
+   println(s"numBytes: ${numBytes}, byteWidth: ${byteWidth}")

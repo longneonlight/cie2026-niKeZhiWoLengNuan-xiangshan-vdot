@@ -3,7 +3,7 @@
 **2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals_v7`）**  
 **参赛团队**：你可知我冷暖（陈炯、周振杨，武汉大学）
 
-在国产开源高性能处理器“香山”昆明湖 V2（`DefaultConfig`）上，**不新增一颗硬件乘法器、0 新增触发器**，复用既有 `VIMacU` 双 64×64 Booth 乘法阵列，结合 **共享主 32 位 3:2 CSA 树 + Baugh-Wooley 19 位无符号偏置高半区 CSA + 操作数隔离**，在 **关键路径逻辑深度 +0（严格 58 级）**、单 `VIMacU` 面积仅增 **`+6.19%`** 的前提下，100% 合规实现赛题标准 **`vdot.vv`**（`0xFA20A1D7`），并按 **方案 A（`hasVdotExt` 编译期独立开关）** 扩展面向边缘 LLM 推理的 5 指令家族与 **`SEW=8/16` 双精度满载多态**，完成从 GNU `binutils 2.42` 原生汇编/反汇编、480 项 NEMU difftest、Verilator 操作数隔离翻转率量化、45nm Nangate45 PPA（含 `VLEN=128` 四点演化与 `VLEN=256` 真实综合验证）到真实边缘 LLM W8A8 Linear GEMV、Self-Attention `Q·K^T` 与 **端到端 W8A8 Transformer Decoder Layer 整层推理** 的全栈闭环。
+在国产开源高性能处理器“香山”昆明湖 V2（`DefaultConfig`）上，**不新增一颗硬件乘法器、0 新增触发器（`1,836` 个 `DFF_X1` 保持不变）**，复用既有 `VIMacU` 双 64×64 Booth 乘法阵列，结合 **共享主 32 位 3:2 CSA 树 + 偏置式（Baugh-Wooley 风格）19 位无符号高半区 CSA + 操作数隔离**，在 **通用逻辑深度保持 58 级（+0 级；45nm 映射延迟 `1.517 → 1.689 ns`，估算 Fmax `-10.2%`）**、单 `VIMacU` 面积仅增 **`+6.19%`** 的前提下，100% 合规实现赛题标准 **`vdot.vv`**（`0xFA20A1D7`），并按 **方案 A（`hasVdotExt` 编译期独立开关）** 扩展面向边缘 LLM 推理的 5 指令家族与 **`SEW=8/16` 双精度满载多态**，完成从 GNU `binutils 2.42` 原生汇编/反汇编、2 套程序 lock-step NEMU difftest（`88,204` 指令 0 失配，含 `480` 项自检断言）+ **105 万次 Verilator RTL 随机等价性验证（0 失配）**、Verilator 操作数隔离翻转率实测、45nm Nangate45 PPA（含 `VLEN=128` 四点演化与 `VLEN=256` 综合验证）到 L1 热 Cache 下的边缘 LLM W8A8 Linear GEMV、Self-Attention `Q·K^T` 与 **端到端 W8A8 Transformer Decoder Layer 整层推理** 的全栈闭环。
 
 ---
 
@@ -36,16 +36,16 @@
 
 | 维度 | 核心指标 | 实测结果（100% 实测自 `emu-finals-v7` + `nemu-finals-v5.so`） |
 |---|---|---|
-| **指令与编码** | 赛题标准 + 方案 A 4 条扩展 + GNU 工具链 | `vdot.vv` (`0xFA20A1D7`, 严格 `SEW=8`) + `vdot.acc` / `vdot16` (`SEW=8/16`) / `vdot16.acc` (`SEW=8/16`) / `vdot2` (`0x15`, 全避让 `Zvdot4a8i`)；**471 条译码表项（110,685 对）0 冲突**；已提供 GNU `binutils 2.42` 原生汇编/反汇编补丁 |
-| **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) | Baseline **58 级** → Contest-Min **58 级 (+0)** → `finals_v7` **58 级 (+0)**；零新增乘法器、**0 新增 DFF**，共享主 32b CSA + Baugh-Wooley 19b 无符号偏置高半区 CSA + 操作数隔离 |
-| **45nm 标准单元 PPA** | Nangate 45nm + ABC `stime`（`VIMacU` 单执行单元级） | `VLEN=128` Baseline：`81,328 µm²` / `1.517 ns` (`659 MHz`)；Contest-Min：`82,518 µm²` (**`+1.46%`**)<br>`VLEN=128` **`finals_v7`**：**`86,365 µm²`（`+6.19%` FU，0 新增 DFF；较 `v6` 纯组合增量降 32.9%）** / **`1.689 ns`**<br>`VLEN=256` 真实综合验证：Baseline `129,994 µm²` (`58` 级, `1.559 ns`) → **`finals_v7` `139,819 µm²`（`+7.56%` FU，0 新增 DFF，`60` 级 +2，`1.704 ns`）** |
-| **操作数隔离翻转率** | Verilator RTL 82 线 1,917 bit 实测 | 非 `vdot` RVV 流量无效翻转 **100.00% 消除**（`44.38% → 0.00%`）；8 元素 `vdot.acc` 高半区 19b 树 **100.00% 消除**；10% `vdot16` + 90% RVV 混合流量翻转率净降 **81.60%** |
-| **软硬件协同验证** | 香山 RTL + NEMU difftest | **370 项主家族 + 既有 `VIMacU` 交错回归**（含 CSA 进位对抗 `0x00014080`、Baugh-Wooley 借位边界、`vd==vs1==vs2`、`vsmul vxsat`，63,287 指令 0 失配）+ **110 项 `SEW=16` 多态 difftest**（24,917 指令 0 失配，合计 **480 项 / 88,204 指令 0 失配**）+ **16 项独立 RTL 异常自检**；另保留选拔赛 116 项历史归档 |
+| **指令与编码** | 赛题标准 + 方案 A 4 条扩展 + GNU 工具链 | `vdot.vv` (`0xFA20A1D7`, 严格 `SEW=8`) + `vdot.acc` / `vdot16` (`SEW=8/16`) / `vdot16.acc` (`SEW=8/16`) / `vdot2` (`0x15`)；自定义归约语义（忽略 `vl`/`vta`/`vma`，高位清零）；**471 条译码表项（110,685 对）0 冲突且 `funct6+funct3` 与 `Zvdot4a8i` 草案 0 重叠**（`evidence/decode-disjoint-v7.txt`）；已提供 GNU `binutils 2.42` 原生汇编/反汇编补丁 |
+| **微架构与时序** | `VIMacU` 单元级逻辑深度 (`ltp -noff`) 与映射延迟 | Baseline **58 级** (`1.517 ns`) → Contest-Min **58 级 (+0)** (`1.644 ns`) → `finals_v7` **58 级 (+0)**（`1.689 ns`, `+11.36%` 映射延迟 / Fmax `659 → 592 MHz`）；零新增乘法器、**0 新增 DFF（`1,836` `DFF_X1`）** |
+| **45nm 标准单元 PPA** | Nangate 45nm + ABC `stime`（`VIMacU` 单执行单元级） | `VLEN=128` Baseline：`81,328 µm²` / `1.517 ns`；Contest-Min：`82,518 µm²` (**`+1.46%`**)<br>`VLEN=128` **`finals_v7`**：**`86,365 µm²`（`+6.19%` FU，0 新增 DFF；相对 `v1` 通用门增量 `+5,497 → +3,568` 降 35.1%）** / `1.689 ns`<br>`VLEN=256` 实验性综合（`patches/vlen256-experimental.diff`，**仅综合未仿真**）：Baseline `129,994 µm²` (`58` 级, `1.559 ns`) → **`finals_v7` `139,819 µm²`（`+7.56%` FU，0 新增 DFF，`60` 级 +2，`1.704 ns`）** |
+| **操作数隔离翻转率** | Verilator RTL `vdot` 内部 82 线（1,917 bit） | 仅统计 `vdot` 归约树内部翻转（非整单元功耗）：100% 非 `vdot` 常规 RVV 下 **100.00% 消除**（`44.38% → 0.00%`）；8 元素 `vdot.acc` 高半区 19b 树 **100.00% 消除**；10% `vdot16` + 90% RVV 混合流量净降 **81.60%** |
+| **软硬件协同验证** | 核内 lock-step difftest + 105 万次 RTL 单元随机 | **2 套核内程序 lock-step NEMU difftest（`88,204` 条提交指令 0 失配，含 `480` 项自检断言：`370` 主家族含 `VIMacU` 交错回归 + `110` `SEW=16`）** + **16 项独立 RTL 异常自检** + **1,050,000 次 Verilator RTL 全指令随机等价性验证（0 失配，`evidence/v7_rtl_1m_random.log`）** |
 | **L1 峰值与 RAW** | `N=200/400/800` 拟合（`R²=1.000000`）+ 800 连发波形 | 赛题峰值 **4.00×**（`4.000` vs `1.000` 拍/轮，FU 延迟 2 拍）；`vdot16` 达 **16 MACs/拍**；背靠背 `vdot*.acc` RAW 环路精确 **7.000 拍**（4 路隐藏至 `1.750` 拍） |
-| **L2 长内积** | `K=1024`（1,024 MACs，同程序热 Cache + 标量参考） | `vdot16.acc`（`366` 拍）相对 **对称 4 路最优 RVV（`vwmul+vwadd`，`586` 拍）1.60×**、相对 1 路强 RVV（`699` 拍）**1.91×**、相对 4 路 `e16,m2` RVV（`842` 拍）**2.30×**、相对 `vdot.vv`（`1,020` 拍）**2.79×**、相对标量（`2,085` 拍）**5.70×** |
-| **L3 边缘 LLM GEMV** | W8A8 Linear `32×256`（同程序热 Cache + 标量参考 + 4/8 行消融） | `vdot16.acc` 同 4 行分块 **`1,623` 拍（5.05 MAC/拍，2.25× vs 4 行强 RVV / 9.83× vs 标量）**；**8 行分块消融 `1,407` 拍（5.82 MAC/拍）**，相对最优 4 行强 RVV（`3,654` 拍）**2.60×**、相对 `vdot.vv`（`7,053` 拍）**5.01×**、相对标量（`15,961` 拍）**11.34×**（指令压缩 **29.5×**） |
-| **L3 Self-Attention** | `Q·K^T` `32×128`（同程序热 Cache + 标量参考 + 4/8 行消融） | `vdot16.acc` 同 4 行分块 **`964` 拍（4.25 MAC/拍，2.14× vs 4 行强 RVV / 8.69× vs 标量）**；**8 行分块消融 `838` 拍（4.89 MAC/拍）**，相对最优 4 行强 RVV（`2,065` 拍）**2.46×**、相对标量（`8,377` 拍）**10.00×** |
-| **L3 端到端 Transformer 层** | 完整 W8A8 Decoder Layer（QKV+KV-Cache+Attn+SwiGLU+LMHead+Argmax） | `vdot16.acc` 8 行分块 **`6,027` 拍** vs 4 行强 RVV `11,287` 拍（**1.87×**）vs 标量 `23,178` 拍（**3.85×**），16 维词表 logits 与 Next-Token ID（`tok=11, top0=0x00007cb3`）**逐比特一致** |
+| **L2 长内积** | `K=1024`（1,024 MACs，L1 热 Cache + 标量参考） | `vdot16.acc`（`366` 拍）相对 **对称 4 路最优 RVV（`vwmul+vwadd`，`586` 拍）1.60×**、相对 1 路强 RVV（`699` 拍）**1.91×**、相对 4 路 `e16,m2` RVV（`842` 拍）**2.30×**、相对 `vdot.vv`（`1,020` 拍）**2.79×**、相对标量（`2,085` 拍）**5.70×** |
+| **L3 边缘 LLM GEMV** | W8A8 Linear `32×256`（L1 热 Cache 计算侧上限 + 4/8 行消融） | **同 4 行公平对比**：`vdot16.acc` **`1,623` 拍（5.05 MAC/拍，2.25× vs 4 行强 RVV `3,654` 拍 / 9.83× vs 标量 `15,961` 拍）**；**8 行分块消融**：**`1,407` 拍（5.82 MAC/拍，2.60× vs 4 行强 RVV / 11.34× vs 标量，指令压缩 29.5×）** |
+| **L3 Self-Attention** | `Q·K^T` `32×128`（L1 热 Cache 计算侧上限 + 4/8 行消融） | **同 4 行公平对比**：`vdot16.acc` **`964` 拍（4.25 MAC/拍，2.14× vs 4 行强 RVV `2,065` 拍 / 8.69× vs 标量 `8,377` 拍）**；**8 行分块消融**：**`838` 拍（4.89 MAC/拍，2.46× vs 4 行强 RVV / 10.00× vs 标量）** |
+| **L3 端到端 Transformer 层** | W8A8 Micro-Decoder Layer（`D=32, H=2, FFN=64, V=16`） | `vdot16.acc` 8 行分块 **`6,027` 拍** vs 4 行强 RVV `11,287` 拍（**1.87×**）vs 标量 `23,178` 拍（**3.85×**），16 维词表 logits 与 Next-Token ID（`tok=11, top0=0x00007cb3`）**逐比特一致**（L1 热 Cache 计算侧上限，未含片外 DRAM 带宽约束） |
 
 ---
 
@@ -82,8 +82,13 @@ bash code/synth/run_ppa5_buffered.sh finals_v7_minarea "$NOOP_HOME/build/rtl/VIM
 
 ---
 
-## 五、口径与边界说明
+## 五、口径、版本映射与边界说明
 
-1. **PPA 口径明确为 `VIMacU` 单执行单元级**：综合顶层为 `-top VIMacU -flatten`，45nm 映射采用开源 `NangateOpenCellLibrary_typical.lib`（`buffer; upsize; dnsize; topo; stime`，`WireLoad = "none"`，为综合后逻辑延迟估算，未含后端布线寄生）。
-2. **Trap 路径验证口径**：香山 difftest 在异常陷入（trap）时与 NEMU 参考模型对 `mcause/mepc/mtval` 存在已知同步机制差异（`ecall` 对照同样失配，见 `evidence/final8/trap-diff-control.txt`），因此 16 项非法/`vstart` 陷阱用例在纯净 RTL 环境下通过自检 `mcause=2` 验证；全部 **480 项普通路径用例（`370` 主家族回归 + `110` `SEW=16`，`88,204` 条提交指令）**均通过逐指令 NEMU difftest 0 失配验证。
-3. **编译期双开关隔离**：`Parameters.scala` 中 `hasVdot` 与 `hasVdotExt` 可独立关断；关闭时译码表自动过滤对应表项落回非法指令，硬件侧不例化任何归约逻辑。
+1. **版本同源映射**：
+   - `VLEN=128` 最终定稿 RTL：`patches/xiangshan-vdot-finals-v7.diff` + `patches/VdotOpcode.scala` + `patches/yunsuan-vdfull.diff`（`emu-finals-v7`、`ppa5_final_finals_v7_minarea.txt`、`v7_toggle_rate.log`、`v7_rtl_1m_random.log` 及全部 `v7_*.summary.txt` 均源于此版；diff 中仅随后整理注释风格与修复 `VdotOpcode.scala` `9.W`，零逻辑改动）。
+   - NEMU 参考模型：`patches/nemu-vdot-finals-v6.diff`（对应仿真所用 `nemu-finals-v5.so`，`v5→v7` 期间 ISA 语义零变更，两者源码完全一致；当前仅实现 `VLEN=128` 语义）。
+   - `VLEN=256` 实验性综合：`patches/vlen256-experimental.diff`（仅在 `finals_v7` 基础上泛化 `VIMacU.scala` 输入分组与 `ByteMaskTailGen.scala`，**仅完成 Chisel 生成与 Nangate 45nm 综合，未进行全核仿真**）。
+2. **PPA 口径明确为 `VIMacU` 单执行单元级**：综合顶层为 `-top VIMacU -flatten`，45nm 映射采用开源 `NangateOpenCellLibrary_typical.lib`（`buffer; upsize; dnsize; topo; stime`，`WireLoad = "none"`，为综合后逻辑延迟估算，未含后端布线寄生）。逻辑深度 `ltp -noff` 保持 58 级，物理映射延迟因 S2 归约树 `XOR/FA` 单元延迟较重增至 `1.689 ns`（`+11.36%`，Fmax `659 → 592 MHz`）。
+3. **Trap 路径与验证口径**：香山 difftest 在异常陷入（trap）时与 NEMU 对 `mcause/mepc/mtval` 存在已知同步机制差异，因此 16 项非法/`vstart` 陷阱用例在纯净 RTL 环境下通过自检 `mcause=2` 验证；普通路径通过 **2 套核内程序逐指令 lock-step NEMU difftest（`88,204` 条提交指令 0 失配，含 `480` 项自检断言）** 与 **1,050,000 次 Verilator RTL 随机等价性验证（0 失配）** 双重闭环。
+4. **性能基准边界**：L2/L3 与整层 Transformer 均为 L1 热 Cache 下的计算侧加速上限（未含片外 DRAM 权重带宽约束），在片上缓存驻留、Prefill 与小块 KV-Cache Attention 场景下最能直接兑现。
+5. **编译期双开关隔离**：`Parameters.scala` 中 `hasVdot` 与 `hasVdotExt` 可独立关断；关闭时译码表自动过滤对应表项落回非法指令，硬件侧不例化任何归约逻辑。

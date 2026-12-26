@@ -1,0 +1,26 @@
+=== check-decode-disjoint  xs=/home/ubuntu/xs-env/XiangShan ===
+
+[1] 收集 BitPat 定义
+  rocket            843 条  (rocket-chip/src/main/scala/rocket/Instructions.scala)
+  Zvbb               23 条  (src/main/scala/xiangshan/backend/decode/Instructions.scala)
+  VecDecoderLocal     0 条  (src/main/scala/xiangshan/backend/decode/VecDecoder.scala)
+  合计可用模式: 866
+
+[2] 读取 VecDecoder.decode_table 的表项
+  表项数: 471  去重后: 471
+
+[3] 解析表项 → 位模式
+  可解析: 471   未解析: 0
+
+[4] 两两互斥穷举
+  检查 471 条、110685 对、每条 32 位
+  重叠对数: 0
+
+[5] VDOT_VV 专项：与 470 条比对，重叠 0 处
+  模式 = 1111101??????????010?????1010111
+
+RESULT: PASS（471 条两两互斥，0 处重叠）
+
+=== Zvdot4a8i Draft Cross-Check (funct6 + funct3 + OP-V=0x57) ===
+NOTE (same funct6=0x2e, disjoint funct3): vdot16.vv (OPMVV=010) vs vqdotus.vx (OPMVX=110)
+Zvdot4a8i (funct6, funct3) overlaps = 0

@@ -168,7 +168,7 @@ for bar, txt in zip(b1, ["4.00 拍\n(2 MAC/拍)", "1.00 拍\n(8 MAC/拍, 4×)", 
 # Right: Honest Roofline (32 B/cyc dual-load L1D ceiling vs 16 MAC/cyc compute peak)
 oi = np.logspace(-1, 1.3, 200)
 bw_l1d = 32.0
-ax2.loglog(oi, np.minimum(bw_l1d * oi, 16.0), color=C_CORAL, lw=2.2, label="vdot16.acc 峰值 (16 MAC/拍, 32B/拍 L1D)")
+ax2.loglog(oi, np.minimum(bw_l1d * oi, 16.0), color=C_CORAL, lw=2.2, label="vdot16.acc 峰值 (16 MAC/拍, 假设 32B/拍 L1D)")
 ax2.loglog(oi, np.minimum(bw_l1d * oi, 8.0),  color=C_BLUE,  lw=1.7, ls="--", label="vdot.vv 峰值 (8 MAC/拍)")
 oi_raw = np.logspace(np.log10(9.142857/bw_l1d), np.log10(8.0), 80)
 ax2.loglog(oi_raw, np.full_like(oi_raw, 9.142857), color=C_AMBER, lw=1.8, ls=":", label="4路累加器 RAW 上界 (4×16/7 = 9.14)")
@@ -230,11 +230,11 @@ ax.annotate("", xy=(3.0, 2.86), xytext=(1.0, 2.86), arrowprops=dict(arrowstyle="
 ax.text(2.0, 2.92, "2 拍 FU 延迟 (CertainLatency(2))", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color=C_CORAL)
 
 ax.set_xlim(-3.8, 18.2); ax.set_ylim(0.0, 3.85)
-ax.set_xticks(range(0, 19, 2))
-ax.set_xlabel("相对时钟周期（依据 Verilator 800-burst 实测波形 wave-vdot-full-burst.txt 与 L1 实测节奏重建）", fontsize=8.8, color=C_NAVY)
+ax.set_xticks(range(0, 19, 1))
+ax.set_xlabel("相对时钟周期（每格 1 拍；依据 wave-vdot-full-burst.txt 与 L1 实测按比例绘制的时序示意图）", fontsize=8.8, color=C_NAVY)
 ax.set_yticks([])
 for sp in ["top", "right", "left"]: ax.spines[sp].set_visible(False)
-ax.set_title("VIMacU 流水线时序示意图（依据实测数据重绘）：2 拍固定延迟、1 条/拍满载吞吐", fontsize=11.0, fontweight="bold", color=C_NAVY)
+ax.set_title("VIMacU 流水线时序示意图（按比例重绘）：2 拍固定延迟、稳态 1 条/拍吞吐", fontsize=11.0, fontweight="bold", color=C_NAVY)
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig4_waveform_burst.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
