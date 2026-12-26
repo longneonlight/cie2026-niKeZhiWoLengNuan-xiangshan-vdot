@@ -8,7 +8,10 @@ import numpy as np
 fp = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 fm.fontManager.addfont(fp)
 fname = fm.FontProperties(fname=fp).get_name()
-plt.rcParams["font.sans-serif"] = [fname, "DejaVu Sans"]
+import matplotlib.font_manager as fm
+fm.fontManager.addfont("/home/ubuntu/.local/share/fonts/msyh.ttc")
+fm.fontManager.addfont("/home/ubuntu/.local/share/fonts/msyhbd.ttc")
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 
