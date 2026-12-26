@@ -12,12 +12,10 @@
 本仓库为 **总决赛最终定稿（`finals_v7`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
 
 ### 1. 评委 3 分钟速览（推荐入口）
-1. **14 页总决赛答辩 PPT（含 5 张 300-DPI 图表与逐页备注）**：  
+1. **14 页总决赛答辩 PPT（设计思路与全栈成果，含 5 张 300-DPI 图表）**：  
    [`deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（源文件同目录 `.pptx`）
-2. **总决赛核心技术升级报告（微架构、45nm PPA、验证与边缘 LLM 实测）**：  
+2. **总决赛核心技术报告（微架构、45nm PPA、验证与边缘 LLM 实测）**：  
    [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf)（同目录 `.md`）
-3. **单一数值来源表（全仓所有指标以此为准）**：  
-   [`docs/数值表-总决赛版.md`](docs/数值表-总决赛版.md)
 
 ### 2. 对照官方 100 分评审表逐阶段审阅
 | 评审阶段 | 推荐文档 | 核心内容 |
@@ -26,7 +24,6 @@
 | **阶段二**（20 分） | [`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)（同目录 `.md`） | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
 | **阶段三**（25 分） | [`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
 | **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v7` 极简面积微架构（Baugh-Wooley 19b 偏置、58 级 +0、0 新增 DFF）、Verilator 操作数隔离翻转率实测、GNU `binutils 2.42` 原生工具链、45nm PPA（`VLEN=128/256`）、对称强 RVV 与端到端 W8A8 Transformer 解码层闭环 |
-| **答辩辅助** | [`docs/答辩讲稿-总决赛版.md`](docs/答辩讲稿-总决赛版.md) / [`docs/评委高频追问QA备忘录.md`](docs/评委高频追问QA备忘录.md) | 8 分 35 秒逐页讲稿与 8 道高频技术追问定量答复 |
 
 ### 3. 按关注点直达代码与实测证据
 - **看 RTL / NEMU / Binutils 硬件与工具链改动**：[`patches/xiangshan-vdot-finals-v7.diff`](patches/xiangshan-vdot-finals-v7.diff)、[`patches/VdotOpcode.scala`](patches/VdotOpcode.scala)、[`patches/yunsuan-vdfull.diff`](patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`patches/nemu-vdot-finals-v6.diff`](patches/nemu-vdot-finals-v6.diff)、[`patches/binutils-2.42-vdot.diff`](patches/binutils-2.42-vdot.diff)
@@ -56,7 +53,7 @@
 
 ```plain
 deck/                   14 页总决赛答辩 PPT（.pptx + .pdf）与图表/PPT 生成脚本
-docs/                   01/02/03/04 完整技术文档（.md + .pdf）、数值表、答辩讲稿、Q&A 备忘录
+docs/                   01/02/03 三阶段报告与 04 总决赛技术报告（.md + .pdf）
 patches/                洁净补丁：xiangshan-vdot-finals-v7.diff、VdotOpcode.scala、yunsuan-vdfull.diff、nemu-vdot-finals-v6.diff、binutils-2.42-vdot.diff
 code/                   通用内联宏 vdot_intrinsics.h、全部 v7 测试与公平 L1/L2/L3（含端到端 Transformer 层）基准、Verilator 翻转率测试台、45nm PPA 脚本
 scripts/                静态译码互斥穷举校验脚本 check-decode-disjoint.py（471 条 110,685 对 0 冲突）
