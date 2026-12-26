@@ -1,0 +1,60 @@
+emu-finals-v7 compiled at Dec 25 2026, 03:45:13
+Using simulated 32768B flash
+Using simulated 8386560MB RAM
+The image is /home/ubuntu/vdot-finals/out/bench_l3_gemv_fair_v6.bin
+=== L3 UNIFIED FAIR (Warm Cache + Scalar Ref + 4/8-Row Tiling) GEMV 32x256 ===
+GEMV_scalar          cyc=15961 inst=57608 OK
+GEMV_rvv_4row        cyc=3654 inst=2952 OK
+GEMV_rvv_4row_e16m2  cyc=5231 inst=2832 OK
+GEMV_vdot8           cyc=7053 inst=10542 OK
+GEMV_vdot8_acc       cyc=3005 inst=4066 OK
+GEMV_vdot16_acc      cyc=1623 inst=2146 OK
+GEMV_vdot16_acc_8row cyc=1407 inst=1953 OK
+L3_GEMV_FAIR_DONE
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_fire,                  215
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_PutFullData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_PutFullData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_PutPartialData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_PutPartialData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.socMisc.busPMU: L3_Mem_L3_bank_0_A_channel_ArithmeticData_fire,                    0
+GEMV_scalar          cyc=15961 inst=57608 OK
+GEMV_rvv_4row        cyc=3654 inst=2952 OK
+GEMV_rvv_4row_e16m2  cyc=5231 inst=2832 OK
+GEMV_vdot8           cyc=7053 inst=10542 OK
+GEMV_vdot8_acc       cyc=3005 inst=4066 OK
+GEMV_vdot16_acc      cyc=1623 inst=2146 OK
+GEMV_vdot16_acc_8row cyc=1407 inst=1953 OK
+L3_GEMV_FAIR_DONE
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.core.backend.inner.ctrlBlock.rob: commitInstr,               310034
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_fire,                  148
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_PutFullData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_PutFullData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_PutPartialData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_PutPartialData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_ArithmeticData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_ArithmeticData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_LogicalData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_LogicalData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_Get_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_Get_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_Hint_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_Hint_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_AcquireBlock_fire,                   17
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_AcquireBlock_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_AcquirePerm_fire,                  131
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_AcquirePerm_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOClean_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOClean_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOFlush_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOFlush_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOInval_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_A_channel_CBOInval_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_fire,                  165
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_AccessAck_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_AccessAck_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_AccessAckData_fire,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_AccessAckData_stall,                    0
+[PERF ][time=              178745] SimTop.l_soc.core_with_l2.l2top.inner.busPMU: Misc_L2_dcache_bank_0_D_channel_HintAck_fire,                    0

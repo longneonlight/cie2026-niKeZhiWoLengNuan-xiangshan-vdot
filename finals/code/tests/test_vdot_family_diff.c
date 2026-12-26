@@ -105,7 +105,15 @@ void kmain(void) {
     run_op(2, 16, 0, 0);          check_eq("vdot16 CSA corner",     load_u32_le(out), 0x00014080u, hi_zero(4));
     run_op(3, 16, 0, 0x00001000); check_eq("vdot16.acc CSA corner", load_u32_le(out), 0x00015080u, hi_zero(4));
 
-    /* 3. Register aliasing (vd==vs1, vd==vs2) + back-to-back RAW chain */
+    /* 2c. finals_v7 Baugh-Wooley 2^18 borrow boundary (0x0003FFFF vs 0x00040000) + vdot2 high-lane extremes */
+    run_op(3, 16, 0, 0x0003FFFFu); check_eq("v7 bias borrow 3ffff", load_u32_le(out), 0x0003FFFFu + 0x00014080u, hi_zero(4));
+    run_op(3, 16, 0, 0x00040000u); check_eq("v7 bias noborr 40000", load_u32_le(out), 0x00040000u + 0x00014080u, hi_zero(4));
+    for (int i = 0; i < 16; i++) { a[i] = -128; b[i] = -128; }
+    run_op(4, 16, 0, 0); check_eq("vdot2 hi max +131072", load_u32_le(out + 4), 131072u, hi_zero(8));
+    for (int i = 0; i < 16; i++) { a[i] = 127; b[i] = -128; }
+    run_op(4, 16, 0, 0); check_eq("vdot2 hi min -130048", load_u32_le(out + 4), (uint32_t)(-130048), hi_zero(8));
+
+    /* 3. Register aliasing (vd==vs1, vd==vs1==vs2) + back-to-back RAW chain */
     for (int i = 0; i < 16; i++) { a[i] = (int8_t)(i + 1); b[i] = 2; }
     /* sum8 = 2*(1..8)=72, sum16 = 2*(1..16)=272 */
     asm volatile(
@@ -116,6 +124,12 @@ void kmain(void) {
     VDOT_VV(1, 2, 1); /* vd==vs1 */
     asm volatile("vse8.v v1, (%0)\n" :: "r"(out) : "memory");
     check_eq("alias vd==vs1", load_u32_le(out), 72u, hi_zero(4));
+
+    /* 3-read-port aliasing: VDOT16_ACC_VV(1, 1, 1) -> oldVd=0x04030201 + sum(1^2..16^2)=1496 */
+    asm volatile("vsetivli zero, 16, e8, m1, ta, ma\n vle8.v v1, (%0)\n" :: "r"(a) : "memory");
+    VDOT16_ACC_VV(1, 1, 1);
+    asm volatile("vse8.v v1, (%0)\n" :: "r"(out) : "memory");
+    check_eq("alias vd==vs1==vs2", load_u32_le(out), 0x04030201u + 1496u, hi_zero(4));
 
     asm volatile(
         "vsetivli zero, 16, e8, m1, ta, ma\n"
@@ -212,6 +226,25 @@ void kmain(void) {
         "vse16.v v14, (%3)\n"
         :: "r"(a), "r"(b), "r"(c16), "r"(out16) : "memory");
     for (int i = 0; i < 8; i++) check_eq("reg vwmacc.vv", (uint16_t)out16[i], (uint16_t)(c16[i] + (int16_t)a[i] * (int16_t)b[i]), 1);
+
+    /* vsmul.vv saturating regression (verifies vxsat gating path is unpolluted by vdot) */
+    for (int i = 0; i < 8; i++) { a16[i] = (int16_t)-32768; b16[i] = (int16_t)-32768; }
+    uint32_t vxsat_vdot = 0, vxsat_vsmul = 0;
+    asm volatile(
+        "csrwi vxsat, 0\n"
+        "vsetivli zero, 16, e8, m1, ta, ma\n" ::: "memory");
+    VDOT16_ACC_VV(5, 2, 1);
+    asm volatile(
+        "csrr %0, vxsat\n"
+        "vsetivli zero, 8, e16, m1, ta, ma\n"
+        "vle16.v v10, (%2)\n"
+        "vle16.v v11, (%3)\n"
+        "vsmul.vv v12, v10, v11\n"
+        "csrr %1, vxsat\n"
+        "vse16.v v12, (%4)\n"
+        : "=r"(vxsat_vdot), "=r"(vxsat_vsmul) : "r"(a16), "r"(b16), "r"(out16) : "memory");
+    check_eq("vdot vxsat==0", vxsat_vdot, 0u, 1);
+    check_eq("vsmul sat+vxsat", ((uint32_t)(uint16_t)out16[0] << 1) | (vxsat_vsmul & 1u), ((uint32_t)0x7FFFu << 1) | 1u, 1);
 
     puts_u("TOTAL_CHECKS="); putdec((uint64_t)total);
     puts_u(" FAILS="); putdec((uint64_t)fails);

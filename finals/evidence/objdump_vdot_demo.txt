@@ -1,0 +1,54 @@
+=== 1. Native GNU as (binutils 2.42 patched) Assemble + Disassemble (all 5 vdot family instructions) ===
+
+/tmp/sprint3_binutils/test_vdot_asm.o:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+0000000000000000 <_vdot_asm_demo>:
+   0:	cc087057          	vsetivli	zero,16,e8,m1,ta,ma
+   4:	fa20a1d7          	vdot.vv	v3,v2,v1
+   8:	e620a557          	vdot.acc.vv	v10,v2,v1
+   c:	ba20a5d7          	vdot16.vv	v11,v2,v1
+  10:	5a20a557          	vdot16.acc.vv	v10,v2,v1
+  14:	5620a657          	vdot2.vv	v12,v2,v1
+  18:	8082                	ret
+
+=== 2. Real Disassembly of W8A8 Transformer Decoder Layer ELF (bench_l3_llm_block_v7.elf: gemv_vdot16_8row inner loop) ===
+
+/tmp/sprint3_binutils/llm_nodata.elf:     file format elf64-littleriscv
+
+
+Disassembly of section .text:
+
+00000000800001f8 <.text+0x1f8>:
+    800001f8:	4781                	li	a5,0
+    800001fa:	00f586b3          	add	a3,a1,a5
+    800001fe:	00a78633          	add	a2,a5,a0
+    80000202:	02068087          	vle8.v	v1,(a3)
+    80000206:	02060107          	vle8.v	v2,(a2)
+    8000020a:	5a20a557          	vdot16.acc.vv	v10,v2,v1
+    8000020e:	005786b3          	add	a3,a5,t0
+    80000212:	02068187          	vle8.v	v3,(a3)
+    80000216:	5a30a5d7          	vdot16.acc.vv	v11,v3,v1
+    8000021a:	006786b3          	add	a3,a5,t1
+    8000021e:	02068207          	vle8.v	v4,(a3)
+    80000222:	5a40a657          	vdot16.acc.vv	v12,v4,v1
+    80000226:	01f786b3          	add	a3,a5,t6
+    8000022a:	02068287          	vle8.v	v5,(a3)
+    8000022e:	5a50a6d7          	vdot16.acc.vv	v13,v5,v1
+    80000232:	01e786b3          	add	a3,a5,t5
+    80000236:	02068307          	vle8.v	v6,(a3)
+    8000023a:	5a60a757          	vdot16.acc.vv	v14,v6,v1
+    8000023e:	011786b3          	add	a3,a5,a7
+    80000242:	02068387          	vle8.v	v7,(a3)
+    80000246:	5a70a7d7          	vdot16.acc.vv	v15,v7,v1
+    8000024a:	01c786b3          	add	a3,a5,t3
+    8000024e:	02068407          	vle8.v	v8,(a3)
+    80000252:	5a80a857          	vdot16.acc.vv	v16,v8,v1
+    80000256:	01d786b3          	add	a3,a5,t4
+    8000025a:	02068487          	vle8.v	v9,(a3)
+    8000025e:	5a90a8d7          	vdot16.acc.vv	v17,v9,v1
+    80000262:	07c1                	addi	a5,a5,16
+    80000264:	0007869b          	sext.w	a3,a5
+    80000268:	f8e6c9e3          	blt	a3,a4,0x800001fa

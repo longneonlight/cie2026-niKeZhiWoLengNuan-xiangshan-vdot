@@ -1,0 +1,6 @@
+=== VIMacU finals_v7 Operand Isolation Toggle-Rate Quantification (Verilator RTL) ===
+Monitored vdot CSA/CPA datapath: 82 internal wires, 1917 total bits (high-half 19b CSA subset: 483 bits)
+W1: 100% Non-vdot RVV (2000 cyc)     | no_iso= 1701675 (44.38%) | iso=       0 ( 0.00%) | ALL_REDUCTION=100.00% | HI19B_REDUCTION=100.00%
+W2: 100% 8-elem vdot.acc (2000 cyc)  | no_iso= 1704049 (44.45%) | iso= 1285168 (33.52%) | ALL_REDUCTION= 24.58% | HI19B_REDUCTION=100.00%
+W3: Mixed 10% vdot16 + 90% RVV       | no_iso= 1716591 (44.77%) | iso=  315840 ( 8.24%) | ALL_REDUCTION= 81.60% | HI19B_REDUCTION= 78.14%
+W4: 100% 16-elem vdot16.acc (sanity) | no_iso= 1785818 (46.58%) | iso= 1785818 (46.58%) | ALL_REDUCTION=  0.00% | HI19B_REDUCTION=  0.00%

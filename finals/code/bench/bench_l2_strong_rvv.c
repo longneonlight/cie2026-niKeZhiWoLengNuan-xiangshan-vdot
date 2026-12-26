@@ -59,6 +59,46 @@ static int32_t dot_rvv_strong_exact(const int8_t *x, const int8_t *y, int k) {
     return res;
 }
 
+/* Symmetric 4-way unrolled Strong RVV 1.0 baseline (vwmul + vwadd.wv):
+ * Uses 4 independent e32,m4 accumulators (v8, v12, v16, v20), 64 elems/iter (exact same unroll as vdot16.acc!),
+ * amortizing vsetivli across 4 ways and breaking RAW dependency chains.
+ */
+static int32_t dot_rvv_strong_4way(const int8_t *x, const int8_t *y, int k) {
+    int32_t res = 0;
+    asm volatile(
+        "vsetivli zero, 16, e32, m4, ta, ma\n"
+        "vmv.v.i v8,  0\n vmv.v.i v12, 0\n vmv.v.i v16, 0\n vmv.v.i v20, 0\n"
+        ::: "memory");
+    for (int i = 0; i < k; i += 64) {
+        asm volatile(
+            "vsetivli zero, 16, e8, m1, ta, ma\n"
+            "vle8.v v0, (%0)\n vle8.v v1, (%1)\n vwmul.vv v24, v0, v1\n"
+            "vle8.v v2, (%2)\n vle8.v v3, (%3)\n vwmul.vv v26, v2, v3\n"
+            "vle8.v v4, (%4)\n vle8.v v5, (%5)\n vwmul.vv v28, v4, v5\n"
+            "vle8.v v6, (%6)\n vle8.v v7, (%7)\n vwmul.vv v30, v6, v7\n"
+            "vsetivli zero, 16, e16, m2, ta, ma\n"
+            "vwadd.wv v8,  v8,  v24\n"
+            "vwadd.wv v12, v12, v26\n"
+            "vwadd.wv v16, v16, v28\n"
+            "vwadd.wv v20, v20, v30\n"
+            :: "r"(x+i),    "r"(y+i),
+               "r"(x+i+16), "r"(y+i+16),
+               "r"(x+i+32), "r"(y+i+32),
+               "r"(x+i+48), "r"(y+i+48)
+            : "memory");
+    }
+    asm volatile(
+        "vsetivli zero, 16, e32, m4, ta, ma\n"
+        "vadd.vv v8,  v8,  v12\n"
+        "vadd.vv v16, v16, v20\n"
+        "vadd.vv v8,  v8,  v16\n"
+        "vmv.v.i v0,  0\n"
+        "vredsum.vs v3, v8, v0\n"
+        "vmv.x.s %0, v3\n"
+        : "=r"(res) :: "memory");
+    return res;
+}
+
 /* Ultra-strong RVV 1.0 baseline (4-way unrolled, ZERO vsetvli in inner loop!):
  * Fixed SEW=16, LMUL=2 (vl=16): vle8.v loads EEW=8/EMUL=1, vsext.vf2 widens to e16/m2,
  * vwmacc.vv accumulates into 4 independent e32/m4 accumulators (v8, v12, v16, v20).
@@ -190,6 +230,7 @@ void kmain(void) {
     TIME_FN("scalar         ", dot_scalar);
     TIME_FN("rvv_naive      ", dot_rvv_naive);
     TIME_FN("rvv_strong     ", dot_rvv_strong_exact);
+    TIME_FN("rvv_4way_vwadd ", dot_rvv_strong_4way);
     TIME_FN("rvv_4way_e16m2 ", dot_rvv_strong_4way_e16m2);
     TIME_FN("vdot8          ", dot_vdot8);
     TIME_FN("vdot8_acc      ", dot_vdot8_acc);

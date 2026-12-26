@@ -1,0 +1,35 @@
+--- include/opcode/riscv-opc.h.orig	2026-12-26 13:20:08.975212177 +0800
++++ include/opcode/riscv-opc.h	2026-12-26 13:24:39.458168667 +0800
+@@ -1665,6 +1665,17 @@
+ #define MASK_VMAXUVV  0xfc00707f
+ #define MATCH_VMAXUVX  0x18004057
+ #define MASK_VMAXUVX  0xfc00707f
++/* 2026 CIE XiangShan custom vdot instruction family (OP-V=0x57, funct3=010, vm=1) */
++#define MATCH_CIE_VDOT_VV      0xfa002057
++#define MASK_CIE_VDOT_VV       0xfe00707f
++#define MATCH_CIE_VDOT_ACC_VV  0xe6002057
++#define MASK_CIE_VDOT_ACC_VV   0xfe00707f
++#define MATCH_CIE_VDOT16_VV    0xba002057
++#define MASK_CIE_VDOT16_VV     0xfe00707f
++#define MATCH_CIE_VDOT16_ACC_VV 0x5a002057
++#define MASK_CIE_VDOT16_ACC_VV  0xfe00707f
++#define MATCH_CIE_VDOT2_VV     0x56002057
++#define MASK_CIE_VDOT2_VV      0xfe00707f
+ #define MATCH_VMULVV  0x94002057
+ #define MASK_VMULVV  0xfc00707f
+ #define MATCH_VMULVX  0x94006057
+--- opcodes/riscv-opc.c.orig	2026-12-26 13:20:08.978213527 +0800
++++ opcodes/riscv-opc.c	2026-12-26 13:24:39.459168713 +0800
+@@ -1646,6 +1646,12 @@
+ {"vmax.vv",    0, INSN_CLASS_V,  "Vd,Vt,VsVm", MATCH_VMAXVV, MASK_VMAXVV, match_opcode, 0},
+ {"vmax.vx",    0, INSN_CLASS_V,  "Vd,Vt,sVm", MATCH_VMAXVX, MASK_VMAXVX, match_opcode, 0},
+ 
++/* 2026 CIE XiangShan custom vdot instruction family (unmasked vm=1, OPMVV) */
++{"vdot.vv",       0, INSN_CLASS_V, "Vd,Vt,Vs", MATCH_CIE_VDOT_VV,       MASK_CIE_VDOT_VV,       match_opcode, 0 },
++{"vdot.acc.vv",   0, INSN_CLASS_V, "Vd,Vt,Vs", MATCH_CIE_VDOT_ACC_VV,   MASK_CIE_VDOT_ACC_VV,   match_opcode, 0 },
++{"vdot16.vv",     0, INSN_CLASS_V, "Vd,Vt,Vs", MATCH_CIE_VDOT16_VV,     MASK_CIE_VDOT16_VV,     match_opcode, 0 },
++{"vdot16.acc.vv", 0, INSN_CLASS_V, "Vd,Vt,Vs", MATCH_CIE_VDOT16_ACC_VV, MASK_CIE_VDOT16_ACC_VV, match_opcode, 0 },
++{"vdot2.vv",      0, INSN_CLASS_V, "Vd,Vt,Vs", MATCH_CIE_VDOT2_VV,      MASK_CIE_VDOT2_VV,      match_opcode, 0 },
+ {"vmul.vv",    0, INSN_CLASS_V,  "Vd,Vt,VsVm", MATCH_VMULVV, MASK_VMULVV, match_opcode, 0 },
+ {"vmul.vx",    0, INSN_CLASS_V,  "Vd,Vt,sVm", MATCH_VMULVX, MASK_VMULVX, match_opcode, 0 },
+ {"vmulh.vv",   0, INSN_CLASS_V,  "Vd,Vt,VsVm", MATCH_VMULHVV, MASK_VMULHVV, match_opcode, 0 },
