@@ -42,4 +42,4 @@ diff --git a/src/main/scala/xiangshan/backend/fu/Vsetu.scala b/src/main/scala/xi
 +  private val log2Vlmax: UInt = log2Vlen.U(4.W) + log2Vlmul - log2Vsew
    private val vlmax = (1.U(vlWidth.W) << log2Vlmax).asUInt
  
-   // vtype illegal check
+   private val normalVL = Mux(avl > vlmax, vlmax, avl)

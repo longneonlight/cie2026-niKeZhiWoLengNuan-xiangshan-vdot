@@ -59,4 +59,5 @@ g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -I. "$SCRIPT_DIR/
 g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -Iobj_noiso -I. "$SCRIPT_DIR/sim_toggle_vimacu.cpp" "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" obj_iso/VVIMacU_iso__ALL.a obj_noiso/VVIMacU_noiso__ALL.a -o sim_toggle -pthread
 
 ./sim_1m_random
-./sim_toggle
+./sim_toggle | tee /tmp/vdot_toggle_chk.log
+[ "$(grep -c 'OUT_DIFF=0' /tmp/vdot_toggle_chk.log)" -eq 4 ] || { echo "ERROR: OUT_DIFF != 0" >&2; exit 1; }

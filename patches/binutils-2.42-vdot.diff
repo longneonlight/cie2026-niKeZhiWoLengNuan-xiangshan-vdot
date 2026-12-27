@@ -17,7 +17,7 @@ diff --git a/include/opcode/riscv-opc.h b/include/opcode/riscv-opc.h
 +#define MATCH_XSVDOT2_VV        0x56002057
 +#define MASK_XSVDOT2_VV         0xfe00707f
  #define MATCH_VMULVV  0x94002057
- #define MASK_VMULVV   0xfc00707f
+ #define MASK_VMULVV  0xfc00707f
  #define MATCH_VMULVX  0x94006057
 diff --git a/opcodes/riscv-opc.c b/opcodes/riscv-opc.c
 --- a/opcodes/riscv-opc.c

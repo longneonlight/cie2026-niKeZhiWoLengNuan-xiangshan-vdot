@@ -30,7 +30,7 @@ static void sweep_##NAME(void) { \
 /* Contest baseline: 4 instr/iter (8 MACs/iter) */
 RUN_SWEEP(base_contest,
     asm volatile("li t0, 8" ::: "t0"),
-    "vsetvli t1, t0, e8, m1, ta, ma\n vwmul.vv v6, v1, v2\n vsetvli t1, t0, e16, m1, ta, ma\n vwredsum.vs v3, v6, v0")
+    "li t0, 8\n\tvsetvli t1, t0, e8, m1, ta, ma\n vwmul.vv v6, v1, v2\n vsetvli t1, t0, e16, m1, ta, ma\n vwredsum.vs v3, v6, v0")
 
 /* vdot.vv independent throughput (8 MACs/iter) */
 RUN_SWEEP(vdot_indep,

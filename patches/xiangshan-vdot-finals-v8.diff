@@ -259,7 +259,7 @@ index 27eb8012e..242a04a53 100644
 +      require(isPow2(nLow), "vdot high-half constant bias requires power-of-two nLow")
 +      val enE8    = outIsVdot && isE8
 +      val enHi16  = use16 && isE8
-+      val hiW     = 16 + log2Ceil(nLow) // VLEN=128 (nLow=8) -> 19-bit unsigned sum (int8xint8 max 8*49152=393216 < 2^19)
++      val hiW     = 16 + log2Ceil(nLow) // VLEN=128 (nLow=8) -> 19-bit unsigned sum (max biased term 49152 (16384+32768), 8*49152=393216 < 2^19)
 +      val sharedTerms32 = (0 until nLow).map { i =>
 +        val raw16   = lowRawE8(16 * i + 15, 16 * i)
 +        val tE16    = e16Raw(32 * i + 31, 32 * i)

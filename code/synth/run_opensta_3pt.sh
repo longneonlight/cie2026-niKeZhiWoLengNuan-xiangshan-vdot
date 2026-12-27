@@ -4,9 +4,9 @@ TAG=$1
 TOP_SV=$2
 RTL="${3:-${NOOP_HOME:-$HOME/xs-env/XiangShan}/build/rtl}"
 LIB_PDK="${NANGATE_LIB:-$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib}"
-REPO="${4:-$HOME/cie2026-vdot-repo}"
-SCR="$REPO/code/synth/abc_stime.scr"
-FLATTEN="$REPO/code/synth/flatten_mgu.py"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCR="$SCRIPT_DIR/abc_stime.scr"
+FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
 OUT="${PPA_OUT:-$HOME/vdot-finals/out_sta}"
 WORK="/tmp/sta_work_${TAG}"
 mkdir -p "$OUT"
@@ -79,4 +79,4 @@ if grep -q "^Error:" "$OUT/opensta_${TAG}.rpt"; then
   exit 1
 fi
 echo "=== DONE $TAG ==="
-grep -E "Error:|===|Startpoint:|Endpoint:|data arrival time|slack|wns|tns" "$OUT/opensta_${TAG}.rpt" | head -n 50
+grep -E "Error:|===|Startpoint:|Endpoint:|data arrival time|slack|wns|tns" "$OUT/opensta_${TAG}.rpt" 

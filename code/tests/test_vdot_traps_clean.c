@@ -31,7 +31,7 @@ void kmain(void) {
     uint64_t b = trap_cnt; asm volatile(".word 0xF820A1D7"); expect_trap("vdot vm=0", b);
     b = trap_cnt;          asm volatile(".word 0x5820A1D7"); expect_trap("vdot16.acc vm=0", b);
 
-    /* vsew != e8 (e16, e32, e64) */
+    /* vdot/vdot.acc/vdot2 require e8; vdot16* allow e8/e16 (e32/e64 illegal) */
     asm volatile("vsetivli zero, 8, e16, m1, ta, ma");
     b = trap_cnt; VDOT_VV(3,2,1);       expect_trap("vdot e16", b);
     b = trap_cnt; VDOT_ACC_VV(3,2,1);   expect_trap("vdot.acc e16", b);

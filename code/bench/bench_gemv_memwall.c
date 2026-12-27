@@ -2,7 +2,7 @@
 #include "vdot_intrinsics.h"
 
 /* GEMV Memory-Wall Inflection Curve Benchmark (Hot L1D -> L1D Edge -> Cold Beyond-L1D)
- * Sweeps weight matrix footprint from 4 KB (hot L1D) up to 256 KB (cold beyond 64KB L1D)
+ * Sweeps weight matrix footprint from 4 KB (hot L1D) 4/16 KB hot + 64/96/128 KB cold (256 KB buffer = 128 KB weights + 128 KB eviction scratch) (cold beyond 64KB L1D)
  * comparing 4-row strong RVV vs 4-row vdot16.acc vs 8-row vdot16.acc with exact bit-level check.
  */
 #define MAX_W_BYTES (256 * 1024)
@@ -124,11 +124,11 @@ void kmain(void) {
     puts_u("=== GEMV Memory-Wall Inflection Curve (4KB Hot L1D -> 128KB Cold Beyond-L1D) ===\n");
     uint32_t rng = 0x20261227u;
     for (int i = 0; i < MAX_K; i++) X_vec[i] = (int8_t)((int32_t)(xorshift32(&rng) & 0x7f) - 64);
-    /* Fast 8-byte-at-a-time init of 128KB weight matrix (16,384 stores instead of 262,144 byte stores) */
+    /* Fast 8-byte-at-a-time init of 128KB weight matrix (16,384 stores instead of 131,072 byte stores) */
     uint64_t *w64 = (uint64_t *)W_mat;
     for (int i = 0; i < (128 * 1024) / 8; i++) {
         uint64_t v = ((uint64_t)xorshift32(&rng) << 32) | xorshift32(&rng);
-        w64[i] = (v & 0x3f3f3f3f3f3f3f3full) ^ 0x1010101010101010ull; /* signed [-48, 63] bytes */
+        w64[i] = (v & 0x3f3f3f3f3f3f3f3full) ^ 0x1010101010101010ull; /* signed [0, 63] bytes */
     }
 
     run_point("4KB_HOT_16x256   ", 16,  256,  0);

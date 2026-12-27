@@ -224,7 +224,7 @@ s5 = prs.slides.add_slide(BLANK)
 add_header(s5, "微架构深度优化：Baugh-Wooley 19b 偏置、58 级保持与乱序排错", "v1 (+5,497 门) → v3 (70级) → v4 (59级) → v6 → v7 → finals_v8：严格 58 级 (+0) & +4.62% 面积 & vdFull 直出", 5)
 add_card(s5, 0.55, 1.25, 3.88, 5.55, "1. 共享主 CSA + Baugh-Wooley 19b 极简", [
     "• 问题暴露：v3 串行 CPA 恶化至 70 级；v4 并列 3 棵 CSA 树仍有 +1 级（59 级）；v6 32b 高半区存在 13 位符号扩展冗余。",
-    "• finals_v7→v8 重构：主 32b 3:2 CSA 树共享 SEW=8 低半区与 SEW=16（oldVd 并入 9→6 首轮）；高半区采用 Baugh-Wooley 符号位取反转为 19b 无符号压缩（8×49,152=393,216 < 2¹⁹，0 溢出），偏置 -2¹⁸ 通过并行 14b accHiDec 折叠进主树。",
+    "• v6/v7 极简重构：主 32b CSA 共享 SEW=8 低半区与 SEW=16（oldVd 并入 9→6）；高半区 Baugh-Wooley 符号翻转（偏置项上限 49,152，8×49,152=393,216 < 2¹⁹，0 溢出），-2¹⁸ 经 14b accHiDec 折叠；v8 仅 1 行改 vdFull 直出切断 S2 舍入链。",
     "• 单级输出 Mux + v8 vdFull 直出：既有 mgu 仅过 2:1 Mux（58 级 +0），v8 直连 walOut 切断 S2 舍入链。"
 ], accent=CORAL, body_size=10.6)
 add_card(s5, 4.72, 1.25, 3.88, 5.55, "2. 操作数隔离翻转率实测 & 零破坏", [
@@ -260,7 +260,7 @@ add_table(s6, 7.88, 1.22, 4.92, 3.45,
 )
 add_card(s6, 7.88, 4.78, 4.92, 2.08, "OpenSTA 精准定位 + 1 行代码零代价降延迟/降面积", [
     "• 根因：v7 低半区误经 VIMac64b 内部 Adder_chain_rnd/vdFixP，拖长 S2 至 3.034 ns。",
-    "• 修复：改为直出 walOut (io.vdFull(63,0))，S2 重回原版 res[63] (2.286 ns, 较 v7 -24.7%, 较基线 +5.97%)；ABC 仅 +3.44%，面积 +4.62% (0 新 DFF)；0 报错全端口 SDC（综合后非签核）。"
+    "• 修复：改为直出 walOut (io.vdFull(63,0))，S2 重回原版 res[63] (2.286 ns, 较 v7 -24.7%, 较基线 +5.97%)；ABC 仅 +3.44%，面积 +4.62% (0 新 DFF)；无 Tcl/netlist Error（2.0ns 未收敛 WNS -0.46ns，仅供相对评估）。"
 ], accent=TEAL, body_size=9.1)
 add_notes(s6, "通过OpenSTA分阶段时序剖析，我们定位到v7的S2延迟飙升至3.034ns是因为低半区误经了VIMac64b内部舍入进位链；改为直接从walOut寄存器io.vdFull(63,0)抽头后，OpenSTA延迟直降至2.286ns、关键路径重回原版res[63]，ABC延迟增量从+11.36%压至+3.44%，面积同步再省1282平方微米，仅增+4.62%且0新增DFF。")
 
@@ -336,7 +336,7 @@ s11 = prs.slides.add_slide(BLANK)
 add_header(s11, "微架构性能诊断：Roofline、边际发射带宽实测与冷热访存观察", "bench_issue_bw 边际斜率 (128−64) 实测 1.94–2.09 cyc/对 (≈1.0 向量指令/拍)，支持发射带宽瓶颈判断", 11)
 s11.shapes.add_picture(str(CHARTS / "fig3_roofline_raw.png"), Inches(0.45), Inches(1.22), width=Inches(12.43))
 add_card(s11, 0.55, 5.82, 12.23, 1.05, "边际发射带宽实测 + 冷热访存反转观察（DefaultConfig emu-finals-v8）", [
-    "• bench_issue_bw 边际斜率（128−64 扣固定开销）：纯 vdot 0.95、纯 vle8 1.02、交替 1.94–2.09 cyc/对（≈1.0 向量指令/拍），支持后端向量发射为主导瓶颈的判断。",
+    "• bench_issue_bw 边际斜率（128−64 扣固定开销）：纯 vdot16.acc 0.95、纯 vle8 1.02、交替 1.94–2.09 cyc/对（≈1.0 向量指令/拍），支持后端向量发射为主导瓶颈的判断。",
     "• 冷热访存观察：热 L1D (4/16KB) 下 8 行略胜；64/96/128KB 冷权重下 4 行反超 8 行（22,186 vs 22,805 cyc），与流预取器/MSHR 资源争用假说一致（待计数器验证）。"
 ], accent=NAVY, body_size=9.5)
 add_notes(s11, "我们专门编写了vle8与vdot16.acc交替发射带宽微基准，实测每对耗时1.94至2.09拍即约1条向量指令每拍，直接坐实了GEMV主导瓶颈是向量发射节奏而非7拍RAW；同时冷权重实测揭示了64KB L1D后的4行反超8行预取拐点。")
@@ -395,7 +395,7 @@ bullets14 = [
     "1. 三零复用 + OpenSTA 突破（finals_v8）：0 新增乘法器 / 0 新增 DFF / 0 新增流水级；vdFull 直出将 OpenSTA S2 从 3.034→2.286 ns (-24.7%)，ABC 仅 +3.44%，面积仅 +4.62%；隔离降翻转 78.82%。",
     "2. 全维验证闭环：完整 DefaultConfig 锁步 difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 + Z3 12/12 算术模型形式化证明 + GNU binutils 2.42 原生汇编/反汇编。",
     "3. 真实小模型整网与冷热访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K 预训练小模型（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"（末步 512 logits 与 RVV 逐比特一致）。",
-    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.2-final）。"
+    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.3-final）。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True

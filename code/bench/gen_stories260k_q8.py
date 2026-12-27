@@ -2,7 +2,7 @@
 """
 Convert karpathy/llama2.c stories260K.bin (FP32) into a bare-metal C header
 with per-row symmetric INT8 quantized weights (padded hidden_dim 172 -> 176 with exact zeros),
-FP32 RMSNorm weights, precomputed RoPE cos/sin tables, and Python reference tokens.
+FP32 RMSNorm weights, precomputed RoPE cos/sin tables, and prints 6 Python reference tokens to stdout (source: karpathy/tinyllamas, llama2.c format).
 """
 import argparse, struct, math, sys, os
 
@@ -105,7 +105,7 @@ for _ in range(vocab_size):
     toff += slen
     vocab_str.append(s)
 
-# Quick Python reference check of Q8 forward pass (4 tokens starting from BOS=1)
+# Quick Python reference check of Q8 forward pass (6 tokens starting from BOS=1)
 def rmsnorm(x, w):
     ss = sum(v*v for v in x) / len(x) + 1e-5
     inv = 1.0 / math.sqrt(ss)

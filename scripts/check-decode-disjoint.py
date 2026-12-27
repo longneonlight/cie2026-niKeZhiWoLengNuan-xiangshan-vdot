@@ -3,7 +3,7 @@
 """check-decode-disjoint.py —— 译码表"两两互斥"的穷举核对
 
 背景：本作品往香山的 `VecDecoder.decode_table` 里加入了 5 条自定义 `vdot` 指令族
-（`VDOT_VV` / `VDOT_ACC_VV` / `VDOT16_VV` / `VDOT16_ACC_VV` / `VDOT2_VV`，共 471 条表项）。
+（新增 5 条：`VDOT_VV` / `VDOT_ACC_VV` / `VDOT16_VV` / `VDOT16_ACC_VV` / `VDOT2_VV`，合计 471 条表项）。
 "加新指令不会改变任何既有指令的行为"这一结论，依赖两件事：
   (1) 5 条新 BitPat 与表里原有 466 条**没有任何重叠**（否则谁先匹配谁赢，行为会变）；
   (2) 表里 471 条表项两两互斥（110,685 对，0 重叠），且与 RVV 1.0 及 Zvdot4a8i 草案编码槽位无冲突。
@@ -155,7 +155,7 @@ def main():
         return 1
 
 
-    # [6] Cross-check all 5 custom vdot instructions against Zvdot4a8i draft full 32-bit patterns
+    # [6] Cross-check all 5 custom vdot instructions against Zvdot4a8i draft OP-V=0x57 (funct6, funct3) slots (Zvdot4a v0.7 draft)
     ours = [
         ("vdot.vv",       0x3E, 0b010),
         ("vdot.acc.vv",   0x39, 0b010),
@@ -164,13 +164,13 @@ def main():
         ("vdot2.vv",      0x15, 0b010),
     ]
     zvdot4a8i = [
-        ("vqdot.vv",      0b101100, 0b010),
-        ("vqdotu.vv",     0b101000, 0b010),
-        ("vqdotsu.vv",    0b101010, 0b010),
-        ("vqdot.vx",      0b101100, 0b110),
-        ("vqdotu.vx",     0b101000, 0b110),
-        ("vqdotsu.vx",    0b101010, 0b110),
-        ("vqdotus.vx",    0b101110, 0b110),
+        ("vdot4a.vv",      0b101100, 0b010),
+        ("vdot4au.vv",     0b101000, 0b010),
+        ("vdot4asu.vv",    0b101010, 0b010),
+        ("vdot4a.vx",      0b101100, 0b110),
+        ("vdot4au.vx",     0b101000, 0b110),
+        ("vdot4asu.vx",    0b101010, 0b110),
+        ("vdot4aus.vx",    0b101110, 0b110),
     ]
     print("\n[6] Zvdot4a8i 草案编码槽位交叉检查（OP-V=0x57 下对比 funct6 + funct3）")
     z_overlaps = 0
@@ -186,7 +186,16 @@ def main():
     if z_overlaps:
         return 1
 
-    print("\nRESULT: PASS（%d 条两两互斥，0 处重叠）" % n)
+    req_vdot = {"VDOT_VV", "VDOT_ACC_VV", "VDOT16_VV", "VDOT16_ACC_VV", "VDOT2_VV"}
+    resolved_names = {name for name, _, _ in resolved}
+    missing_vdot = sorted(req_vdot - resolved_names)
+    if unresolved:
+        print(f"\nRESULT: FAIL（存在 {len(unresolved)} 条未解析表项，禁止假通过）", file=sys.stderr)
+        return 2
+    if n != 471 or missing_vdot:
+        print(f"\nRESULT: FAIL（期望 471 条含 5 条 VDOT，实得 {n} 条，缺失 {missing_vdot}）", file=sys.stderr)
+        return 2
+    print("\nRESULT: PASS（%d 条两两互斥，含 5 条 VDOT，0 处重叠）" % n)
     return 0
 
 

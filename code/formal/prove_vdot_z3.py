@@ -10,12 +10,12 @@ Proves 100% bit-exact equivalence between the VIMacU arithmetic datapath model a
                                     zext32(hiS) + zext32(hiC) == zext32(hiSumU) ALWAYS!
   Theorem 3 (Baugh-Wooley Lane):    For all 16-bit signed x, zext19({~x[15], x[14:0]}) == sext19(x) + 2^15.
   Theorem 4 (vdot2 Restoration):    For all S_hi in [-262144, +262136], hiSumU = S_hi + 2^18 fits in 19 bits
-                                    (bit 19 == 0) and d2High32 = {14{~hiSumU[18]}, hiSumU[17:0]} == S_hi.
+                                    (bits [31:19] == 0) and d2High32 = {14{~hiSumU[18]}, hiSumU[17:0]} == S_hi.
   Theorem 5 (All 7 Modes Exact):    Using exact RTL accHiDec (14-bit modular decrement of -2^18), shared terms,
                                     and operand isolation, rtlRes64 == specRes64 for all 7 legal (op, SEW) modes
                                     and all unconstrained 32-bit (oldVd, loSum, e16Sum) and S_hi in [-262144, 262136].
   Theorem 6 (Fault Injection):      Corrupting accHiDec (-2 instead of -1) or d2High32 sign bit yields SAT
-                                    with an explicit counterexample, verifying miter sensitivity.
+                                    verifying miter sensitivity (sat check; does not extract model).
 """
 import subprocess, tempfile, time, sys, os
 

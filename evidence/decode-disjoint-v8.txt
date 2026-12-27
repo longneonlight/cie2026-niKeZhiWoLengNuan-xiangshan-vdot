@@ -20,8 +20,8 @@
   模式 = 1111101??????????010?????1010111
 
 [6] Zvdot4a8i 草案编码槽位交叉检查（OP-V=0x57 下对比 funct6 + funct3）
-  NOTE (同 funct6=0x2e，funct3 互斥): vdot16.vv (OPMVV=010) vs vqdotus.vx (OPMVX=110)
+  NOTE (同 funct6=0x2e，funct3 互斥): vdot16.vv (OPMVV=010) vs vdot4aus.vx (OPMVX=110)
   Zvdot4a8i (funct6+funct3) 重叠数: 0
   NOTE: 本自定义指令族面向标准 RVV 1.0，与厂商扩展 xtheadvector（如 th.vwmaccsu.vv）互斥。
 
-RESULT: PASS（471 条两两互斥，0 处重叠）
+RESULT: PASS（471 条两两互斥，含 5 条 VDOT，0 处重叠）

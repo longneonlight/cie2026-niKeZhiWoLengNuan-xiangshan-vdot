@@ -20,7 +20,7 @@ static const uint32_t REAL_NON_VDOT_OPS[3] = {0x60, 0x68, 0x72};
 
 struct Stats { uint64_t total_toggles, hi_toggles, out_mismatches; };
 
-static void run_workload(const char* name, int mode, int cycles, VVIMacU_iso* iso, VVIMacU_noiso* noiso) {
+static uint64_t run_workload(const char* name, int mode, int cycles, VVIMacU_iso* iso, VVIMacU_noiso* noiso) {
     uint32_t prev_iso[NUM_MON_WIRES] = {0}, cur_iso[NUM_MON_WIRES] = {0};
     uint32_t prev_no[NUM_MON_WIRES]  = {0}, cur_no[NUM_MON_WIRES]  = {0};
     uint32_t pipe_op[3] = {0x60, 0x60, 0x60}, pipe_sew[3] = {0, 0, 0}, pipe_s2[3][4] = {{0}};
@@ -99,6 +99,7 @@ static void run_workload(const char* name, int mode, int cycles, VVIMacU_iso* is
     double red_hi   = s_no.hi_toggles    ? 100.0 * (1.0 - (double)s_iso.hi_toggles    / s_no.hi_toggles)    : 0.0;
     printf("%-38s | no_iso=%8lu (%5.2f%%) | iso=%8lu (%5.2f%%) | ALL_RED=%6.2f%% | HI19B_RED=%6.2f%% | OUT_DIFF=%lu\n",
            name, s_no.total_toggles, rate_no, s_iso.total_toggles, rate_iso, red_all, red_hi, s_iso.out_mismatches);
+    return s_iso.out_mismatches;
 }
 
 int main() {
@@ -108,10 +109,11 @@ int main() {
     printf("Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vwmul(0x68)/vmacc(0x72), 2-cycle pipeline aligned.\n");
     VVIMacU_iso* iso = new VVIMacU_iso;
     VVIMacU_noiso* noiso = new VVIMacU_noiso;
-    run_workload("W1: 100% Non-vdot RVV (2000 cyc)",      0, 2000, iso, noiso);
-    run_workload("W2: 100% 8-elem vdot.acc (2000 cyc)",    1, 2000, iso, noiso);
-    run_workload("W3: Mixed 10% vdot16.acc + 90% RVV",     2, 2000, iso, noiso);
-    run_workload("W4: 100% 16-elem vdot16.acc (sanity)",   3, 2000, iso, noiso);
+    uint64_t total_diff = 0;
+    total_diff += run_workload("W1: 100% Non-vdot RVV (2000 cyc)",      0, 2000, iso, noiso);
+    total_diff += run_workload("W2: 100% 8-elem vdot.acc (2000 cyc)",    1, 2000, iso, noiso);
+    total_diff += run_workload("W3: Mixed 10% vdot16.acc + 90% RVV",     2, 2000, iso, noiso);
+    total_diff += run_workload("W4: 100% 16-elem vdot16.acc (sanity)",   3, 2000, iso, noiso);
     delete iso; delete noiso;
-    return 0;
+    return total_diff ? 1 : 0;
 }

@@ -1,7 +1,7 @@
 #include "baremetal.h"
 #include "vdot_intrinsics.h"
 
-/* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; omits float Softmax/RMSNorm/RoPE/causal mask)
+/* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; uses linear shift/clamp attention proxy, piecewise-linear FFN gate proxy, fixed last-row KV write (rows 0..14 random), omitting float Softmax/RMSNorm/RoPE/causal mask)
  * Dimensions: D=32, n_heads=2, head_dim=16, seq_len=16, ffn_dim=64, vocab=16
  * Total MACs: 3072 (QKV) + 512 (QK^T) + 512 (weighted V) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,776 MACs.
  * Includes strict same-tiling 4-row vdot16.acc alongside 4-row strong RVV and 8-row vdot16.acc ablation.
@@ -171,8 +171,8 @@ static int run_proxy_micro_layer(gemv_fn_t gemv, int32_t *logits) {
     gemv(W_up,   h_buf, tmp32_b, FFN, DIM);
     for (int i = 0; i < FFN; i++) {
         int32_t g = tmp32_a[i] >> 7;
-        int32_t silu = (g > 0) ? g : (g >> 2);
-        ffn_buf[i] = requant_s8((silu * (tmp32_b[i] >> 7)) >> 6, 0);
+        int32_t gate_lin = (g > 0) ? g : (g >> 2);
+        ffn_buf[i] = requant_s8((gate_lin * (tmp32_b[i] >> 7)) >> 6, 0);
     }
     gemv(W_down, ffn_buf, tmp32_a, DIM, FFN);
     for (int i = 0; i < DIM; i++) h_buf[i] = requant_s8((int32_t)h_buf[i] + (tmp32_a[i] >> 7), 0);

@@ -9,7 +9,9 @@ mkdir -p "$OUT"
 
 CC="${CC:-$(command -v riscv64-unknown-elf-gcc || command -v riscv64-linux-gnu-gcc)}"
 OBJCOPY="${OBJCOPY:-$(command -v riscv64-unknown-elf-objcopy || command -v riscv64-linux-gnu-objcopy)}"
-CFLAGS="-O2 -march=rv64gcv -mabi=lp64d -mcmodel=medany -nostdlib -nostartfiles -ffreestanding -I$INC -T $INC/link_finals.ld"
+NO_VEC_FLAGS="-fno-tree-vectorize"
+"$CC" --version 2>&1 | grep -qi clang && NO_VEC_FLAGS="-fno-vectorize -fno-slp-vectorize"
+CFLAGS="-O2 -march=rv64gcv $NO_VEC_FLAGS -mabi=lp64d -mcmodel=medany -nostdlib -nostartfiles -ffreestanding -I$INC -T $INC/link_finals.ld"
 
 for src in \
   "$CODE_DIR/tests/test_vdot_family_diff.c" \

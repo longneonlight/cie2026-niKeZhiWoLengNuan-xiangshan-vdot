@@ -105,7 +105,7 @@ void kmain(void) {
     run_op(2, 16, 0, 0);          check_eq("vdot16 CSA corner",     load_u32_le(out), 0x00014080u, hi_zero(4));
     run_op(3, 16, 0, 0x00001000); check_eq("vdot16.acc CSA corner", load_u32_le(out), 0x00015080u, hi_zero(4));
 
-    /* 2c. finals_v7 Baugh-Wooley 2^18 borrow boundary (0x0003FFFF vs 0x00040000) + vdot2 high-lane extremes */
+    /* 2c. finals_v8 (introduced in v7) Baugh-Wooley 2^18 borrow boundary (0x0003FFFF vs 0x00040000) + vdot2 high-lane extremes */
     run_op(3, 16, 0, 0x0003FFFFu); check_eq("v7 bias borrow 3ffff", load_u32_le(out), 0x0003FFFFu + 0x00014080u, hi_zero(4));
     run_op(3, 16, 0, 0x00040000u); check_eq("v7 bias noborr 40000", load_u32_le(out), 0x00040000u + 0x00014080u, hi_zero(4));
     for (int i = 0; i < 16; i++) { a[i] = -128; b[i] = -128; }
@@ -168,7 +168,7 @@ void kmain(void) {
         cksum ^= (uint32_t)ref16 ^ oldv;
     }
 
-    /* 5. Existing VIMacU regression interleaved with vdot (vmul, vmulh, vmacc, vnmsac, vwmul, vwmacc) */
+    /* 5. Existing VIMacU regression interleaved with vdot (vmul, vsmul, vmacc, vnmsac, vwmul, vwmacc) */
     for (int i = 0; i < 8; i++) {
         a16[i] = (int16_t)(1000 * (i - 3));
         b16[i] = (int16_t)(300 * (i + 1) - 1000);
