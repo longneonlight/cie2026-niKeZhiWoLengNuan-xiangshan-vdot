@@ -18,7 +18,7 @@
 - 14 页总决赛答辩 PPT：[`deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（同目录含 `.pptx`）
 - 3 页总决赛核心技术报告：[`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf)（同目录含 `.md`）
 
-**三阶段历史文档**
+**三阶段技术文档**
 - 阶段一 · 向量加法流水线分析：[`docs/01-阶段一-向量加法执行过程.pdf`](docs/01-阶段一-向量加法执行过程.pdf)
 - 阶段二 · 指令设计与硬件实现：[`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)
 - 阶段三 · 协同仿真与基础性能：[`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)
@@ -78,7 +78,7 @@
 
 ```plain
 deck/       14 页答辩 PPT（.pptx / .pdf）及图表与 PPT 生成脚本
-docs/       01–03 三阶段历史报告 + 04 总决赛核心技术报告（.md / .pdf）
+docs/       01–03 三阶段技术报告 + 04 总决赛核心技术报告（.md / .pdf）
 patches/    RTL、YunSuan、NEMU、Binutils 2.42 及 VLEN=256 实验补丁
 code/       内联宏、Z3 证明、测试与 L1–L3 基准、Verilator 单元测试、45nm PPA/OpenSTA 脚本与归档顶层
 scripts/    静态译码互斥穷举校验脚本 check-decode-disjoint.py
