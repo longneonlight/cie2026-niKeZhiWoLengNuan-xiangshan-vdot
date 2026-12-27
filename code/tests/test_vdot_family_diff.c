@@ -90,7 +90,7 @@ void kmain(void) {
     check_eq("vdot2.vv lo", load_u32_le(out), (uint32_t)sum8, hi_zero(8));
     check_eq("vdot2.vv hi", load_u32_le(out + 4), (uint32_t)sum_hi8, hi_zero(8));
 
-    /* 2. Extreme bounds (-128*-128, 127*-128, 127*127) */
+    /* 2. Extreme bounds (-128*-128, 127*-128) */
     for (int i = 0; i < 16; i++) { a[i] = -128; b[i] = -128; }
     run_op(0, 16, 0, 0); check_eq("vdot -128*-128",   load_u32_le(out), 131072u, hi_zero(4));
     run_op(2, 16, 0, 0); check_eq("vdot16 -128*-128", load_u32_le(out), 262144u, hi_zero(4));
@@ -106,8 +106,8 @@ void kmain(void) {
     run_op(3, 16, 0, 0x00001000); check_eq("vdot16.acc CSA corner", load_u32_le(out), 0x00015080u, hi_zero(4));
 
     /* 2c. finals_v8 (introduced in v7) Baugh-Wooley 2^18 borrow boundary (0x0003FFFF vs 0x00040000) + vdot2 high-lane extremes */
-    run_op(3, 16, 0, 0x0003FFFFu); check_eq("v7 bias borrow 3ffff", load_u32_le(out), 0x0003FFFFu + 0x00014080u, hi_zero(4));
-    run_op(3, 16, 0, 0x00040000u); check_eq("v7 bias noborr 40000", load_u32_le(out), 0x00040000u + 0x00014080u, hi_zero(4));
+    run_op(3, 16, 0, 0x0003FFFFu); check_eq("bias borrow 3ffff", load_u32_le(out), 0x0003FFFFu + 0x00014080u, hi_zero(4));
+    run_op(3, 16, 0, 0x00040000u); check_eq("bias noborr 40000", load_u32_le(out), 0x00040000u + 0x00014080u, hi_zero(4));
     for (int i = 0; i < 16; i++) { a[i] = -128; b[i] = -128; }
     run_op(4, 16, 0, 0); check_eq("vdot2 hi max +131072", load_u32_le(out + 4), 131072u, hi_zero(8));
     for (int i = 0; i < 16; i++) { a[i] = 127; b[i] = -128; }

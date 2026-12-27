@@ -19,7 +19,8 @@ package xiangshan.backend.fu.wrapper
 import chisel3._
 
 // Internal 9-bit fuOpType encoding for custom vdot family in VIMacU.
-// Low 3 bits = 111 (unused by VimacOpcode) and pad(2) = 00, format(1) = 0 so VIMac64b executes plain vmul.
+// Bit layout: [8:7]=family tag (00=vdot/acc, 01=vdot16*, 10=vdot2), [6:4]=signs (110=non-acc, 111=acc),
+// [3]=format(0), [2:0]=opcode(111, unused by VimacOpcode) so VIMac64b executes plain vmul.
 object VdotOpcode {
   def vdot      = "b00_110_0_111".U(9.W) // 0x067: vdot.vv       (8x int8 -> int32)
   def vdotAcc   = "b00_111_0_111".U(9.W) // 0x077: vdot.acc.vv   (8x int8 + oldVd)

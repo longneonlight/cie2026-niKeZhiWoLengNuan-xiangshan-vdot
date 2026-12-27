@@ -1,8 +1,8 @@
-# 2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 总决赛技术升级报告（`finals-v8.3`）
+# 2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 总决赛技术升级报告（`finals-v8.4`）
 
 **项目**：面向边缘 AI 大语言模型推理的 RISC-V 自定义 `vdot` 指令设计与微架构优化（香山昆明湖 V2）  
 **团队**：你可知我冷暖（陈炯、周振杨）  
-**最终版本**：`finals-v8.3-final`（`vdFull` 寄存器直出 S2 时序优化 + Z3 12/12 算术模型形式化证明 + OpenSTA 无 Tcl/netlist Error 剖析（2.0ns 未收敛，v8 WNS −0.46ns，仅供相对评估） + 完整 `DefaultConfig` 4 切片 L3 全核实测 + 真实 5 层 `stories260K` Transformer 推理 + GEMV 4KB→128KB 冷热访存实测 + 边际发射带宽诊断）
+**最终版本**：`finals-v8.4-final`（`vdFull` 寄存器直出 S2 时序优化 + Z3 12/12 算术模型形式化证明 + OpenSTA 无 Tcl/netlist Error 剖析（2.0ns 未收敛，v8 WNS −0.46ns，仅供相对评估） + 完整 `DefaultConfig` 4 切片 L3 全核实测 + 真实 5 层 `stories260K` Transformer 推理 + GEMV 4KB→128KB 冷热访存实测 + 边际发射带宽诊断）
 
 ---
 
@@ -10,7 +10,7 @@
 
 在选拔赛完成三阶段 100% 合规交付后，我们针对总决赛评审细则（可行性 20 分、探索性 10 分、创新性 10 分）与边缘 LLM 推理真实需求，完成了多轮深度迭代（`v1` 独立单元 → `v2` 复用 → `v3` 家族原型 → `v4` CSA+`SEW=16` → `v6` 共享 32b CSA → **`finals_v7` 偏置式 19b 极简面积 + 操作数隔离内部翻转率实测 + GNU `binutils 2.42` + W8A8 整数代理微层 + `VLEN=256` 实验性 45nm 综合**）：
 
-1. **口径严谨化与 45nm 综合后 ABC `stime` 估算流程**：纠正选拔赛阶段将 `-top VIMacU` 误称为“整核门数”的口径偏差，统一标定为 **`VIMacU` 单执行单元级**，并搭建 **Yosys + Nangate 45nm + ABC `stime`（`buffer; upsize; dnsize; topo; stime`，无 SDC，非后端 sign-off）** 综合后延迟与面积估算流程；`VLEN=128` 三点 `perfVec` 裁剪顶层均已归档在 `code/synth/rtl_tops/` 可直接复现。
+1. **口径严谨化与 45nm 综合后 ABC `stime` 估算流程**：纠正选拔赛阶段将 `-top VIMacU` 误称为“整核门数”的口径偏差，统一标定为 **`VIMacU` 单执行单元级**，并搭建 **Yosys + Nangate 45nm + ABC `stime`（`buffer; upsize; dnsize; topo; stime`，无 SDC，非后端 sign-off）** 综合后延迟与面积估算流程；`VLEN=128` 四点 `perfVec` 裁剪顶层均已归档在 `code/synth/rtl_tops/` 可直接复现。
 2. **微架构持续打磨（`v1 → v6 → finals_v7`）**：针对 `v3`（串行 CPA 导致 `ltp=70` 级）与 `v4`（并列 3 棵 CSA 树导致 `ltp=59` 级与面积偏高）的问题，在 `finals_v6/v7` 中将 `SEW=8` 低半区与 `SEW=16` 满载输入前置复用进 **共享主 32 位 3:2 CSA 压缩树**（`numVecModule = VLEN / 64`），`finals_v7` 进一步采用偏置式 19 位无符号高半区 CSA 并合并 `mgu.io.out.vd` 为 **单级 2:1 输出 Mux**——使 `ltp -noff` **严格保持原版 58 级（+0 级；45nm 综合后 ABC `stime` 延迟 `1.517 → 1.689 ns`，Fmax `-10.2%`，非 sign-off）**，单 `VIMacU` 仅净增 `+3,568` 通用门 / `+6.19%` 面积，且 `perfVec` 裁剪口径下严格 0 新增 DFF（`1,836` `DFF_X1` + `4` `DFFR` 不变）。
 3. **方案 A 指令家族、无冲突编码与自定义归约语义**：赛题标准 `vdot.vv`（`0xFA20A1D7`）100% 锁定 `SEW=8`；扩展家族（`hasVdotExt` 独立开关）支持 `vdot.acc.vv`、`vdot16.vv`、`vdot16.acc.vv`（原生支持 `SEW=8/16` 双精度满载）、`vdot2.vv`（迁至 `funct6=010101 / 0x15`，全家族 `funct6+funct3` 与 `Zvdot4a8i` 草案 0 重叠）。全家族采用**自定义归约语义：忽略 `vl`/`vta`/`vma`，结果写入低 32/64 位并将高位清零**；`VIMacU` 显式增加 `vstart =/= 0.U` 检查；NEMU `vdot16_e16_sum` 改用 `uint32_t` 累加消除 C 有符号溢出 UB。
 4. **同分块与统一预热的强基线对比**：L3 强 RVV 1.0 基线采用 **4 行输出驻留分块（4 组 `m4` 累加器复用 `X_vec`）+ 统一 warmup 热 Cache**，且 L2/L3 全部使用通用内联宏 `vdot_intrinsics.h`（告别硬编码 `.word`），主结果均以同分块对比为准（8 行单列为消融）。
@@ -27,10 +27,10 @@
 
 ### 2.2 极简面积共享主 CSA 树、偏置式 19 位无符号高半区与设计依据（`finals_v7`）
 - **前置复用 + 主树 4 级 FA + 末级 4:2 合并**：`sharedTerms32`（长度 `4 * numVecModule`）前置复用 `SEW=16` 与 `SEW=8` 低半区（高 16 位仅单符号位门控），将 `accTerm32` 并入首轮 3:2 CSA 压缩（主树 9→6→4→3→2 需 4 级 FA，末级 4:2 合并高半区再加 2 级 FA，合计 6 级 FA）。
-- **偏置式（Baugh-Wooley 风格）常数偏置消除高半区符号扩展**：对高半区 8 个 16-bit 有符号乘积反转最高符号位，化为 8 个无符号数（`int8×int8` 精确总和上限 8 × 49,152 = 393,216 < 2¹⁹，即使任意 `int16` 亦满足 8 × 65,535 = 524,280 < 2¹⁹，**19-bit 无符号 CSA 压缩 0 溢出且较 32b 树省 40% FA**）；固定偏置 −8 × 2¹⁵ = −2¹⁸ 通过与 CSA 并行的 14-bit 高位减法器融入 `accTerm32`，`vdot2` 高路仅需 **19-bit 无符号 CPA + 1 个反相器**还原符号位。
+- **偏置式（Baugh-Wooley 风格）常数偏置消除高半区符号扩展**：对高半区 8 个 16-bit 有符号乘积反转最高符号位，化为 8 个无符号数（MSB 翻转偏置项最大值 49,152（16,384 + 32,768），8 项偏置和上限 8 × 49,152 = 393,216 < 2¹⁹，即使任意 `int16` 亦满足 8 × 65,535 = 524,280 < 2¹⁹，**19-bit 无符号 CSA 压缩 0 溢出且较 32b 树省 40% FA**）；固定偏置 −8 × 2¹⁵ = −2¹⁸ 通过与 CSA 并行的 14-bit 高位减法器融入 `accTerm32`，`vdot2` 高路仅需 **19-bit 无符号 CPA + 1 个反相器**还原符号位。
 - **操作数隔离（Operand Isolation）与 Verilator RTL 内部翻转率实测**：`sharedTerms32` 与 `highTermsU` 均在输入端按需门控清零。我们在 Verilator 中监控 `vdot` 归约树内部全部 82 条 CSA/CPA 线网（1,917 bit，含高半区 19b CSA 子集 26 线 483 bit；**统计范围为 `vdot` 内部归约网络翻转率，非整单元功耗**），采用真实香山 `VimacOpcode`（`vmul=0x60`/`vwmul=0x68`/`vmacc=0x72`）与 2 拍流水线对齐，在 **全部 4 组工作负载架构输出逐比特相等（`OUT_DIFF=0`）** 的前提下实测 2,000 拍（`VIMacU-finals-v8.sv`，`evidence/v8_verilator_unit.log`）：① **100% 非 `vdot` 常规 RVV**下无效翻转从 `1,574,531` 次（`41.07%`）降至 **`0` 次（`0.00%`，100.00% 消除）**；② **100% 8 元素 `vdot.acc`**下高半区 19b CSA 翻转 **100.00% 消除**（整体降 `24.38%`）；③ **混合负载（10% `vdot16.acc` + 90% 常规 RVV）**下翻转率从 `42.26%` 降至 **`8.95%`（净降 `78.82%`）**；④ **100% 满载 `vdot16.acc`**下两者翻转数逐比特相等（`1,787,185 == 1,787,185`，0 偏差）。
 - **CSA 架构空间内的 5 项极简面积设计依据**：① 乘法阵列增量 = 0；② 主 CSA 树宽 32-bit 满足 `SEW=16` 多态复用；③ 高半区 CSA 宽 19-bit 为 ⌈log₂(393,216)⌉ = 19 无符号无溢出最小位宽；④ 每条独立标量输出通道配置 1 个最小位宽 CPA（主通路 1×32b + `vdot2` 1×19b）；⑤ 既有 `Mgu` 路径仅过单级 2:1 输出 Mux。
-- **与 RVV AI 提案（`Zvdot4a8i` / `IME`）的定位分析**：① 对比 **`IME`**：`IME` 2D Tile 面向大 batch Prefill GEMM，在边缘端 `batch=1` Decode（`M=1` GEMV）下 2D 阵列行维度利用率显著下降，而 1D `vdot16.acc` 无需矩阵状态即可满载向量乘加阵列；② 对比 **`Zvdot4a8i`**：行主序 `.vv` 每行尾端需 `vredsum.vs`，`.vx` 则需离线 4-byte VNNI 权重重排（不适合每步动态追加行主序的 Attention `K_cache`）；`vdot16.acc` 兼得零重排与零尾归约，且全家族全 32-bit 编码与已列 `Zvdot4a8i` 草案 0 重叠（`0x2E` 靠 `funct3=010/110` 互斥）。
+- **与 RVV AI 提案（`Zvdot4a8i` / `IME`）的定位分析**：① 对比 **`IME`**：`IME` 2D Tile 面向大 batch Prefill GEMM，在边缘端 `batch=1` Decode（`M=1` GEMV）下 2D 阵列行维度利用率显著下降，而 1D `vdot16.acc` 无需矩阵状态即可满载向量乘加阵列；② 对比 **`Zvdot4a8i`**：行主序 `.vv` 每行尾端需 `vredsum.vs`，`.vx` 则需离线 4-byte VNNI 权重重排（不适合每步动态追加行主序的 Attention `K_cache`）；`vdot16.acc` 兼得零重排与零尾归约，且全家族 OP-V=0x57 `(funct6, funct3)` 槽位与 `Zvdot4a` v0.7 草案 0 重叠（`0x2E` 靠 `funct3=010/110` 互斥）。
 
 ---
 
@@ -51,7 +51,7 @@
 
 ## 4. 软硬件协同验证与 GNU Binutils 工具链闭环（`emu-finals-v8` `DefaultConfig` + `nemu-finals-v5.so`）
 
-- **静态译码互斥与 GNU `binutils 2.42` 原生汇编/反汇编**：`check-decode-disjoint.py` 实测校验全部 **471 条** `VecDecoder` 表项（110,685 对），**0 处重叠**，并同步校验全家族 `(funct6, funct3)` 与已知 `Zvdot4a8i` 草案 0 重叠（`vdot16.vv` 与 `vqdotus.vx` 同 `funct6=0x2e` 但 `funct3` 分别为 `010`/`110` 互斥，见 `evidence/decode-disjoint-v8.txt`）。同时提交 GNU `binutils 2.42` 补丁（`patches/binutils-2.42-vdot.diff`），实测 `as-new -march=rv64gcv` 可原生汇编产出精准机器码（`vdot.vv v3,v2,v1` → `0xfa20a1d7`），`objdump -d` 可直接反汇编真实 `bench_l3_llm_block_v7.elf` 内循环为 `vdot16.acc.vv v10..v17`（见 `evidence/objdump_vdot_demo.txt`）。
+- **静态译码互斥与 GNU `binutils 2.42` 原生汇编/反汇编**：`check-decode-disjoint.py` 实测校验全部 **471 条** `VecDecoder` 表项（110,685 对），**0 处重叠**，并同步校验全家族 `(funct6, funct3)` 与已知 `Zvdot4a8i` 草案 0 重叠（`vdot16.vv` 与 `vdot4aus.vx` 同 `funct6=0x2e` 但 `funct3` 分别为 `010`/`110` 互斥，见 `evidence/decode-disjoint-v8.txt`）。同时提交 GNU `binutils 2.42` 补丁（`patches/binutils-2.42-vdot.diff`），实测 `as-new -march=rv64gcv` 可原生汇编产出精准机器码（`vdot.vv v3,v2,v1` → `0xfa20a1d7`），`objdump -d` 可直接反汇编真实 `bench_l3_llm_block_v7.elf` 内循环为 `vdot16.acc.vv v10..v17`（见 `evidence/objdump_vdot_demo.txt`）。
 - **核内 lock-step difftest（2 套程序 88,199 条提交指令 0 失配，内含 480 项自检断言）+ 105 万次 RTL 单元随机验证 + 16 项 RTL 陷阱自检**：
   - `test_vdot_family_diff`：**370 项自检 PASS**（`emu-finals-v8` `63,286` 条提交指令逐指令 NEMU difftest **0 失配**），覆盖 5 指令定向/边界/300 随机（50×6）、`0x00014080` CSA 进位保留反例、偏置式 `0x0003FFFF`/`0x00040000` 借位边界、`vdot2` 高路极值、`vd==vs1==vs2` 三源别名、`vsmul.vv` `vxsat` 隔离、脏旧 `vd`、`tu/mu`、`vl=0/4/8/16`、8 连 RAW，以及与既有 `vmul/vmacc/vnmsac/vwmul/vwmacc` 交错回归。
   - `test_sew16_diff`：**110 项自检 PASS**（`emu-finals-v8` `24,913` 条提交指令逐指令 NEMU difftest **0 失配**），完整覆盖 `SEW=16` 下 `-32768*-32768`、`-32768*32767`、`vl=0/4/8`、`tu/mu`、`vd==vs1` 别名、8 连 RAW 链与 50×2 随机。

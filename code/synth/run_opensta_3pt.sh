@@ -79,4 +79,4 @@ if grep -q "^Error:" "$OUT/opensta_${TAG}.rpt"; then
   exit 1
 fi
 echo "=== DONE $TAG ==="
-grep -E "Error:|===|Startpoint:|Endpoint:|data arrival time|slack|wns|tns" "$OUT/opensta_${TAG}.rpt" 
+grep -E "Error:|===|Startpoint:|Endpoint:|data arrival time|slack|wns|tns" "$OUT/opensta_${TAG}.rpt"

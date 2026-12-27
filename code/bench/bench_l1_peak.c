@@ -11,17 +11,17 @@ static void sweep_##NAME(void) { \
     asm volatile("vsetivli zero, 16, e8, m1, ta, ma\n vle8.v v1, (%0)\n vle8.v v2, (%1)\n vmv.v.i v0, 0\n vmv.v.i v3, 0\n" :: "r"(a), "r"(b) : "memory"); \
     PREP; \
     fence_all(); c0 = rd_mcycle(); fence_all(); \
-    asm volatile(".rept 200\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
+    asm volatile("li t0, 8\n.rept 200\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
     fence_all(); c1 = rd_mcycle(); fence_all(); \
     puts_u(" N200="); putdec(c1 - c0); \
     PREP; \
     fence_all(); c0 = rd_mcycle(); fence_all(); \
-    asm volatile(".rept 400\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
+    asm volatile("li t0, 8\n.rept 400\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
     fence_all(); c1 = rd_mcycle(); fence_all(); \
     puts_u(" N400="); putdec(c1 - c0); \
     PREP; \
     fence_all(); c0 = rd_mcycle(); fence_all(); \
-    asm volatile(".rept 800\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
+    asm volatile("li t0, 8\n.rept 800\n" BODY "\n.endr\n" ::: "t0", "t1", "memory"); \
     fence_all(); c1 = rd_mcycle(); fence_all(); \
     puts_u(" N800="); putdec(c1 - c0); \
     puts_u("\n"); \
@@ -29,8 +29,8 @@ static void sweep_##NAME(void) { \
 
 /* Contest baseline: 4 instr/iter (8 MACs/iter) */
 RUN_SWEEP(base_contest,
-    asm volatile("li t0, 8" ::: "t0"),
-    "li t0, 8\n\tvsetvli t1, t0, e8, m1, ta, ma\n vwmul.vv v6, v1, v2\n vsetvli t1, t0, e16, m1, ta, ma\n vwredsum.vs v3, v6, v0")
+    ((void)0),
+    "vsetvli t1, t0, e8, m1, ta, ma\n vwmul.vv v6, v1, v2\n vsetvli t1, t0, e16, m1, ta, ma\n vwredsum.vs v3, v6, v0")
 
 /* vdot.vv independent throughput (8 MACs/iter) */
 RUN_SWEEP(vdot_indep,

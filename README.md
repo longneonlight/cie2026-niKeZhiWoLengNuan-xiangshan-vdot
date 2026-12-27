@@ -1,6 +1,6 @@
 # 面向边缘 AI 大语言模型推理的 RISC-V 自定义 `vdot` 指令设计与微架构优化（香山昆明湖 V2）
 
-**2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals-v8.3-final`）**  
+**2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals-v8.4-final`）**  
 **参赛团队**：你可知我冷暖（陈炯、周振杨，武汉大学）
 
 在国产开源高性能处理器“香山”昆明湖 V2（完整 `DefaultConfig`，含 4 切片 L3 缓存）上，**不新增一颗硬件乘法器、0 新增触发器（`perfVec` 裁剪综合口径下 `1,836` `DFF_X1` + `4` `DFFR` 保持不变）、0 新增流水级**，复用既有 `VIMacU` 双 64×64 Booth 乘法阵列，结合 **共享主 32 位 3:2 CSA 树 + 偏置式（Baugh-Wooley 风格）19 位无符号高半区 CSA + 操作数隔离 + `vdFull(63,0)` 寄存器直出 S2 旁路优化**，在 **通用逻辑深度保持 58 级（+0 级）** 的前提下，将 45nm 单 `VIMacU` 面积增量压缩至 **`+4.62%`**（`81,328 → 85,083 µm²`）、OpenSTA 标准 SDC S2 关键路径从 `3.034 ns` 直降至 **`2.286 ns`（-24.7%，关键路径重回原版 `res_data[63]`）**、ABC `stime` 延迟增量压至 **`+3.44%`**（估算 Fmax `-3.3%`）。100% 合规实现赛题标准 **`vdot.vv`**（`0xFA20A1D7`）及方案 A 5 指令家族（`SEW=8/16`），完成 **Z3 `QF_BV` 12/12 算术数据通路模型形式化等价证明（0 反例）**、完整 `DefaultConfig` 锁步 NEMU difftest（`88,199` 指令 0 失配，`480` 断言）+ **105 万次 Verilator 单元随机** + GNU `binutils 2.42` 原生汇编/反汇编，并在完整 `DefaultConfig` 上实测 **GEMV 4KB 热 L1D → 128KB 冷权重访存拐点（同 4 行 `2.12× → 2.66×`，`5.91 MAC/拍`）**、发射带宽诊断微基准与 **真实 5 层 W8A8 `stories260K` Transformer 推理（真 FP32 RMSNorm+RoPE+Causal Softmax+SwiGLU，生成 `" Once upon"`，最终步 512 维 logits 与 RVV 逐比特一致，两词与 Python Q8 参考一致，同 4 行 `1.77×` / 8 行 `2.02×`）**。
@@ -9,7 +9,7 @@
 
 ## 一、怎么读本仓库（推荐阅读顺序）
 
-本仓库为 **总决赛最终定稿（`finals-v8.3-final`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
+本仓库为 **总决赛最终定稿（`finals-v8.4-final`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
 
 ### 1. 评委 3 分钟速览（推荐入口）
 1. **14 页总决赛答辩 PPT（设计思路与全栈成果，含 5 张 300-DPI 图表）**：  
@@ -23,7 +23,7 @@
 | **阶段一**（15 分） | [`docs/01-阶段一-向量加法执行过程.pdf`](docs/01-阶段一-向量加法执行过程.pdf)（同目录 `.md`） | 香山环境部署、`vadd.vv` 端到端流水线拆解、lane 隔离实验与逐拍波形 |
 | **阶段二**（20 分） | [`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)（同目录 `.md`） | 赛题 `vdot.vv` 语义、471 条译码互斥证明、零乘法器复用微架构与基础测试 |
 | **阶段三**（25 分） | [`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)（同目录 `.md`） | NEMU 扩展、`difftest_load_flash_v2`、乱序 `mcycle` 校准、L1 4.00× 峰值与 800 连发波形 |
-| **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v8` 极简面积与 `vdFull(63,0)` 时序旁路、OpenSTA 0 报错 4 点分析、Z3 算术模型形式化证明、Verilator v8 单元随机与翻转率、GNU `binutils 2.42` 工具链、冷热 GEMV 访存曲线与真实 5 层 `stories260K` 推理闭环 |
+| **总决赛深化**（可行/探索/创新 40 分） | [`docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf`](docs/04-总决赛完善技术报告-架构PPA验证与边缘LLM实测.pdf) | `finals_v8` 极简面积与 `vdFull(63,0)` 时序旁路、OpenSTA 无 Tcl/netlist Error 4 点分析（2.0ns WNS −0.46ns，仅供相对评估）、Z3 算术模型形式化证明、Verilator v8 单元随机与翻转率、GNU `binutils 2.42` 工具链、冷热 GEMV 访存曲线与真实 5 层 `stories260K` 推理闭环 |
 
 ### 3. 按关注点直达代码与实测证据
 - **看 RTL / NEMU / Binutils 硬件与工具链改动**：[`patches/xiangshan-vdot-finals-v8.diff`](patches/xiangshan-vdot-finals-v8.diff)、[`patches/VdotOpcode.scala`](patches/VdotOpcode.scala)、[`patches/yunsuan-vdfull.diff`](patches/yunsuan-vdfull.diff)（仅 +4 行引出 `walOut`）、[`patches/nemu-vdot-finals-v6.diff`](patches/nemu-vdot-finals-v6.diff)、[`patches/binutils-2.42-vdot.diff`](patches/binutils-2.42-vdot.diff)
@@ -32,7 +32,7 @@
 
 ---
 
-## 二、核心实测结论一览（`finals-v8.3-final`）
+## 二、核心实测结论一览（`finals-v8.4-final`）
 
 | 维度 | 核心指标 | 实测结果（完整 `DefaultConfig` 含 4 切片 L3 `emu-finals-v8` / `v7`） |
 |---|---|---|
@@ -54,7 +54,7 @@ patches/                洁净补丁：xiangshan-vdot-finals-v8.diff、VdotOpcod
 code/                   通用内联宏、Z3 形式化证明脚本、全部测试与 L1/L2/L3（含真实 stories260K、memwall、issue_bw）基准、Verilator v8 单元测试台、45nm ABC/OpenSTA 脚本与归档顶层
 scripts/                静态译码互斥穷举校验脚本 check-decode-disjoint.py（471 条 110,685 对 0 冲突）
 charts/                 5 张 300-DPI 论文级配图（架构图、L2/L3 加速比、Roofline、流水线波形、45nm PPA）
-evidence/               45nm ABC + 0 报错 OpenSTA 4 点结果、Z3 证明日志、v8 Verilator 单元测试日志、译码互斥日志、binutils 反汇编及全部 v7/v8 实测摘要
+evidence/               45nm ABC + OpenSTA（无 Tcl/netlist Error，2.0ns WNS −0.46ns）4 点结果、Z3 证明日志、v8 Verilator 单元测试日志、译码互斥日志、binutils 反汇编及全部 v7/v8 实测摘要
 ```
 
 ---
@@ -79,7 +79,7 @@ python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
 
 # 3. Nangate 45nm PPA + ABC stime 综合（单 VIMacU 执行单元级，使用已归档的 perfVec 裁剪顶层）
 #    以下 4 个归档 top 均为 1,836 DFF_X1 + 4 DFFR (1,840 seq)，可直接复现文中同口径 VLEN=128 四点 PPA 数值
-#    （旧 finals_v6 含 perfVec 仅作历史对照，不在此三点复现范围）：
+#    （旧 finals_v6 含 perfVec 仅作历史对照，不在此四点复现范围）：
 #    - Baseline   : code/synth/rtl_tops/VIMacU-baseline.sv    (sha256: a4b342d8..., 81,328.17 µm²)
 #    - Contest-Min: code/synth/rtl_tops/VIMacU-contest-min.sv (sha256: de03ad98..., 82,517.99 µm²)
 #    - finals_v7  : code/synth/rtl_tops/VIMacU-finals-v7.sv   (sha256: 81615dab..., 86,364.61 µm², 历史对照)

@@ -356,7 +356,7 @@ add_card(s12, 4.72, 1.25, 3.88, 5.55, "2. 更高 VLEN 实验性综合与边界",
 add_card(s12, 8.89, 1.25, 3.88, 5.55, "3. 与 RVV Zvdot4a8i / IME 定位分析", [
     "• 对比 IME：IME 2D Tile 面向大 batch Prefill GEMM，边缘 batch=1 Decode (M=1) 下 2D 行维利用率低；1D vdot16.acc 零矩阵状态即可满载。",
     "• 对比 Zvdot4a8i：行主序 .vv 每行尾需 vredsum；.vx 需离线 4B VNNI 重排（不适合动态追加行主序的 KV-Cache）。vdot16.acc 兼得零重排与零尾归约。",
-    "• 编码无重叠：全家族全 32-bit 模式与已知 Zvdot4a8i 草案 0 重叠（0x2E 靠 funct3=010/110 互斥，已由脚本验证）。"
+    "• 编码无重叠：全家族 OP-V=0x57 (funct6, funct3) 槽位与 Zvdot4a v0.7 草案 0 重叠（0x2E 靠 funct3=010/110 互斥，已由脚本验证）。"
 ], accent=AMBER, body_size=10.2)
 add_notes(s12, "针对评审表扩展应用潜力，我们从更高SEW（已硬件通过110项SEW=16 difftest）、更高VLEN参数化CSA扩展、以及与Zvdot4a8i草案的架构定位对比三个维度给出完整落地。")
 
@@ -375,7 +375,7 @@ add_card(s13, 6.80, 1.25, 5.98, 5.55, "端到端可复现工具链与证据链",
     "• 静态检查：scripts/check-decode-disjoint.py（471 条 110,685 对 0 冲突）。",
     "• 验证闭环：test_vdot_family_diff (370) + test_sew16_diff (110) + test_vdot_traps_clean (16) + prove_vdot_z3.py (12/12 UNSAT)。",
     "• 基准与工具链：build_all.sh (11 套含 stories260K / memwall / issue_bw) + GNU binutils 2.42 标准 git diff 补丁。",
-    "• PPA 与单元测试：run_ppa5_buffered.sh + run_opensta_3pt.sh（4 点归档 top，0 报错 SDC）+ run_verilator_unit.sh（v8 顶层 105 万随机+翻转率）。",
+    "• PPA 与单元测试：run_ppa5_buffered.sh + run_opensta_3pt.sh（4 点归档 top，无 Tcl/netlist Error；2.0ns WNS -0.46ns）+ run_verilator_unit.sh（v8 顶层 105 万随机+翻转率）。",
     "• 开源作品仓：github.com/longneonlight / cie2026-niKeZhiWoLengNuan-xiangshan-vdot"
 ], accent=TEAL, body_size=11.0)
 add_notes(s13, "全部补丁、验证套件、L1-L3基准和45nm PPA脚本均已规范化沉淀，并具备hasVdot和hasVdotExt双参数开关，便于香山社区复用。")
@@ -395,7 +395,7 @@ bullets14 = [
     "1. 三零复用 + OpenSTA 突破（finals_v8）：0 新增乘法器 / 0 新增 DFF / 0 新增流水级；vdFull 直出将 OpenSTA S2 从 3.034→2.286 ns (-24.7%)，ABC 仅 +3.44%，面积仅 +4.62%；隔离降翻转 78.82%。",
     "2. 全维验证闭环：完整 DefaultConfig 锁步 difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 + Z3 12/12 算术模型形式化证明 + GNU binutils 2.42 原生汇编/反汇编。",
     "3. 真实小模型整网与冷热访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K 预训练小模型（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"（末步 512 logits 与 RVV 逐比特一致）。",
-    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.3-final）。"
+    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.4-final）。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True

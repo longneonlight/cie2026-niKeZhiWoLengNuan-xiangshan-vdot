@@ -5,7 +5,7 @@
 /* Real 5-Layer W8A8 Transformer Inference (karpathy/llama2.c stories260K.bin)
  * Full Architecture: dim=64, hidden=172(pad176), n_layers=5, n_heads=8, n_kv_heads=4 (GQA 2:1), vocab=512
  * Real FP32 RMSNorm + Real FP32 RoPE + Real Causal GQA Softmax + Real FP32 SwiGLU + W8A8 Per-Row Linear Layers.
- * Compares: Scalar vs 4-row Strong RVV vs 4-row vdot16.acc (same-tiling) vs 8-row vdot16.acc across 2 generated tokens.
+ * Compares: 4-row Strong RVV vs 4-row vdot16.acc (same-tiling) vs 8-row vdot16.acc across 2 generated tokens (scalar helper unused).
  */
 
 static inline float hw_sqrtf(float x) {
@@ -297,7 +297,7 @@ static void run_generate(const char *name, gemv_q8_fn_t fn, int n_steps, int is_
         putdec((uint64_t)toks[p]);
         if (p + 1 < n_steps) puts_u(",");
     }
-    puts_u(ok ? " BIT_EXACT_OK\n" : " MISMATCH!\n");
+    puts_u(ok ? (is_ref ? " GOLDEN_TOKENS_OK\n" : " FINAL_LOGITS_BIT_EXACT_OK\n") : " MISMATCH!\n");
 }
 
 void kmain(void) {
