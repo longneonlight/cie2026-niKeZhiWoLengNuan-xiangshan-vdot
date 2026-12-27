@@ -1,0 +1,6 @@
+TAG=finals_v8_bypass
+GENERIC_CELLS=67343
+GENERIC_LTP_NOFF=58
+NANGATE45_CELLS=75380
+NANGATE45_AREA_UM2=85082.760000
+NANGATE45_STA=ABC: WireLoad = "none"  Gates =  73540 ( 14.3 %)   Cap =  3.7 ff (  0.9 %)   Area =    76759.09 ( 94.3 %)   Delay =  1569.17 ps  (  1.4 %)               

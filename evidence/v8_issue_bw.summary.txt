@@ -1,0 +1,13 @@
+emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+=== Vector Issue/Dispatch Bandwidth Microbenchmark (vle8 + vdot16.acc) ===
+PURE_8x_VDOT16_ACC  iters=64 cyc=669 inst=646
+PURE_8x_VDOT16_ACC  iters=128 cyc=1155 inst=1286
+PURE_8x_VLE8        iters=64 cyc=724 inst=655
+PURE_8x_VLE8        iters=128 cyc=1248 inst=1295
+PAIR_4x_VLE8_VDOT   iters=64 cyc=713 inst=657
+PAIR_4x_VLE8_VDOT   iters=128 cyc=1209 inst=1297
+PAIR_8x_VLE8_VDOT   iters=64 cyc=1231 inst=1176
+PAIR_8x_VLE8_VDOT   iters=128 cyc=2302 inst=2328
+ISSUE_BW_DONE
+[PERF ][time=               40348] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
+[0m[35mCore-0 instrCnt = 14,662, cycleCnt = 40,345, IPC = 0.363416

@@ -2,24 +2,22 @@
 # -*- coding: utf-8 -*-
 """check-decode-disjoint.py —— 译码表"两两互斥"的穷举核对
 
-背景：本作品往香山的 `VecDecoder.decode_table` 里加了一条 `VDOT_VV`。
-"加一条指令不会改变任何既有指令的行为"这个结论，依赖两件事：
-  (1) 新 BitPat 与表里其它 471 条**没有任何重叠**（否则谁先匹配谁赢，行为会变）；
-  (2) 表里原有的 471 条彼此本来就互斥（香山的 ListLookup 是优先级 mux，重叠就意味着
-      某条指令的实际匹配结果取决于它排在第几个）。
-
-这个脚本把两件事都算一遍，输出可复核的计数。
+背景：本作品往香山的 `VecDecoder.decode_table` 里加入了 5 条自定义 `vdot` 指令族
+（`VDOT_VV` / `VDOT_ACC_VV` / `VDOT16_VV` / `VDOT16_ACC_VV` / `VDOT2_VV`，共 471 条表项）。
+"加新指令不会改变任何既有指令的行为"这一结论，依赖两件事：
+  (1) 5 条新 BitPat 与表里原有 466 条**没有任何重叠**（否则谁先匹配谁赢，行为会变）；
+  (2) 表里 471 条表项两两互斥（110,685 对，0 重叠），且与 RVV 1.0 及 Zvdot4a8i 草案编码槽位无冲突。
+  注：本扩展面向标准 RVV 1.0 编码空间，与厂商扩展 `xtheadvector`（如 `th.vwmaccsu.vv`）互斥使用。
 
 用法：
   python3 scripts/check-decode-disjoint.py                 # 自动找 $XIANGSHAN_DIR / $NOOP_HOME / $XS_PROJECT_ROOT
   python3 scripts/check-decode-disjoint.py --xs /path/to/XiangShan
-  python3 scripts/check-decode-disjoint.py --xs ... --verbose
 
 退出码：0 = 全部互斥；1 = 发现重叠（会打印前若干对）；2 = 找不到源码/解析失败
 
-运行记录（可复核的计数）：`evidence/decode-disjoint-20261130.txt`
-  源码树 = XiangShan @ 16ae9ddcd + rtl/final-diff/xiangshan-vdot.diff（干净基线，只加 VDOT_VV）
-  结果 = 471 条表项、110,685 对、0 处重叠；VDOT_VV 与其余 471 条比对，0 处重叠
+运行记录（可复核的计数）：`evidence/decode-disjoint-v7.txt`
+  源码树 = XiangShan @ 16ae9ddcd + patches/xiangshan-vdot-finals-v8.diff
+  结果 = 471 条表项、110,685 对、0 处重叠；5 条自定义指令与 Zvdot4a8i 草案无重叠
 
 依赖：只读源码文本，不需要 mill、不需要编译。
 """
@@ -174,7 +172,7 @@ def main():
         ("vqdotsu.vx",    0b101010, 0b110),
         ("vqdotus.vx",    0b101110, 0b110),
     ]
-    print("\n[6] Zvdot4a8i 草案全 32-bit 编码交叉检查（funct6 + funct3 + OP-V=0x57）")
+    print("\n[6] Zvdot4a8i 草案编码槽位交叉检查（OP-V=0x57 下对比 funct6 + funct3）")
     z_overlaps = 0
     for n1, f1, t1 in ours:
         for n2, f2, t2 in zvdot4a8i:
@@ -183,7 +181,8 @@ def main():
                 z_overlaps += 1
             elif f1 == f2:
                 print(f"  NOTE (同 funct6=0x{f1:02x}，funct3 互斥): {n1} (OPMVV=010) vs {n2} (OPMVX=110)")
-    print(f"  Zvdot4a8i 全 32-bit 模式重叠数: {z_overlaps}")
+    print(f"  Zvdot4a8i (funct6+funct3) 重叠数: {z_overlaps}")
+    print("  NOTE: 本自定义指令族面向标准 RVV 1.0，与厂商扩展 xtheadvector（如 th.vwmaccsu.vv）互斥。")
     if z_overlaps:
         return 1
 

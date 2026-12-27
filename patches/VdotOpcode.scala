@@ -1,6 +1,6 @@
 /***************************************************************************************
 * Copyright (c) 2020-2024 Institute of Computing Technology, Chinese Academy of Sciences
-* Copyright (c) 2020-2024 Peng Cheng Laboratory
+* Copyright (c) 2020-2021 Peng Cheng Laboratory
 *
 * XiangShan is licensed under Mulan PSL v2.
 * You can use this software according to the terms and conditions of the Mulan PSL v2.
@@ -19,7 +19,7 @@ package xiangshan.backend.fu.wrapper
 import chisel3._
 
 // Internal 9-bit fuOpType encoding for custom vdot family in VIMacU.
-// Low 3 bits = 111 (unused by VimacOpcode) and format = 00 so VIMac64b executes plain vmul.
+// Low 3 bits = 111 (unused by VimacOpcode) and pad(2) = 00, format(1) = 0 so VIMac64b executes plain vmul.
 object VdotOpcode {
   def vdot      = "b00_110_0_111".U(9.W) // 0x067: vdot.vv       (8x int8 -> int32)
   def vdotAcc   = "b00_111_0_111".U(9.W) // 0x077: vdot.acc.vv   (8x int8 + oldVd)
@@ -32,5 +32,4 @@ object VdotOpcode {
   def isVdot16(op: UInt): Bool    = op === vdot16
   def isVdot16Acc(op: UInt): Bool = op === vdot16Acc
   def isVdot2(op: UInt): Bool     = op === vdot2
-  def isAnyVdot(op: UInt): Bool   = isVdot(op) || isVdotAcc(op) || isVdot16(op) || isVdot16Acc(op) || isVdot2(op)
 }

@@ -1,0 +1,17 @@
+=== VDOT CSA & Offset-Binary Compositional Formal Equivalence Proof (Z3 QF_BV) ===
+  [PROVED   ] Theorem 1a (csa3to2 W=32 exact mod 2^32)             Z3=unsat (157 ms)
+  [PROVED   ] Theorem 1b (csa3to2 W=19 exact mod 2^19)             Z3=unsat ( 71 ms)
+  [PROVED   ] Theorem 2  (19b CSA zero carry-drop invariant)       Z3=unsat (133 ms)
+  [PROVED   ] Theorem 3  (Baugh-Wooley lane +2^15 offset exact)    Z3=unsat ( 27 ms)
+  [PROVED   ] Theorem 4  (vdot2 19b->32b MSB sign restoration)     Z3=unsat ( 33 ms)
+  [PROVED   ] Theorem 5.0 (mode=0 vdot.vv e8)                      Z3=unsat ( 27 ms)
+  [PROVED   ] Theorem 5.1 (mode=1 vdot.acc e8)                     Z3=unsat ( 25 ms)
+  [PROVED   ] Theorem 5.2 (mode=2 vdot2.vv e8)                     Z3=unsat ( 26 ms)
+  [PROVED   ] Theorem 5.3 (mode=3 vdot16.vv e8)                    Z3=unsat ( 39 ms)
+  [PROVED   ] Theorem 5.4 (mode=4 vdot16.acc e8)                   Z3=unsat ( 40 ms)
+  [PROVED   ] Theorem 5.5 (mode=5 vdot16.vv e16)                   Z3=unsat ( 22 ms)
+  [PROVED   ] Theorem 5.6 (mode=6 vdot16.acc e16)                  Z3=unsat ( 28 ms)
+  [SANITY_OK] Theorem 6a (Fault-Inj: corrupt -2^18 accHiDec bias)  Z3=sat   ( 57 ms)
+  [SANITY_OK] Theorem 6b (Fault-Inj: corrupt d2High32 sign bit)    Z3=sat   ( 52 ms)
+
+OVERALL: ALL_12_THEOREMS_FORMALLY_PROVED_100PCT_BIT_EXACT (UNSAT=12/12, FAULT_INJ=2/2_SAT)

@@ -23,7 +23,7 @@ static void expect_trap(const char *name, uint64_t before) {
 }
 
 void kmain(void) {
-    puts_u("=== Clean trap test (no mnstatus CSR) ===\n");
+    puts_u("=== VDOT Illegal-Config Trap Self-Test (finals_v8, 16 cases) ===\n");
     asm volatile("csrw mtvec, %0" :: "r"(trap_handler));
 
     /* vm=0 for vdot.vv (0xF820A1D7) and vdot16.acc (0x5820A1D7) */

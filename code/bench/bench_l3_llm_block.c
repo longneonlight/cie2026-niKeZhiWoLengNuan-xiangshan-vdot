@@ -3,11 +3,8 @@
 
 /* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; omits float Softmax/RMSNorm/RoPE/causal mask)
  * Dimensions: D=32, n_heads=2, head_dim=16, seq_len=16, ffn_dim=64, vocab=16
- * Stages: QKV Proj (3x 32x32) -> KV-Cache Slot Update -> Integer Attention (Q*K^T + weighted V)
- *         -> Output Proj W_o (32x32) + Residual -> Integer-Gated FFN (W_gate 64x32, W_up 64x32, W_down 32x64)
- *         + Residual -> LM Head (16x32) -> Argmax Next-Token ID!
  * Total MACs: 3072 (QKV) + 512 (QK^T) + 512 (weighted V) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,776 MACs.
- * (Note: original v7_l3_llm_block.log banner omitted the 512 weighted-V MACs in its print string; actual executed MACs = 11,776.)
+ * Includes strict same-tiling 4-row vdot16.acc alongside 4-row strong RVV and 8-row vdot16.acc ablation.
  */
 #define DIM     32
 #define NHEAD   2
@@ -89,6 +86,24 @@ static void gemv_rvv_4row(const int8_t *W, const int8_t *x, int32_t *y, int M, i
     }
 }
 
+static void gemv_vdot16_4row(const int8_t *W, const int8_t *x, int32_t *y, int M, int K) {
+    for (int m = 0; m < M; m += 4) {
+        const int8_t *r0 = W + (m + 0) * K, *r1 = W + (m + 1) * K;
+        const int8_t *r2 = W + (m + 2) * K, *r3 = W + (m + 3) * K;
+        int32_t a0, a1, a2, a3;
+        asm volatile("vsetivli zero, 16, e8, m1, ta, ma\n vmv.v.i v10, 0\n vmv.v.i v11, 0\n vmv.v.i v12, 0\n vmv.v.i v13, 0\n" ::: "memory");
+        for (int k = 0; k < K; k += 16) {
+            asm volatile("vle8.v v1, (%0)\n vle8.v v2, (%1)\n" :: "r"(x+k), "r"(r0+k) : "memory"); VDOT16_ACC_VV(10, 2, 1);
+            asm volatile("vle8.v v3, (%0)\n" :: "r"(r1+k) : "memory"); VDOT16_ACC_VV(11, 3, 1);
+            asm volatile("vle8.v v4, (%0)\n" :: "r"(r2+k) : "memory"); VDOT16_ACC_VV(12, 4, 1);
+            asm volatile("vle8.v v5, (%0)\n" :: "r"(r3+k) : "memory"); VDOT16_ACC_VV(13, 5, 1);
+        }
+        asm volatile("vsetivli zero, 4, e32, m1, ta, ma\n vmv.x.s %0, v10\n vmv.x.s %1, v11\n vmv.x.s %2, v12\n vmv.x.s %3, v13\n"
+            : "=r"(a0), "=r"(a1), "=r"(a2), "=r"(a3) :: "memory");
+        y[m+0] = a0; y[m+1] = a1; y[m+2] = a2; y[m+3] = a3;
+    }
+}
+
 static void gemv_vdot16_8row(const int8_t *W, const int8_t *x, int32_t *y, int M, int K) {
     for (int m = 0; m < M; m += 8) {
         const int8_t *r0 = W + (m + 0) * K, *r1 = W + (m + 1) * K;
@@ -102,8 +117,7 @@ static void gemv_vdot16_8row(const int8_t *W, const int8_t *x, int32_t *y, int M
             "vmv.v.i v14, 0\n vmv.v.i v15, 0\n vmv.v.i v16, 0\n vmv.v.i v17, 0\n"
             ::: "memory");
         for (int k = 0; k < K; k += 16) {
-            asm volatile("vle8.v v1, (%0)\n vle8.v v2, (%1)\n" :: "r"(x+k), "r"(r0+k) : "memory");
-            VDOT16_ACC_VV(10, 2, 1);
+            asm volatile("vle8.v v1, (%0)\n vle8.v v2, (%1)\n" :: "r"(x+k), "r"(r0+k) : "memory"); VDOT16_ACC_VV(10, 2, 1);
             asm volatile("vle8.v v3, (%0)\n" :: "r"(r1+k) : "memory"); VDOT16_ACC_VV(11, 3, 1);
             asm volatile("vle8.v v4, (%0)\n" :: "r"(r2+k) : "memory"); VDOT16_ACC_VV(12, 4, 1);
             asm volatile("vle8.v v5, (%0)\n" :: "r"(r3+k) : "memory"); VDOT16_ACC_VV(13, 5, 1);
@@ -122,19 +136,16 @@ static void gemv_vdot16_8row(const int8_t *W, const int8_t *x, int32_t *y, int M
 
 typedef void (*gemv_fn_t)(const int8_t *, const int8_t *, int32_t *, int, int);
 
-static int run_transformer_layer(gemv_fn_t gemv, int32_t *logits) {
-    /* 1. QKV projections */
+static int run_proxy_micro_layer(gemv_fn_t gemv, int32_t *logits) {
     gemv(W_q, X_in, tmp32_a, DIM, DIM); for (int i = 0; i < DIM; i++) q_buf[i] = requant_s8(tmp32_a[i], 7);
     gemv(W_k, X_in, tmp32_a, DIM, DIM); for (int i = 0; i < DIM; i++) k_buf[i] = requant_s8(tmp32_a[i], 7);
     gemv(W_v, X_in, tmp32_a, DIM, DIM); for (int i = 0; i < DIM; i++) v_buf[i] = requant_s8(tmp32_a[i], 7);
 
-    /* Dynamic row-major KV-Cache append */
     for (int i = 0; i < DIM; i++) {
         K_cache[(SEQLEN - 1) * DIM + i] = k_buf[i];
         V_cache[(SEQLEN - 1) * DIM + i] = v_buf[i];
     }
 
-    /* 2. Multi-Head Self-Attention */
     for (int h = 0; h < NHEAD; h++) {
         for (int t = 0; t < SEQLEN; t++)
             for (int d = 0; d < HDIM; d++) k_head[t * HDIM + d] = K_cache[t * DIM + h * HDIM + d];
@@ -153,11 +164,9 @@ static int run_transformer_layer(gemv_fn_t gemv, int32_t *logits) {
         }
     }
 
-    /* 3. Output projection W_o + Residual */
     gemv(W_o, att_out, tmp32_a, DIM, DIM);
     for (int i = 0; i < DIM; i++) h_buf[i] = requant_s8((int32_t)X_in[i] + (tmp32_a[i] >> 7), 0);
 
-    /* 4. SwiGLU FFN: W_gate, W_up -> integer SiLU gating -> W_down + Residual */
     gemv(W_gate, h_buf, tmp32_a, FFN, DIM);
     gemv(W_up,   h_buf, tmp32_b, FFN, DIM);
     for (int i = 0; i < FFN; i++) {
@@ -168,7 +177,6 @@ static int run_transformer_layer(gemv_fn_t gemv, int32_t *logits) {
     gemv(W_down, ffn_buf, tmp32_a, DIM, FFN);
     for (int i = 0; i < DIM; i++) h_buf[i] = requant_s8((int32_t)h_buf[i] + (tmp32_a[i] >> 7), 0);
 
-    /* 5. LM Head + Argmax Next-Token ID */
     gemv(W_lm, h_buf, logits, VOCAB, DIM);
     int best_id = 0;
     for (int v = 1; v < VOCAB; v++) if (logits[v] > logits[best_id]) best_id = v;
@@ -189,14 +197,14 @@ void kmain(void) {
     fill_s8(W_lm, VOCAB*DIM, &rng);
     fill_s8(K_cache, SEQLEN*DIM, &rng); fill_s8(V_cache, SEQLEN*DIM, &rng);
 
-    int ref_tok = run_transformer_layer(gemv_scalar, logits_ref);
+    int ref_tok = run_proxy_micro_layer(gemv_scalar, logits_ref);
 
-    const char *names[3] = { "LLM_layer_scalar     ", "LLM_layer_rvv_4row   ", "LLM_layer_vdot16_8row" };
-    gemv_fn_t   fns[3]   = { gemv_scalar, gemv_rvv_4row, gemv_vdot16_8row };
-    for (int k = 0; k < 3; k++) {
-        (void)run_transformer_layer(fns[k], logits_out); /* warmup */
+    const char *names[4] = { "LLM_layer_scalar     ", "LLM_layer_rvv_4row   ", "LLM_layer_vdot16_4row", "LLM_layer_vdot16_8row" };
+    gemv_fn_t   fns[4]   = { gemv_scalar, gemv_rvv_4row, gemv_vdot16_4row, gemv_vdot16_8row };
+    for (int k = 0; k < 4; k++) {
+        (void)run_proxy_micro_layer(fns[k], logits_out); /* warmup */
         fence_all(); uint64_t c0 = rd_mcycle(), i0 = rd_minstret(); fence_all();
-        int tok = run_transformer_layer(fns[k], logits_out);
+        int tok = run_proxy_micro_layer(fns[k], logits_out);
         fence_all(); uint64_t c1 = rd_mcycle(), i1 = rd_minstret(); fence_all();
         int ok = (tok == ref_tok);
         for (int v = 0; v < VOCAB; v++) if (logits_out[v] != logits_ref[v]) ok = 0;

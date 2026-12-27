@@ -47,7 +47,7 @@ static void run_e16_cfg(int acc_mode, int vl_calc, int tu_mu, uint32_t old_lo) {
 }
 
 void kmain(void) {
-    puts_u("=== Scheme A SEW=16 Polymorphic vdot16 / vdot16.acc Difftest (v5) ===\n");
+    puts_u("=== SEW=16 Polymorphic vdot16 / vdot16.acc Difftest (finals_v8) ===\n");
     for (int i = 0; i < 8; i++) { a16[i] = (int16_t)(i + 1); b16[i] = (int16_t)(i + 1); }
     run_e16_cfg(0, 8, 0, 0xDEADBEEF); check_eq("e16 vl=8",      load_u32_le(out), 204u);
     run_e16_cfg(0, 4, 0, 0xDEADBEEF); check_eq("e16 vl=4",      load_u32_le(out), 204u);

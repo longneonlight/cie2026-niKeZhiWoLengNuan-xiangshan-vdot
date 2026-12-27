@@ -1,0 +1,6 @@
+emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+=== CIE2026 Finals vdot-family + VIMacU regression (difftest) ===
+TOTAL_CHECKS=370 FAILS=0 CKSUM=df5e34df
+RESULT: PASS
+[PERF ][time=               53742] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
+[0m[35mCore-0 instrCnt = 63,286, cycleCnt = 53,739, IPC = 1.177655

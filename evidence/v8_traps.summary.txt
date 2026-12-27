@@ -1,0 +1,6 @@
+emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+=== Clean trap test (no mnstatus CSR) ===
+TRAP_CHECKS=16 FAILS=0
+RESULT: PASS
+[PERF ][time=               13683] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
+[0m[35mCore-0 instrCnt = 1,002, cycleCnt = 13,680, IPC = 0.073246

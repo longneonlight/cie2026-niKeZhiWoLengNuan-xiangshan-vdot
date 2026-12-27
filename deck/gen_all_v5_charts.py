@@ -1,3 +1,4 @@
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -5,17 +6,21 @@ import matplotlib.patches as patches
 import matplotlib.font_manager as fm
 import numpy as np
 
-fp = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-fm.fontManager.addfont(fp)
-fname = fm.FontProperties(fname=fp).get_name()
-import matplotlib.font_manager as fm
-fm.fontManager.addfont("/home/ubuntu/.local/share/fonts/msyh.ttc")
-fm.fontManager.addfont("/home/ubuntu/.local/share/fonts/msyhbd.ttc")
+for _f in [
+    "/home/ubuntu/.local/share/fonts/msyh.ttc",
+    "/home/ubuntu/.local/share/fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/msyh.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+]:
+    if Path(_f).exists():
+        fm.fontManager.addfont(_f)
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["figure.dpi"] = 300
 
-OUT = "/home/ubuntu/vdot-finals/charts"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT = str(REPO_ROOT / "charts")
+Path(OUT).mkdir(parents=True, exist_ok=True)
 C_NAVY  = "#1B365D"
 C_BLUE  = "#2E6DA4"
 C_TEAL  = "#1F8A70"
@@ -99,9 +104,9 @@ plt.savefig(f"{OUT}/fig1_vimacu_arch.png", dpi=300, bbox_inches="tight", facecol
 plt.close()
 
 # =========================================================================
-# FIG 2: L2 & L3 Unified Fair Benchmarks (100% emu-finals-v6 + Scalar Ref + 8-Row Ablation)
+# FIG 2: L2, L3 GEMV & Real 5-Layer stories260K Transformer (DefaultConfig emu-finals-v8)
 # =========================================================================
-fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.9))
+fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.9))
 colors6 = [C_GRAY, "#5DADE2", C_BLUE, C_AMBER, C_TEAL, C_CORAL]
 colors_l3 = [C_GRAY, C_BLUE, C_AMBER, C_TEAL, "#E67E22", C_CORAL]
 
@@ -109,39 +114,41 @@ datasets = [
     ("L2: K=1024 长内积\n(1,024 MACs, 含对称 4 路强 RVV)",
      [2085, 699, 586, 1020, 582, 366],
      ["Scalar\nRV64I", "1路强RVV\nvwmul+add", "4路强RVV\n(最优RVV)", "Contest\nvdot.vv", "Ext\nvdot.acc", "Ext\nvdot16.acc"],
-     2, colors6),
-    ("L3: 边缘 LLM Linear GEMV\n(32×256 = 8,192 MACs, emu-v7)",
+     2, colors6, "相对标量加速比 (×)"),
+    ("L3: GEMV 4KB→128KB 冷热实测\n(DefaultConfig emu-v8, 128KB 超L1D)",
      [15961, 3654, 7053, 3005, 1623, 1407],
-     ["Scalar\nRV64I", "4行强RVV\n(最优RVV)", "Contest\nvdot.vv", "4行\nvdot.acc", "4行\nvdot16.acc", "8行消融\nvdot16.acc"],
-     1, colors_l3),
-    ("L3: W8A8 整数代理微层\n(11,776 MACs, QKV+Attn+FFN+LMHead)",
-     [23178, 11287, 6027],
-     ["Scalar\nRV64I", "4行强RVV\n(最优RVV)", "8行\nvdot16.acc"],
-     1, [C_GRAY, C_BLUE, C_CORAL]),
+     ["Scalar\n(8KB)", "4行强RVV\n(8KB)", "Contest\nvdot.vv", "4行\nvdot.acc", "4行\nvdot16.acc", "8行消融\nvdot16.acc"],
+     1, colors_l3, "相对标量加速比 (×)"),
+    ("L3: 真实 5 层 stories260K Transformer\n(RMSNorm+RoPE+Softmax+SwiGLU, 2 tok)",
+     [562401, 317060, 278279],
+     ["4行强RVV\n(基准 1.00×)", "4行 vdot16.acc\n(严格同分块)", "8行 vdot16.acc\n(分块消融)"],
+     0, [C_BLUE, C_TEAL, C_CORAL], "相对 4 行强 RVV 加速比 (×)"),
 ]
 
-for ax, (title, cycs, lbls, rvv_idx, cols) in zip(axes, datasets):
-    sp_sc = [cycs[0] / c for c in cycs]
+for idx_ax, (ax, (title, cycs, lbls, rvv_idx, cols, ylab)) in enumerate(zip(axes, datasets)):
+    sp_base = [cycs[0] / c for c in cycs]
     sp_rv = [cycs[rvv_idx] / c for c in cycs]
     x = np.arange(len(lbls))
-    bars = ax.bar(x, sp_sc, color=cols, width=0.58 if len(lbls) > 3 else 0.44, edgecolor="#1F2937", lw=0.7)
-    ax.set_title(title, fontsize=10.0, fontweight="bold", color=C_NAVY, pad=10)
+    bars = ax.bar(x, sp_base, color=cols, width=0.58 if len(lbls) > 3 else 0.44, edgecolor="#1F2937", lw=0.7)
+    ax.set_title(title, fontsize=9.8, fontweight="bold", color=C_NAVY, pad=10)
     ax.set_xticks(x); ax.set_xticklabels(lbls, fontsize=7.6)
-    ax.set_ylabel("相对标量加速比 (×)", fontsize=9.0, color=C_NAVY)
-    ax.set_ylim(0, max(sp_sc) * 1.34)
+    ax.set_ylabel(ylab, fontsize=9.0, color=C_NAVY)
+    ax.set_ylim(0, max(sp_base) * 1.36)
     ax.grid(axis="y", ls="--", alpha=0.4); ax.set_axisbelow(True)
     last_i = len(lbls) - 1
-    for i, (b, c, ssc, srv) in enumerate(zip(bars, cycs, sp_sc, sp_rv)):
-        txt = f"{ssc:.2f}×\n({c:,})"
-        if (len(lbls) > 3 and i >= 4) or (len(lbls) == 3 and i == 2):
+    for i, (b, c, sb, srv) in enumerate(zip(bars, cycs, sp_base, sp_rv)):
+        txt = f"{sb:.2f}×\n({c:,})"
+        if idx_ax < 2 and i >= 4:
             txt += f"\n[{srv:.2f}×RVV]"
-        ax.text(b.get_x() + b.get_width()/2, b.get_height() + max(sp_sc)*0.02, txt,
+        elif idx_ax == 2 and i > 0:
+            txt += "\n[Once upon OK]"
+        ax.text(b.get_x() + b.get_width()/2, b.get_height() + max(sp_base)*0.02, txt,
                 ha="center", va="bottom", fontsize=7.0,
                 fontweight="bold" if i == last_i else "normal",
                 color=C_CORAL if i == last_i else "#1F2937")
 
-fig.suptitle("全量 emu-finals-v7 实测：对称 4 路强 RVV + 8 行 GEMV 消融 + W8A8 整数代理微层（逐比特 OK）",
-             fontsize=10.8, fontweight="bold", color=C_NAVY, y=1.01)
+fig.suptitle("完整 DefaultConfig 实测：L2 对称 4 路强 RVV + L3 GEMV + 真实 5 层 stories260K（逐比特 OK）",
+             fontsize=10.6, fontweight="bold", color=C_NAVY, y=1.01)
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig2_l2_l3_speedup.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
@@ -240,44 +247,48 @@ plt.savefig(f"{OUT}/fig4_waveform_burst.png", dpi=300, bbox_inches="tight", face
 plt.close()
 
 # =========================================================================
-# FIG 5: 4-Point Nangate 45nm Area + ABC stime Evolution (Baseline -> Contest-Min -> v6 -> v7 Min-Area)
+# FIG 5: 4-Point Nangate 45nm Area + Timing Evolution (Baseline -> Contest-Min 19b -> v7 -> v8 vdFull Bypass)
 # =========================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.5))
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6))
 
-names = ["Baseline\n(原版)", "Contest-Min\n(20b CSA)", "finals_v7\n(19b 偏置极简)"]
-areas = [81.328, 82.518, 86.365]
-cols  = [C_GRAY, C_TEAL, C_CORAL]
+names = ["Baseline\n(原版)", "Contest-Min\n(19b CSA)", "finals_v7\n(旧 io.vd)", "finals_v8\n(vdFull直出)"]
+areas = [81.328, 82.518, 86.365, 85.083]
+cols  = [C_GRAY, C_TEAL, C_AMBER, C_CORAL]
 x = np.arange(len(names))
-bars = ax1.bar(x, areas, color=cols, width=0.46, edgecolor="#1F2937", lw=0.8)
+bars = ax1.bar(x, areas, color=cols, width=0.50, edgecolor="#1F2937", lw=0.8)
 ax1.set_title("45nm 标准单元面积 (单 VIMacU, perfVec 裁剪同口径)", fontsize=9.8, fontweight="bold", color=C_NAVY)
-ax1.set_xticks(x); ax1.set_xticklabels(names, fontsize=8.4)
-ax1.set_ylabel("芯片面积 (×10³ µm²)", fontsize=9.0, color=C_NAVY)
+ax1.set_xticks(x); ax1.set_xticklabels(names, fontsize=8.2)
+ax1.set_ylabel("标准单元面积 (×10³ µm²)", fontsize=9.0, color=C_NAVY)
 ax1.set_ylim(0, 108)
 ax1.grid(axis="y", ls="--", alpha=0.4); ax1.set_axisbelow(True)
 a_lbls = [
     "81.33k µm²\n(基准, 58级)",
     "82.52k µm²\n(+1.46%, 58级)",
-    "86.36k µm²\n(+6.19% FU!\n0新增DFF)"
+    "86.36k µm²\n(+6.19%)",
+    "85.08k µm²\n(+4.62% FU!\n0新增DFF)"
 ]
-for b, t, i in zip(bars, a_lbls, range(3)):
+for b, t, i in zip(bars, a_lbls, range(4)):
     ax1.text(b.get_x() + b.get_width()/2, b.get_height() + 1.8, t, ha="center", va="bottom",
-             fontsize=8.0, fontweight="bold" if i == 2 else "normal", color=cols[i] if i > 0 else "#1F2937")
+             fontsize=7.6, fontweight="bold" if i == 3 else "normal", color=cols[i] if i > 0 else "#1F2937")
 
-delays  = [1.517, 1.644, 1.689]
-fmaxs   = [659.2, 608.4, 592.0]
-b2 = ax2.bar(x, delays, color=cols, width=0.46, edgecolor="#1F2937", lw=0.8)
-ax2.set_title("45nm ABC 综合后延迟估算 (无 SDC, 非 sign-off)", fontsize=9.8, fontweight="bold", color=C_NAVY)
-ax2.set_xticks(x); ax2.set_xticklabels(names, fontsize=8.4)
-ax2.set_ylabel("关键路径估算延迟 (ns)", fontsize=9.0, color=C_NAVY)
-ax2.set_ylim(0, 2.28)
+abc_d   = [1.517, 1.644, 1.689, 1.569]
+osta_d  = [2.157, 2.875, 3.034, 2.286]
+w = 0.34
+b2a = ax2.bar(x - w/2, abc_d,  width=w, color=C_BLUE,  edgecolor="#1F2937", lw=0.7, label="ABC stime (无SDC)")
+b2b = ax2.bar(x + w/2, osta_d, width=w, color=C_CORAL, edgecolor="#1F2937", lw=0.7, label="OpenSTA S2 (2ns SDC)")
+ax2.set_title("45nm 关键路径延迟：ABC stime vs OpenSTA S2", fontsize=9.8, fontweight="bold", color=C_NAVY)
+ax2.set_xticks(x); ax2.set_xticklabels(names, fontsize=8.2)
+ax2.set_ylabel("延迟 (ns)", fontsize=9.0, color=C_NAVY)
+ax2.set_ylim(0, 3.65)
 ax2.grid(axis="y", ls="--", alpha=0.4); ax2.set_axisbelow(True)
-d_notes = ["基准, ltp=58", "+8.3%, ltp=58", "+11.4% vs原版\n(Fmax -10.2%)"]
-for bar, d, fmz, note, i in zip(b2, delays, fmaxs, d_notes, range(3)):
-    ax2.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.04,
-             f"{d:.3f} ns ({fmz:.0f}M)\n{note}", ha="center", va="bottom",
-             fontsize=7.8, fontweight="bold" if i == 2 else "normal", color=cols[i] if i > 0 else "#1F2937")
+ax2.legend(loc="upper left", fontsize=7.6, framealpha=0.92)
+for b, v in zip(b2a, abc_d):
+    ax2.text(b.get_x() + b.get_width()/2, b.get_height() + 0.05, f"{v:.3f}", ha="center", va="bottom", fontsize=7.1, color=C_BLUE)
+for b, v, i in zip(b2b, osta_d, range(4)):
+    ax2.text(b.get_x() + b.get_width()/2, b.get_height() + 0.05, f"{v:.3f}", ha="center", va="bottom",
+             fontsize=7.2, fontweight="bold" if i == 3 else "normal", color=C_CORAL)
 
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig5_ppa_45nm.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
-print("All 5 finals_v7 300-DPI charts generated cleanly!")
+print("All 5 finals_v8 300-DPI charts generated cleanly!")

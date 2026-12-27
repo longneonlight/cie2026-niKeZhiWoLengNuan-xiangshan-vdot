@@ -1,0 +1,117 @@
+=== OpenSTA 2.0.17 Nangate45 Standard SDC Timing Summary (2.0 ns clk, 0.15 ns out delay, 10 fF load) ===
+
+[baseline_clean]
+--- TAG=baseline_clean OVERALL ---
+Startpoint: _141491_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
+-------------------------------------------------------------
+             2.1573   data arrival time
+-------------------------------------------------------------
+            -2.1573   data arrival time
+-------------------------------------------------------------
+            -0.3073   slack (VIOLATED)
+--- TAG=baseline_clean REG2REG ---
+Startpoint: _142546_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _142539_ (rising edge-triggered flip-flop clocked by clk)
+-------------------------------------------------------------
+             1.9151   data arrival time
+-------------------------------------------------------------
+            -1.9151   data arrival time
+-------------------------------------------------------------
+             0.0525   slack (MET)
+--- TAG=baseline_clean REG2OUT ---
+Startpoint: _141491_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
+-------------------------------------------------------------
+             2.1573   data arrival time
+-------------------------------------------------------------
+            -2.1573   data arrival time
+-------------------------------------------------------------
+            -0.3073   slack (VIOLATED)
+
+[contest_min]
+--- TAG=contest_min OVERALL ---
+Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[18] (output port clocked by clk)
+-------------------------------------------------------------
+             2.8747   data arrival time
+-------------------------------------------------------------
+            -2.8747   data arrival time
+-------------------------------------------------------------
+            -1.0247   slack (VIOLATED)
+--- TAG=contest_min REG2REG ---
+Startpoint: _144692_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _144683_ (rising edge-triggered flip-flop clocked by clk)
+-------------------------------------------------------------
+             1.9814   data arrival time
+-------------------------------------------------------------
+            -1.9814   data arrival time
+-------------------------------------------------------------
+            -0.0333   slack (VIOLATED)
+--- TAG=contest_min REG2OUT ---
+Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[18] (output port clocked by clk)
+-------------------------------------------------------------
+             2.8747   data arrival time
+-------------------------------------------------------------
+            -2.8747   data arrival time
+-------------------------------------------------------------
+            -1.0247   slack (VIOLATED)
+
+[v7_clean]
+--- TAG=v7_clean OVERALL ---
+Startpoint: _152372_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[31] (output port clocked by clk)
+-------------------------------------------------------------
+             3.0341   data arrival time
+-------------------------------------------------------------
+            -3.0341   data arrival time
+-------------------------------------------------------------
+            -1.1841   slack (VIOLATED)
+--- TAG=v7_clean REG2REG ---
+Startpoint: _153427_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _153420_ (rising edge-triggered flip-flop clocked by clk)
+-------------------------------------------------------------
+             2.0706   data arrival time
+-------------------------------------------------------------
+            -2.0706   data arrival time
+-------------------------------------------------------------
+            -0.1029   slack (VIOLATED)
+--- TAG=v7_clean REG2OUT ---
+Startpoint: _152372_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[31] (output port clocked by clk)
+-------------------------------------------------------------
+             3.0341   data arrival time
+-------------------------------------------------------------
+            -3.0341   data arrival time
+-------------------------------------------------------------
+            -1.1841   slack (VIOLATED)
+
+[v8_bypass]
+--- TAG=v8_bypass OVERALL ---
+Startpoint: _148800_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
+-------------------------------------------------------------
+             2.2861   data arrival time
+-------------------------------------------------------------
+            -2.2861   data arrival time
+-------------------------------------------------------------
+            -0.4361   slack (VIOLATED)
+--- TAG=v8_bypass REG2REG ---
+Startpoint: _149853_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _149848_ (rising edge-triggered flip-flop clocked by clk)
+-------------------------------------------------------------
+             2.0756   data arrival time
+-------------------------------------------------------------
+            -2.0756   data arrival time
+-------------------------------------------------------------
+            -0.1079   slack (VIOLATED)
+--- TAG=v8_bypass REG2OUT ---
+Startpoint: _148800_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
+-------------------------------------------------------------
+             2.2861   data arrival time
+-------------------------------------------------------------
+            -2.2861   data arrival time
+-------------------------------------------------------------
+            -0.4361   slack (VIOLATED)
