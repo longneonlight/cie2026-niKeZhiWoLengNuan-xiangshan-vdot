@@ -1,4 +1,4 @@
-// Formal Equivalence Proof for finals_v7 VIMacU VDOT CSA Reduction & Offset-Binary Logic
+// Formal Equivalence Proof for finals_v8 VIMacU VDOT CSA Reduction & Offset-Binary Logic
 // Proves bit-exact equivalence across ALL unconstrained 2^(128+128+256+32) input combinations
 // for all 5 VDOT instructions x {SEW=8, SEW=16} (7 legal modes).
 
@@ -13,7 +13,7 @@ module csa3to2 #(parameter W = 32) (
   assign cy = {((a & b) | (b & c) | (a & c)) & {{(W-1){1'b1}}}, 1'b0};
 endmodule
 
-// Exact bit-for-bit RTL mirror of VIMacU.scala (finals_v7, VLEN=128, nLow=8, hiW=19)
+// Arithmetic datapath model mirroring of VIMacU.scala (finals_v8, VLEN=128, nLow=8, hiW=19)
 module vdot_csa_rtl (
   input  wire [2:0]   mode,       // 0=vdot.vv(e8), 1=vdot.acc(e8), 2=vdot2.vv(e8), 3=vdot16.vv(e8), 4=vdot16.acc(e8), 5=vdot16.vv(e16), 6=vdot16.acc(e16)
   input  wire [127:0] lowRawE8,   // 8 x 16-bit signed products

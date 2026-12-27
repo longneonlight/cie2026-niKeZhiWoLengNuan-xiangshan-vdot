@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Compositional Formal Equivalence Proof for VIMacU VDOT CSA & Offset-Binary Logic (Z3 QF_BV)
-Proves 100% bit-exactness across ALL unconstrained inputs (2^544 space) with ZERO counterexamples:
+Proves 100% bit-exact equivalence between the VIMacU arithmetic datapath model and the ISA specification
+(for all unconstrained 32-bit oldVd/loSum/e16Sum and bounded signed-product sum S_hi in [-262144, +262136]):
   Theorem 1 (CSA Soundness):        csa3to2(a,b,c).s + csa3to2(a,b,c).cy == a+b+c (mod 2^W) for W=32, 19.
   Theorem 2 (No-Overflow Invariant):For any 3 unsigned 19-bit inputs with a+b+c < 2^19, csa3to2 drops ZERO
                                     carry at bit 18 (maj[18]==0) and s+cy == a+b+c < 2^19 in exact 20-bit math.

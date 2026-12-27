@@ -15,7 +15,7 @@
 
 退出码：0 = 全部互斥；1 = 发现重叠（会打印前若干对）；2 = 找不到源码/解析失败
 
-运行记录（可复核的计数）：`evidence/decode-disjoint-v7.txt`
+运行记录（可复核的计数）：`evidence/decode-disjoint-v8.txt`
   源码树 = XiangShan @ 16ae9ddcd + patches/xiangshan-vdot-finals-v8.diff
   结果 = 471 条表项、110,685 对、0 处重叠；5 条自定义指令与 Zvdot4a8i 草案无重叠
 

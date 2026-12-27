@@ -1,117 +1,200 @@
-=== OpenSTA 2.0.17 Nangate45 Standard SDC Timing Summary (2.0 ns clk, 0.15 ns out delay, 10 fF load) ===
+=== OpenSTA 2.0.17 Standard SDC 4-Point Summary (Nangate45, 2.0 ns ref clk, 0.15 ns IO, BUF_X4 drive, 10 fF load) ===
+Scope: Pre-P&R post-synthesis static timing on perfVec-stripped VIMacU (1,836 DFF_X1 + 4 DFFR); zero Tcl/netlist errors across all 4 netlists.
 
-[baseline_clean]
---- TAG=baseline_clean OVERALL ---
+================ baseline_clean (Error_count=0) ================
+=== (baseline_clean) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _143316_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _143317_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
 Startpoint: _141491_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
--------------------------------------------------------------
              2.1573   data arrival time
--------------------------------------------------------------
             -2.1573   data arrival time
--------------------------------------------------------------
             -0.3073   slack (VIOLATED)
---- TAG=baseline_clean REG2REG ---
+Startpoint: _142408_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[127] (output port clocked by clk)
+             2.1558   data arrival time
+            -2.1558   data arrival time
+            -0.3058   slack (VIOLATED)
+=== (baseline_clean) WORST REG-TO-REG (INTERNAL PIPELINE) ===
 Startpoint: _142546_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: _142539_ (rising edge-triggered flip-flop clocked by clk)
--------------------------------------------------------------
              1.9151   data arrival time
--------------------------------------------------------------
             -1.9151   data arrival time
--------------------------------------------------------------
              0.0525   slack (MET)
---- TAG=baseline_clean REG2OUT ---
+=== (baseline_clean) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
 Startpoint: _141491_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
--------------------------------------------------------------
              2.1573   data arrival time
--------------------------------------------------------------
             -2.1573   data arrival time
--------------------------------------------------------------
             -0.3073   slack (VIOLATED)
+=== (baseline_clean) WORST IN-TO-REG (S0 INPUT CONE) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _143316_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _141632_ (rising edge-triggered flip-flop clocked by clk)
+             2.1838   data arrival time
+            -2.1838   data arrival time
+            -0.2320   slack (VIOLATED)
+=== (baseline_clean) WNS / TNS SUMMARY ===
+wns -0.31
+tns -286.70
 
-[contest_min]
---- TAG=contest_min OVERALL ---
+================ contest_min_clean (Error_count=0) ================
+=== (contest_min_clean) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _146379_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _146380_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _146381_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
 Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[18] (output port clocked by clk)
--------------------------------------------------------------
              2.8747   data arrival time
--------------------------------------------------------------
             -2.8747   data arrival time
--------------------------------------------------------------
             -1.0247   slack (VIOLATED)
---- TAG=contest_min REG2REG ---
+Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[19] (output port clocked by clk)
+             2.8747   data arrival time
+            -2.8747   data arrival time
+            -1.0247   slack (VIOLATED)
+Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[20] (output port clocked by clk)
+             2.8747   data arrival time
+            -2.8747   data arrival time
+            -1.0247   slack (VIOLATED)
+=== (contest_min_clean) WORST REG-TO-REG (INTERNAL PIPELINE) ===
 Startpoint: _144692_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: _144683_ (rising edge-triggered flip-flop clocked by clk)
--------------------------------------------------------------
              1.9814   data arrival time
--------------------------------------------------------------
             -1.9814   data arrival time
--------------------------------------------------------------
             -0.0333   slack (VIOLATED)
---- TAG=contest_min REG2OUT ---
+Startpoint: _144692_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _144686_ (rising edge-triggered flip-flop clocked by clk)
+             1.9800   data arrival time
+            -1.9800   data arrival time
+            -0.0319   slack (VIOLATED)
+=== (contest_min_clean) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
 Startpoint: _144546_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[18] (output port clocked by clk)
--------------------------------------------------------------
              2.8747   data arrival time
--------------------------------------------------------------
             -2.8747   data arrival time
--------------------------------------------------------------
             -1.0247   slack (VIOLATED)
 
-[v7_clean]
---- TAG=v7_clean OVERALL ---
+================ v7_clean (Error_count=0) ================
+=== (v7_clean) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _154197_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _154198_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
 Startpoint: _152372_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[31] (output port clocked by clk)
--------------------------------------------------------------
              3.0341   data arrival time
--------------------------------------------------------------
             -3.0341   data arrival time
--------------------------------------------------------------
             -1.1841   slack (VIOLATED)
---- TAG=v7_clean REG2REG ---
+Startpoint: _152372_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[23] (output port clocked by clk)
+             3.0334   data arrival time
+            -3.0334   data arrival time
+            -1.1834   slack (VIOLATED)
+=== (v7_clean) WORST REG-TO-REG (INTERNAL PIPELINE) ===
 Startpoint: _153427_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: _153420_ (rising edge-triggered flip-flop clocked by clk)
--------------------------------------------------------------
              2.0706   data arrival time
--------------------------------------------------------------
             -2.0706   data arrival time
--------------------------------------------------------------
             -0.1029   slack (VIOLATED)
---- TAG=v7_clean REG2OUT ---
+=== (v7_clean) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
 Startpoint: _152372_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[31] (output port clocked by clk)
--------------------------------------------------------------
              3.0341   data arrival time
--------------------------------------------------------------
             -3.0341   data arrival time
--------------------------------------------------------------
             -1.1841   slack (VIOLATED)
+=== (v7_clean) WORST IN-TO-REG (S0 INPUT CONE) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _154197_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _152695_ (rising edge-triggered flip-flop clocked by clk)
+             2.4266   data arrival time
+            -2.4266   data arrival time
+            -0.4614   slack (VIOLATED)
+=== (v7_clean) WNS / TNS SUMMARY ===
+wns -1.18
+tns -573.64
 
-[v8_bypass]
---- TAG=v8_bypass OVERALL ---
-Startpoint: _148800_ (rising edge-triggered flip-flop clocked by clk)
-Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
--------------------------------------------------------------
-             2.2861   data arrival time
--------------------------------------------------------------
-            -2.2861   data arrival time
--------------------------------------------------------------
-            -0.4361   slack (VIOLATED)
---- TAG=v8_bypass REG2REG ---
+================ v8_bypass (Error_count=0) ================
+=== (v8_bypass) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _150625_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _150626_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _149123_ (rising edge-triggered flip-flop clocked by clk)
+             2.4266   data arrival time
+            -2.4266   data arrival time
+            -0.4614   slack (VIOLATED)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _149124_ (rising edge-triggered flip-flop clocked by clk)
+             2.4266   data arrival time
+            -2.4266   data arrival time
+            -0.4614   slack (VIOLATED)
+=== (v8_bypass) WORST REG-TO-REG (INTERNAL PIPELINE) ===
 Startpoint: _149853_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: _149848_ (rising edge-triggered flip-flop clocked by clk)
--------------------------------------------------------------
              2.0756   data arrival time
--------------------------------------------------------------
             -2.0756   data arrival time
--------------------------------------------------------------
             -0.1079   slack (VIOLATED)
---- TAG=v8_bypass REG2OUT ---
+=== (v8_bypass) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
 Startpoint: _148800_ (rising edge-triggered flip-flop clocked by clk)
 Endpoint: io_out_bits_res_data[63] (output port clocked by clk)
--------------------------------------------------------------
              2.2861   data arrival time
--------------------------------------------------------------
             -2.2861   data arrival time
--------------------------------------------------------------
             -0.4361   slack (VIOLATED)
+=== (v8_bypass) WORST IN-TO-REG (S0 INPUT CONE) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _150625_ (recovery check against rising-edge clock clk)
+             0.1661   data arrival time
+            -0.1661   data arrival time
+             1.8871   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _149123_ (rising edge-triggered flip-flop clocked by clk)
+             2.4266   data arrival time
+            -2.4266   data arrival time
+            -0.4614   slack (VIOLATED)
+=== (v8_bypass) WNS / TNS SUMMARY ===
+wns -0.46
+tns -539.41
+

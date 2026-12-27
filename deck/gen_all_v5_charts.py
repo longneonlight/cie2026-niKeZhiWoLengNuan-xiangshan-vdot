@@ -50,7 +50,7 @@ def arrow(x1, y1, x2, y2, color=C_NAVY, lw=1.5, ls="-"):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
                 arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.28", color=color, lw=lw, ls=ls))
 
-ax.text(6.1, 5.52, "香山 VIMacU 极简面积微架构 (finals_v7)：共享主 32b CSA + Baugh-Wooley 19b 高半区 + 单级 Mux",
+ax.text(6.1, 5.52, "香山 VIMacU 极简面积微架构 (finals_v8)：vdFull(63,0) 直出旁路 + 共享 32b CSA + 19b 高半区",
         ha="center", va="center", fontsize=12.0, fontweight="bold", color=C_NAVY)
 
 # Stage headers & dividers
@@ -104,51 +104,74 @@ plt.savefig(f"{OUT}/fig1_vimacu_arch.png", dpi=300, bbox_inches="tight", facecol
 plt.close()
 
 # =========================================================================
-# FIG 2: L2, L3 GEMV & Real 5-Layer stories260K Transformer (DefaultConfig emu-finals-v8)
+# FIG 2: L2 Strong RVV + Genuine v8 GEMV Memory-Wall Curve (4KB->128KB) + Real 5-Layer stories260K
 # =========================================================================
-fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.9))
+fig, (ax0, ax1, ax2) = plt.subplots(1, 3, figsize=(15.0, 4.9))
 colors6 = [C_GRAY, "#5DADE2", C_BLUE, C_AMBER, C_TEAL, C_CORAL]
-colors_l3 = [C_GRAY, C_BLUE, C_AMBER, C_TEAL, "#E67E22", C_CORAL]
 
-datasets = [
-    ("L2: K=1024 长内积\n(1,024 MACs, 含对称 4 路强 RVV)",
-     [2085, 699, 586, 1020, 582, 366],
-     ["Scalar\nRV64I", "1路强RVV\nvwmul+add", "4路强RVV\n(最优RVV)", "Contest\nvdot.vv", "Ext\nvdot.acc", "Ext\nvdot16.acc"],
-     2, colors6, "相对标量加速比 (×)"),
-    ("L3: GEMV 4KB→128KB 冷热实测\n(DefaultConfig emu-v8, 128KB 超L1D)",
-     [15961, 3654, 7053, 3005, 1623, 1407],
-     ["Scalar\n(8KB)", "4行强RVV\n(8KB)", "Contest\nvdot.vv", "4行\nvdot.acc", "4行\nvdot16.acc", "8行消融\nvdot16.acc"],
-     1, colors_l3, "相对标量加速比 (×)"),
-    ("L3: 真实 5 层 stories260K Transformer\n(RMSNorm+RoPE+Softmax+SwiGLU, 2 tok)",
-     [562401, 317060, 278279],
-     ["4行强RVV\n(基准 1.00×)", "4行 vdot16.acc\n(严格同分块)", "8行 vdot16.acc\n(分块消融)"],
-     0, [C_BLUE, C_TEAL, C_CORAL], "相对 4 行强 RVV 加速比 (×)"),
-]
+# Panel 0: L2 K=1024 (v7/v8 identical ISA & pipeline)
+l2_cycs = [2085, 699, 586, 1020, 582, 366]
+l2_lbls = ["Scalar\nRV64I", "1路强RVV\nvwmul+add", "4路强RVV\n(最优RVV)", "Contest\nvdot.vv", "Ext\nvdot.acc", "Ext\nvdot16.acc"]
+sp0 = [l2_cycs[0] / c for c in l2_cycs]
+x0 = np.arange(len(l2_lbls))
+b0 = ax0.bar(x0, sp0, color=colors6, width=0.58, edgecolor="#1F2937", lw=0.7)
+ax0.set_title("L2: K=1024 长内积 (热 L1D)\n(含对称 4 路强 RVV 基线)", fontsize=9.6, fontweight="bold", color=C_NAVY, pad=10)
+ax0.set_xticks(x0); ax0.set_xticklabels(l2_lbls, fontsize=7.4)
+ax0.set_ylabel("相对标量加速比 (×)", fontsize=8.8, color=C_NAVY)
+ax0.set_ylim(0, max(sp0) * 1.35)
+ax0.grid(axis="y", ls="--", alpha=0.4); ax0.set_axisbelow(True)
+for i, (b, c, sb) in enumerate(zip(b0, l2_cycs, sp0)):
+    txt = f"{sb:.2f}×\n({c:,})"
+    if i == 5:
+        txt += f"\n[{586/366:.2f}×RVV]"
+    ax0.text(b.get_x() + b.get_width()/2, b.get_height() + 0.12, txt, ha="center", va="bottom",
+             fontsize=6.9, fontweight="bold" if i == 5 else "normal", color=C_CORAL if i == 5 else "#1F2937")
 
-for idx_ax, (ax, (title, cycs, lbls, rvv_idx, cols, ylab)) in enumerate(zip(axes, datasets)):
-    sp_base = [cycs[0] / c for c in cycs]
-    sp_rv = [cycs[rvv_idx] / c for c in cycs]
-    x = np.arange(len(lbls))
-    bars = ax.bar(x, sp_base, color=cols, width=0.58 if len(lbls) > 3 else 0.44, edgecolor="#1F2937", lw=0.7)
-    ax.set_title(title, fontsize=9.8, fontweight="bold", color=C_NAVY, pad=10)
-    ax.set_xticks(x); ax.set_xticklabels(lbls, fontsize=7.6)
-    ax.set_ylabel(ylab, fontsize=9.0, color=C_NAVY)
-    ax.set_ylim(0, max(sp_base) * 1.36)
-    ax.grid(axis="y", ls="--", alpha=0.4); ax.set_axisbelow(True)
-    last_i = len(lbls) - 1
-    for i, (b, c, sb, srv) in enumerate(zip(bars, cycs, sp_base, sp_rv)):
-        txt = f"{sb:.2f}×\n({c:,})"
-        if idx_ax < 2 and i >= 4:
-            txt += f"\n[{srv:.2f}×RVV]"
-        elif idx_ax == 2 and i > 0:
-            txt += "\n[Once upon OK]"
-        ax.text(b.get_x() + b.get_width()/2, b.get_height() + max(sp_base)*0.02, txt,
-                ha="center", va="bottom", fontsize=7.0,
-                fontweight="bold" if i == last_i else "normal",
-                color=C_CORAL if i == last_i else "#1F2937")
+# Panel 1: Genuine v8 GEMV 4KB -> 128KB Memory-Wall Curve (emu-finals-v8 DefaultConfig)
+sizes_lbl = ["4KB\n(热L1D)", "16KB\n(热L1D)", "64KB\n(冷权重)", "96KB\n(超L1D)", "128KB\n(超L1D)"]
+rvv4_c = [1993, 6974, 29664, 44303, 59007]
+v4_c   = [941,  2867, 11314, 16704, 22186]
+v8_c   = [909,  2780, 11604, 17158, 22805]
+sp_v4  = [r / v for r, v in zip(rvv4_c, v4_c)]
+sp_v8  = [r / v for r, v in zip(rvv4_c, v8_c)]
+x1 = np.arange(len(sizes_lbl))
+w1 = 0.36
+b1a = ax1.bar(x1 - w1/2, sp_v4, width=w1, color=C_TEAL,  edgecolor="#1F2937", lw=0.7, label="4行 vdot16.acc (同分块)")
+b1b = ax1.bar(x1 + w1/2, sp_v8, width=w1, color=C_AMBER, edgecolor="#1F2937", lw=0.7, label="8行 vdot16.acc (消融)")
+ax1.axvline(1.5, color=C_CORAL, ls="--", lw=1.2)
+ax1.text(1.56, 2.98, "←64KB L1D 边界\n冷点 4行反超 8行", fontsize=7.2, color=C_CORAL, fontweight="bold", va="top")
+ax1.set_title("L3: GEMV 4KB→128KB 冷热实测 (v8)\n(emu-finals-v8 DefaultConfig, 相对 4行强RVV)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
+ax1.set_xticks(x1); ax1.set_xticklabels(sizes_lbl, fontsize=7.5)
+ax1.set_ylabel("相对 4 行强 RVV 加速比 (×)", fontsize=8.8, color=C_NAVY)
+ax1.set_ylim(0, 3.18)
+ax1.grid(axis="y", ls="--", alpha=0.4); ax1.set_axisbelow(True)
+ax1.legend(loc="lower right", fontsize=7.2, framealpha=0.92)
+for i, (ba, bb, sa, sb) in enumerate(zip(b1a, b1b, sp_v4, sp_v8)):
+    ax1.text(ba.get_x() + ba.get_width()/2, ba.get_height() + 0.04, f"{sa:.2f}×",
+             ha="center", va="bottom", fontsize=6.9, fontweight="bold" if i >= 2 else "normal", color=C_TEAL)
+    ax1.text(bb.get_x() + bb.get_width()/2, bb.get_height() + 0.04, f"{sb:.2f}×",
+             ha="center", va="bottom", fontsize=6.7, color="#92400E")
 
-fig.suptitle("完整 DefaultConfig 实测：L2 对称 4 路强 RVV + L3 GEMV + 真实 5 层 stories260K（逐比特 OK）",
-             fontsize=10.6, fontweight="bold", color=C_NAVY, y=1.01)
+# Panel 2: Real 5-Layer stories260K Transformer (emu-finals-v8 DefaultConfig)
+s_cycs = [562401, 317060, 278279]
+s_lbls = ["4行强RVV\n(基准 1.00×)", "4行 vdot16.acc\n(严格同分块)", "8行 vdot16.acc\n(分块消融)"]
+sp2 = [s_cycs[0] / c for c in s_cycs]
+x2 = np.arange(len(s_lbls))
+b2 = ax2.bar(x2, sp2, color=[C_BLUE, C_TEAL, C_CORAL], width=0.46, edgecolor="#1F2937", lw=0.7)
+ax2.set_title("L3: 真实 5 层 stories260K (v8)\n(真FP32 RMSNorm/RoPE/Softmax/SwiGLU)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
+ax2.set_xticks(x2); ax2.set_xticklabels(s_lbls, fontsize=7.8)
+ax2.set_ylabel("相对 4 行强 RVV 加速比 (×)", fontsize=8.8, color=C_NAVY)
+ax2.set_ylim(0, 2.72)
+ax2.grid(axis="y", ls="--", alpha=0.4); ax2.set_axisbelow(True)
+for i, (b, c, sb) in enumerate(zip(b2, s_cycs, sp2)):
+    txt = f"{sb:.2f}×\n({c:,})"
+    if i > 0:
+        txt += "\n[Once upon OK]"
+    ax2.text(b.get_x() + b.get_width()/2, b.get_height() + 0.05, txt, ha="center", va="bottom",
+             fontsize=7.2, fontweight="bold" if i == 2 else "normal", color=C_CORAL if i == 2 else "#1F2937")
+
+fig.suptitle("完整 DefaultConfig 实测：L2 对称强 RVV + v8 GEMV 4KB→128KB 访存曲线 + 真实 5 层 stories260K",
+             fontsize=11.0, fontweight="bold", color=C_NAVY, y=1.02)
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig2_l2_l3_speedup.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
@@ -275,8 +298,8 @@ abc_d   = [1.517, 1.644, 1.689, 1.569]
 osta_d  = [2.157, 2.875, 3.034, 2.286]
 w = 0.34
 b2a = ax2.bar(x - w/2, abc_d,  width=w, color=C_BLUE,  edgecolor="#1F2937", lw=0.7, label="ABC stime (无SDC)")
-b2b = ax2.bar(x + w/2, osta_d, width=w, color=C_CORAL, edgecolor="#1F2937", lw=0.7, label="OpenSTA S2 (2ns SDC)")
-ax2.set_title("45nm 关键路径延迟：ABC stime vs OpenSTA S2", fontsize=9.8, fontweight="bold", color=C_NAVY)
+b2b = ax2.bar(x + w/2, osta_d, width=w, color=C_CORAL, edgecolor="#1F2937", lw=0.7, label="OpenSTA S2 (2ns SDC, 0错)")
+ax2.set_title("45nm 综合后延迟 (非签核)：ABC vs OpenSTA S2", fontsize=9.8, fontweight="bold", color=C_NAVY)
 ax2.set_xticks(x); ax2.set_xticklabels(names, fontsize=8.2)
 ax2.set_ylabel("延迟 (ns)", fontsize=9.0, color=C_NAVY)
 ax2.set_ylim(0, 3.65)

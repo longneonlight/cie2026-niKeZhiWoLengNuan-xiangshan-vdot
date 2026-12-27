@@ -4,11 +4,16 @@ Convert karpathy/llama2.c stories260K.bin (FP32) into a bare-metal C header
 with per-row symmetric INT8 quantized weights (padded hidden_dim 172 -> 176 with exact zeros),
 FP32 RMSNorm weights, precomputed RoPE cos/sin tables, and Python reference tokens.
 """
-import struct, math, sys, os
+import argparse, struct, math, sys, os
 
-BIN_PATH = "/home/ubuntu/vdot-finals/stories260K/stories260K.bin"
-TOK_PATH = "/home/ubuntu/vdot-finals/stories260K/tok512.bin"
-OUT_H    = "/tmp/stories260k_q8.h"
+_ap = argparse.ArgumentParser(description="Quantize karpathy/llama2.c stories260K.bin to bare-metal W8A8 C header.")
+_ap.add_argument("--bin", default=os.environ.get("STORIES260K_BIN", "stories260K.bin"), help="Path to stories260K.bin")
+_ap.add_argument("--tok", default=os.environ.get("STORIES260K_TOK", "tok512.bin"), help="Path to tok512.bin")
+_ap.add_argument("--out", default=os.environ.get("STORIES260K_OUT", "/tmp/stories260k_q8.h"), help="Output C header path")
+_args = _ap.parse_args()
+BIN_PATH = _args.bin
+TOK_PATH = _args.tok
+OUT_H    = _args.out
 
 data = open(BIN_PATH, "rb").read()
 dim, hidden_dim, n_layers, n_heads, n_kv_heads, vocab_raw, seq_len = struct.unpack_from("7i", data, 0)

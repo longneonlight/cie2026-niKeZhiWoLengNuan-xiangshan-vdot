@@ -47,7 +47,8 @@ link_design VIMacU
 
 # Standard Nangate45 SDC (2.0 ns ref clock, 0.15 ns IO delay, BUF_X4 drive, 10 fF load)
 create_clock -name clk -period 2.0 [get_ports clock]
-set non_clk_in [all_inputs -no_clocks]
+set clk_port [lindex [get_ports clock] 0]
+set non_clk_in [lsearch -all -inline -not -exact [all_inputs] \$clk_port]
 set_input_delay  0.15 -clock clk \$non_clk_in
 set_output_delay 0.15 -clock clk [all_outputs]
 set_driving_cell -lib_cell BUF_X4 \$non_clk_in
@@ -72,5 +73,10 @@ exit
 EOF
 
 sta -no_init -exit "$WORK/run_sta.tcl" > "$OUT/opensta_${TAG}.rpt" 2>&1
+if grep -q "^Error:" "$OUT/opensta_${TAG}.rpt"; then
+  echo "ERROR: OpenSTA reported errors in $OUT/opensta_${TAG}.rpt" >&2
+  grep "^Error:" "$OUT/opensta_${TAG}.rpt" | head -n 20 >&2
+  exit 1
+fi
 echo "=== DONE $TAG ==="
 grep -E "Error:|===|Startpoint:|Endpoint:|data arrival time|slack|wns|tns" "$OUT/opensta_${TAG}.rpt" | head -n 50
