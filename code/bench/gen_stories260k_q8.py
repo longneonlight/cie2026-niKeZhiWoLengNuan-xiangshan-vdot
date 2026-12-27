@@ -2,7 +2,8 @@
 """
 Convert karpathy/llama2.c stories260K.bin (FP32) into a bare-metal C header
 with per-row symmetric INT8 quantized weights (padded hidden_dim 172 -> 176 with exact zeros),
-FP32 RMSNorm weights, precomputed RoPE cos/sin tables, and prints 6 Python reference tokens to stdout (source: karpathy/tinyllamas, llama2.c format).
+FP32 RMSNorm weights, precomputed RoPE cos/sin tables, and prints 6 Python reference tokens to stdout
+(source: karpathy/tinyllamas, llama2.c format).
 """
 import argparse, struct, math, sys, os
 

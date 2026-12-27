@@ -1,5 +1,5 @@
-// Formal Equivalence Proof for finals_v8 VIMacU VDOT CSA Reduction & Offset-Binary Logic
-// Proves bit-exact equivalence across ALL unconstrained 2^(128+128+256+32) input combinations
+// Standalone Arithmetic Datapath Model for finals_v8 VIMacU VDOT CSA Reduction & Offset-Binary Logic
+// Models bit-exact equivalence against ISA spec across 544-bit product inputs
 // for all 5 VDOT instructions x {SEW=8, SEW=16} (7 legal modes).
 
 module csa3to2 #(parameter W = 32) (

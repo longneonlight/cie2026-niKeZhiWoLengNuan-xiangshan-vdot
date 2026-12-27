@@ -1,6 +1,6 @@
 # 面向边缘 AI 大语言模型推理的 RISC-V 自定义 `vdot` 指令设计与微架构优化（香山昆明湖 V2）
 
-**2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals-v8.4-final`）**  
+**2026 CIE 全国 RISC-V 高水平创新及应用大赛 · CIE-香山社区-RISC-V 应用创新赛道 · 总决赛定稿（`finals-v8.5-final`）**  
 **参赛团队**：你可知我冷暖（陈炯、周振杨，武汉大学）
 
 在国产开源高性能处理器“香山”昆明湖 V2（完整 `DefaultConfig`，含 4 切片 L3 缓存）上，**不新增一颗硬件乘法器、0 新增触发器（`perfVec` 裁剪综合口径下 `1,836` `DFF_X1` + `4` `DFFR` 保持不变）、0 新增流水级**，复用既有 `VIMacU` 双 64×64 Booth 乘法阵列，结合 **共享主 32 位 3:2 CSA 树 + 偏置式（Baugh-Wooley 风格）19 位无符号高半区 CSA + 操作数隔离 + `vdFull(63,0)` 寄存器直出 S2 旁路优化**，在 **通用逻辑深度保持 58 级（+0 级）** 的前提下，将 45nm 单 `VIMacU` 面积增量压缩至 **`+4.62%`**（`81,328 → 85,083 µm²`）、OpenSTA 标准 SDC S2 关键路径从 `3.034 ns` 直降至 **`2.286 ns`（-24.7%，关键路径重回原版 `res_data[63]`）**、ABC `stime` 延迟增量压至 **`+3.44%`**（估算 Fmax `-3.3%`）。100% 合规实现赛题标准 **`vdot.vv`**（`0xFA20A1D7`）及方案 A 5 指令家族（`SEW=8/16`），完成 **Z3 `QF_BV` 12/12 算术数据通路模型形式化等价证明（0 反例）**、完整 `DefaultConfig` 锁步 NEMU difftest（`88,199` 指令 0 失配，`480` 断言）+ **105 万次 Verilator 单元随机** + GNU `binutils 2.42` 原生汇编/反汇编，并在完整 `DefaultConfig` 上实测 **GEMV 4KB 热 L1D → 128KB 冷权重访存拐点（同 4 行 `2.12× → 2.66×`，`5.91 MAC/拍`）**、发射带宽诊断微基准与 **真实 5 层 W8A8 `stories260K` Transformer 推理（真 FP32 RMSNorm+RoPE+Causal Softmax+SwiGLU，生成 `" Once upon"`，最终步 512 维 logits 与 RVV 逐比特一致，两词与 Python Q8 参考一致，同 4 行 `1.77×` / 8 行 `2.02×`）**。
@@ -9,7 +9,7 @@
 
 ## 一、怎么读本仓库（推荐阅读顺序）
 
-本仓库为 **总决赛最终定稿（`finals-v8.4-final`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
+本仓库为 **总决赛最终定稿（`finals-v8.5-final`）** 的精简完整交付仓，顶层目录直达全部答辩材料、技术文档、硬件补丁、基准代码与实测证据。
 
 ### 1. 评委 3 分钟速览（推荐入口）
 1. **14 页总决赛答辩 PPT（设计思路与全栈成果，含 5 张 300-DPI 图表）**：  
@@ -32,7 +32,7 @@
 
 ---
 
-## 二、核心实测结论一览（`finals-v8.4-final`）
+## 二、核心实测结论一览（`finals-v8.5-final`）
 
 | 维度 | 核心指标 | 实测结果（完整 `DefaultConfig` 含 4 切片 L3 `emu-finals-v8` / `v7`） |
 |---|---|---|
@@ -41,7 +41,7 @@
 | **操作数隔离翻转率** | Verilator RTL `vdot` 内部 82 线（1,917 bit，`VIMacU-finals-v8.sv`，全负载 `OUT_DIFF=0`） | 仅统计 `vdot` 归约树内部翻转（非整单元功耗）：100% 非 `vdot` RVV 下 **100.00% 消除**（`41.07% → 0.00%`）；8 元素 `vdot.acc` 高半区 19b 树 **100.00% 消除**（整体 `-24.38%`）；10% `vdot16.acc` + 90% RVV 混合流量净降 **78.82%**（`evidence/v8_verilator_unit.log`） |
 | **形式化 + 全核验证** | Z3 形式化证明 + `DefaultConfig` 锁步 difftest + 105 万随机 | **Z3 `QF_BV` 算术数据通路模型形式化证明**（给定 8×int16 乘积值域）：12/12 定理 `UNSAT`（0 反例）+ 2/2 故障注入 `SAT`（`evidence/v8_formal_equiv.log`）<br>**完整 `DefaultConfig` `emu-finals-v8` 锁步 NEMU difftest**：`88,199` 提交指令 0 失配（`370` 主家族 + `110` `SEW=16` = `480` 断言）+ **16 项 RTL 陷阱自检** + **1,050,000 次 `VIMacU-finals-v8` Verilator 单元随机 0 失配** |
 | **发射带宽与冷热 GEMV 拐点** | `DefaultConfig` `emu-finals-v8` 实测（`v8_issue_bw` + `v8_gemv_memwall`） | **发射带宽诊断（128−64 边际斜率）**：纯 `vdot16.acc` `0.95`、纯 `vle8` `1.02`、交替 **`1.94–2.09` cyc/对（≈1.0 向量指令/拍）**，支持后端向量发射为主导瓶颈的判断；<br>**GEMV 4KB 热 L1D → 128KB 冷权重**：同 4 行 **`2.12× → 2.43× → 2.62× → 2.65× → 2.66×`（`5.91 MAC/拍`）**，64/96/128KB 冷点下 4 行反超 8 行（与预取器/MSHR 资源争用假说一致，待计数器消融） |
-| **真实 5 层 `stories260K` Transformer** | `karpathy/llama2.c` 真实权重（5 层、`D=64`、`FFN=172→176`、`8Q/4KV`、`512` 词表，真 FP32 RMSNorm/RoPE/Softmax/SwiGLU） | 完整 `DefaultConfig` `emu-finals-v8` 实测 2 步生成 **`" Once upon"`**（`toks=403,407`，**最终步 512 维 FP32 logits 与同代码 RVV 逐比特一致 `BIT_EXACT_OK`，两词与 Python Q8 参考一致**）：4 行强 RVV `562,401` cyc → **同 4 行 `vdot16.acc` `317,060` cyc（`1.77×`，指令 `-10.5%`）** → **8 行 `vdot16.acc` `278,279` cyc（`2.02×`，指令 `-15.2%`）**（`evidence/v8_stories260k.summary.txt`）；另有 W8A8 整数代理微层（11,776 MACs）严格同 4 行 `1.86×`（`11,326 → 6,084` cyc） |
+| **真实 5 层 `stories260K` Transformer** | `karpathy/llama2.c` 真实权重（5 层、`D=64`、`FFN=172→176`、`8Q/4KV`、`512` 词表，真 FP32 RMSNorm/RoPE/Softmax/SwiGLU） | 完整 `DefaultConfig` `emu-finals-v8` 实测 2 步生成 **`" Once upon"`**（`toks=403,407`，**最终步 512 维 FP32 logits 与同代码 RVV 逐比特一致（源码输出 `GOLDEN_TOKENS_OK` / `FINAL_LOGITS_BIT_EXACT_OK`），两词与 Python Q8 参考一致**）：4 行强 RVV `562,401` cyc → **同 4 行 `vdot16.acc` `317,060` cyc（`1.77×`，指令 `-10.5%`）** → **8 行 `vdot16.acc` `278,279` cyc（`2.02×`，指令 `-15.2%`）**（`evidence/v8_stories260k.summary.txt`）；另有 W8A8 整数代理微层（11,776 MACs）严格同 4 行 `1.86×`（`11,326 → 6,084` cyc） |
 
 ---
 
@@ -61,7 +61,7 @@ evidence/               45nm ABC + OpenSTA（无 Tcl/netlist Error，2.0ns WNS �
 
 ## 四、复现方法
 
-环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），RISC-V 交叉工具链（`riscv64-linux-gnu-gcc`）。
+环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），OpenSTA 2.0.17，Z3 4.8+，RISC-V 交叉工具链（`riscv64-linux-gnu-gcc`）。
 
 ```bash
 # 0. 先设置环境变量（非交互 shell 下必须显式导出）
@@ -93,7 +93,7 @@ bash code/synth/run_opensta_3pt.sh finals_v8 code/synth/rtl_tops/VIMacU-finals-v
 
 # 4. 运行 Z3 算术模型形式化证明 / 编译全部测试与基准 / 复跑 v8 Verilator 105 万随机与翻转率
 python3 code/formal/prove_vdot_z3.py
-# (可选) 生成真实 stories260K W8A8 权重头文件（上游 karpathy/tinyllamas stories260K.bin SHA256: b0a507e7...f2696）
+# (可选) 生成真实 stories260K W8A8 权重头文件（上游 https://huggingface.co/karpathy/tinyllamas/tree/main stories260K.bin SHA256: b0a507e703716f1745d8b2a580172711b6a55f58f2f549e01387b756173f2696）
 python3 code/bench/gen_stories260k_q8.py --bin stories260K.bin --tok tok512.bin --out /tmp/stories260k_q8.h
 bash code/bench/build_all.sh /tmp/vdot_bins
 bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
@@ -104,7 +104,7 @@ bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
 ## 五、口径、版本映射与边界说明
 
 1. **版本同源映射**：
-   - `VLEN=128` 最终定稿 RTL：`patches/xiangshan-vdot-finals-v8.diff` + `patches/VdotOpcode.scala` + `patches/yunsuan-vdfull.diff`（在 `v7` 基础上仅 1 行 `lowRawE8` 改直连 `_.io.vdFull(63, 0)`；`emu-finals-v8`、`ppa5_final_finals_v8.txt`、`v8_opensta_summary.txt`、`v8_verilator_unit.log` 及 `v8_*.summary.txt` 均源于此版（注：`v8_sew16_diff` 与 `v8_traps` 摘要保留构建期旧横幅文本，功能断言与源码一致）；`v7` 产物保留作历史演进对照；Binutils/NEMU 补丁面向赛题本地定制，非上游合入 PR）。
+   - `VLEN=128` 最终定稿 RTL：`patches/xiangshan-vdot-finals-v8.diff` + `patches/VdotOpcode.scala` + `patches/yunsuan-vdfull.diff`（在 `v7` 基础上仅 1 行 `lowRawE8` 改直连 `_.io.vdFull(63, 0)`；`emu-finals-v8`、`ppa5_final_finals_v8.txt`、`v8_opensta_summary.txt`、`v8_verilator_unit.log` 及 `v8_*.summary.txt` 均源于此版（注：`v8_sew16_diff`、`v8_traps` 与 `v8_stories260k` 摘要保留构建期旧横幅/旧 `BIT_EXACT_OK` 标签文本，功能断言与数值与最终源码完全一致）；`v7` 产物保留作历史演进对照；Binutils/NEMU 补丁面向赛题本地定制，非上游合入 PR）。
    - NEMU 参考模型：`patches/nemu-vdot-finals-v6.diff`（对应仿真所用 `nemu-finals-v5.so`，`v5→v7` 期间 ISA 语义零变更，两者源码完全一致；当前仅实现 `VLEN=128` 语义）。
    - `VLEN=256` 实验性综合：`patches/vlen256-experimental.diff`（仅在 `finals_v7` 基础上泛化 `VIMacU.scala` 输入分组与 `ByteMaskTailGen.scala`，**仅完成 Chisel 生成与 Nangate 45nm 综合，未进行全核仿真**）。
 2. **PPA 口径与 `perfVec` 裁剪 top 归档**：综合顶层为 `-top VIMacU -flatten`（开源 `NangateOpenCellLibrary_typical.lib`，`buffer; upsize; dnsize; topo; stime`，无 SDC、`WireLoad = "none"`，属综合后逻辑延迟估算而非后端 sign-off）。`VLEN=128` 四点（Baseline / Contest-Min / `finals_v7` / `finals_v8`）所用剔除 `perfVec` 调试计数器的顶层已全部归档在 `code/synth/rtl_tops/`（均严格 `1,836` `DFF_X1` + `4` `DFFR` = `1,840` 时序单元，0 新增 DFF），按第 4 节命令可直接复现；完整带 `perfVec` 的 `build/rtl/VIMacU.sv` 额外包含 `1,154` bit 调试计数寄存器（`2,990` `DFF_X1`，`+5,218.4 µm²`）。`finals_v8` 逻辑深度 `ltp -noff` 保持 58 级，ABC 映射延迟压至 `1.569 ns`（仅 `+3.44%`，Fmax `659.2 → 637.3 MHz` `-3.3%`），OpenSTA 2.0.17（无 Tcl/netlist Error；2.0ns 未收敛，WNS −0.46ns / TNS −539.41ns，仅供相对评估）S2 延迟从 `v7` 的 `3.034 ns` 降至 `2.286 ns`（`-24.7%`，相对基线 `2.157 ns` 仍 `+5.97%`，非后端 sign-off）。

@@ -1,7 +1,8 @@
 #include "baremetal.h"
 #include "vdot_intrinsics.h"
 
-/* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; uses linear shift/clamp attention proxy, piecewise-linear FFN gate proxy, fixed last-row KV write (rows 0..14 random), omitting float Softmax/RMSNorm/RoPE/causal mask)
+/* W8A8 Integer Proxy Micro-Layer (llama2.c micro-layer; uses linear shift/clamp attention proxy, piecewise-linear FFN gate proxy,
+ * fixed last-row KV write (rows 0..14 random), omitting float Softmax/RMSNorm/RoPE/causal mask)
  * Dimensions: D=32, n_heads=2, head_dim=16, seq_len=16, ffn_dim=64, vocab=16
  * Total MACs: 3072 (QKV) + 512 (QK^T) + 512 (weighted V) + 1024 (Wo) + 6144 (FFN) + 512 (LM Head) = 11,776 MACs.
  * Includes strict same-tiling 4-row vdot16.acc alongside 4-row strong RVV and 8-row vdot16.acc ablation.

@@ -4,7 +4,8 @@
 /* Microbenchmark: Vector Issue/Dispatch Bandwidth vs 7-cycle RAW Latency
  * Measures alternating independent vle8.v + vdot16.acc pairs (4/8 independent accumulators)
  * vs pure vdot16.acc independent throughput and pure vle8.v throughput.
- * Measures isolated marginal throughput to assess whether GEMV 5.05-5.82 (finals_v7 L3 32x256 hot L1D; v8 memwall 4.35-5.91) MAC/cycle is bounded by vector issue/dispatch rate
+ * Measures isolated marginal throughput to assess whether GEMV 5.05-5.82
+ *   (finals_v7 L3 32x256 hot L1D; v8 memwall 4.35-5.91) MAC/cycle is bounded by vector issue/dispatch rate
  * rather than 7-cycle RAW latency (which has a 9.14 MAC/cycle roof at 4 rows).
  */
 static int8_t buf_x[64] __attribute__((aligned(64)));

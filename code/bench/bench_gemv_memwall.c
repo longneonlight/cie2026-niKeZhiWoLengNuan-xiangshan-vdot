@@ -2,7 +2,8 @@
 #include "vdot_intrinsics.h"
 
 /* GEMV Memory-Wall Inflection Curve Benchmark (Hot L1D -> L1D Edge -> Cold Beyond-L1D)
- * Sweeps weight matrix footprint from 4 KB (hot L1D) 4/16 KB hot + 64/96/128 KB cold (256 KB buffer = 128 KB weights + 128 KB eviction scratch) (cold beyond 64KB L1D)
+ * Sweeps weight matrix footprint from 4 KB (hot L1D) 4/16 KB hot + 64/96/128 KB cold
+ *   (256 KB buffer = 128 KB weights + 128 KB eviction scratch) (cold beyond 64KB L1D)
  * comparing 4-row strong RVV vs 4-row vdot16.acc vs 8-row vdot16.acc with exact bit-level check.
  */
 #define MAX_W_BYTES (256 * 1024)

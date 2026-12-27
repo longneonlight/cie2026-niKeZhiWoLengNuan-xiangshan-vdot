@@ -1,8 +1,8 @@
-# 2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 总决赛技术升级报告（`finals-v8.4`）
+# 2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 总决赛技术升级报告（`finals-v8.5`）
 
 **项目**：面向边缘 AI 大语言模型推理的 RISC-V 自定义 `vdot` 指令设计与微架构优化（香山昆明湖 V2）  
 **团队**：你可知我冷暖（陈炯、周振杨）  
-**最终版本**：`finals-v8.4-final`（`vdFull` 寄存器直出 S2 时序优化 + Z3 12/12 算术模型形式化证明 + OpenSTA 无 Tcl/netlist Error 剖析（2.0ns 未收敛，v8 WNS −0.46ns，仅供相对评估） + 完整 `DefaultConfig` 4 切片 L3 全核实测 + 真实 5 层 `stories260K` Transformer 推理 + GEMV 4KB→128KB 冷热访存实测 + 边际发射带宽诊断）
+**最终版本**：`finals-v8.5-final`（`vdFull` 寄存器直出 S2 时序优化 + Z3 12/12 算术模型形式化证明 + OpenSTA 无 Tcl/netlist Error 剖析（2.0ns 未收敛，v8 WNS −0.46ns，仅供相对评估） + 完整 `DefaultConfig` 4 切片 L3 全核实测 + 真实 5 层 `stories260K` Transformer 推理 + GEMV 4KB→128KB 冷热访存实测 + 边际发射带宽诊断）
 
 ---
 
@@ -68,7 +68,7 @@
    - **W8A8 Linear GEMV（`32×256 = 8,192 MACs`）**：标量 `15,961` 拍 → **4 行强 RVV `3,654` 拍**（零 `vsetvli` `e16,m2` RVV 为 `5,231` 拍）→ 题面 `vdot.vv` `7,053` 拍 → `vdot.acc` `3,005` 拍 → **`vdot16.acc` 4 行分块 `1,623` 拍**（`5.05 MAC/拍`，相对 4 行强 RVV **2.25×**、相对标量 **9.83×**）→ **`vdot16.acc` 8 行分块消融 `1,407` 拍**（**5.82 MAC/拍**，相对 4 行强 RVV **2.60×**、相对标量 **11.34×**、相对 `vdot.vv` **5.01×**，动态指令较 4 行强 RVV 减 **33.8%**、较标量压缩 **29.5×**）。
    - **Self-Attention `Q·K^T`（`T=32, D=128 = 4,096 MACs`）**：标量 `8,377` 拍 → **4 行强 RVV `2,065` 拍**（`e16,m2` RVV 为 `2,847` 拍）→ `vdot16.acc` 4 行分块 **`964` 拍**（`4.25 MAC/拍`，**2.14×** vs 4 行强 RVV / **8.69×** vs 标量）→ **8 行分块消融 `838` 拍**（**4.89 MAC/拍**，相对 4 行强 RVV **2.46×**、相对标量 **10.00×**）。
    - **W8A8 整数代理微层（`llama2.c` micro-layer，`11,776 MACs`）与严格同 4 行对照（`v8_l3_llm_block.summary.txt`）**：补齐 4 行 `vdot16.acc` 严格同分块实测（`6,084` 拍 vs 4 行强 RVV `11,326` 拍 = **`1.86×`** / 相对标量 `23,288` 拍 = **`3.83×`**，`tok=11` 逐比特一致，注：该代理微层使用线性移位夹紧与分段线性门控）。
-   - **真实 5 层 W8A8 `stories260K` Transformer 完整推理（`bench_stories260k_real.c` → `evidence/v8_stories260k.summary.txt`，完整 `DefaultConfig` `emu-finals-v8` 实测）**：接入开源 `karpathy/llama2.c` 真实预训练权重（`dim=64, hidden=172→176, 5 层, 8Q/4KV GQA, 512 词表`），实现**真实 FP32 RMSNorm、真实 FP32 RoPE、真实 Causal GQA Softmax、真实 FP32 SwiGLU** 与 W8A8 逐行量化线性层，完成 2 步真实英文生成（`BOS=1 → toks=403,407` 即 **`" Once upon"`**，**最终步 512 维 FP32 logits 与同代码 RVV 参考逐比特一致 `BIT_EXACT_OK`，两词序列与独立 Python Q8 参考一致**）：4 行强 RVV `562,401` 拍（`539,518` 指令）→ **严格同 4 行 `vdot16.acc` `317,060` 拍（`1.77×`，指令 `-10.5%`）** → **8 行 `vdot16.acc` `278,279` 拍（`2.02×`，指令 `-15.2%`）**。
+   - **真实 5 层 W8A8 `stories260K` Transformer 完整推理（`bench_stories260k_real.c` → `evidence/v8_stories260k.summary.txt`，完整 `DefaultConfig` `emu-finals-v8` 实测）**：接入开源 `karpathy/llama2.c` 真实预训练权重（`dim=64, hidden=172→176, 5 层, 8Q/4KV GQA, 512 词表`），实现**真实 FP32 RMSNorm、真实 FP32 RoPE、真实 Causal GQA Softmax、真实 FP32 SwiGLU** 与 W8A8 逐行量化线性层，完成 2 步真实英文生成（`BOS=1 → toks=403,407` 即 **`" Once upon"`**，**最终步 512 维 FP32 logits 与同代码 RVV 参考逐比特一致（最终源码输出 `GOLDEN_TOKENS_OK` / `FINAL_LOGITS_BIT_EXACT_OK`，归档摘要保留旧 `BIT_EXACT_OK` 标签），两词序列与独立 Python Q8 参考一致**）：4 行强 RVV `562,401` 拍（`539,518` 指令）→ **严格同 4 行 `vdot16.acc` `317,060` 拍（`1.77×`，指令 `-10.5%`）** → **8 行 `vdot16.acc` `278,279` 拍（`2.02×`，指令 `-15.2%`）**。
 4. **边际发射带宽诊断与 4KB→128KB 冷热 GEMV 访存曲线（`DefaultConfig` `emu-finals-v8`）**：
    - **发射带宽诊断（`bench_issue_bw.c` → `evidence/v8_issue_bw.summary.txt`）**：以 `N=128` 减 `N=64` 扣除固定开销后的边际斜率实测：纯 `vdot16.acc` `0.95` cyc/条、纯 `vle8.v` `1.02` cyc/条、交替配对 `vle8 + vdot16.acc` 为 **`1.94–2.09` cyc/对（≈1.0 向量指令/拍）**，支持 GEMV 主导瓶颈为后端向量发射节奏而非 7 拍 RAW 的判断（4 路 RAW 上界为 `9.14 MAC/拍`）。
    - **GEMV 4KB 热 L1D → 128KB 超 L1D 冷权重访存拐点（`bench_gemv_memwall.c` → `evidence/v8_gemv_memwall.summary.txt`）**：在完整 `DefaultConfig`（64KB L1D + 1MB L2 + 4 切片 L3）下，同 4 行加速比随规模从 `2.12× (4KB)` → `2.43× (16KB)` → `2.62× (64KB)` → `2.65× (96KB)` → **`2.66× (128KB，5.91 MAC/拍)`** 稳步攀升；同时观察到从 64KB 冷权重起（64/96/128KB）**4 行 `vdot16.acc` 反超 8 行**（128KB `22,186 vs 22,805` cyc），该现象与 4/8 条跨步权重流对硬件流预取器及 L1D MSHR 争用差异的解释假说一致（尚待硬件事件计数器消融验证）。

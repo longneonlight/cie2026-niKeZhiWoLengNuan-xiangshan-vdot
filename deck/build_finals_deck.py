@@ -208,7 +208,7 @@ add_card(s3, 0.55, 4.78, 5.95, 2.05, "工程排坑：从编码冲突到 110,685 
 ], accent=CORAL)
 add_card(s3, 6.80, 4.78, 5.98, 2.05, "软件与工具链：通用宏 + GNU Binutils 2.42 原生支持", [
     "• 通用内联宏 vdot_intrinsics.h 支持 v0..v31 任意向量寄存器，已在全部 L2/L3 与 W8A8 整数代理微层基准中启用。",
-    "• 提交 GNU binutils 2.42 补丁（binutils-2.42-vdot.diff），as-new 原生汇编 vdot.vv v3,v2,v1 → 0xfa20a1d7，objdump -d 直接反汇编真实 LLM ELF 为 vdot16.acc.vv。",
+    "• 提交 GNU binutils 2.42 补丁（binutils-2.42-vdot.diff），as-new 原生汇编 vdot.vv v3,v2,v1 → 0xfa20a1d7，objdump -d 直接反汇编 W8A8 代理微层 ELF 为 vdot16.acc.vv。",
     "• 非法条件严格对齐：vm=0、LMUL≠m1、vstart≠0、越界 SEW 精确触发 mcause=2。"
 ], accent=BLUE)
 add_notes(s3, "本页展示赛题标准vdot.vv与4条扩展指令的完整编码。通过脚本穷举校验471条译码表项110685对0冲突，并提供通用内联宏。")
@@ -272,7 +272,7 @@ add_table(s7, 0.55, 1.25, 12.23, 3.85,
     [
         ["test_vdot_family_diff", "DefaultConfig 锁步 difftest", "370 断言", "63,286", "5 指令定向/300 随机 + 0x00014080 CSA 反例 + 0x3FFFF/0x40000 借位 + vd==vs1==vs2 + VIMacU 交错", "PASS (0 失配)"],
         ["test_sew16_diff", "DefaultConfig 锁步 difftest", "110 断言", "24,913", "SEW=16 满载（含 -32768*-32768、vl=0/4、tu/mu、vd==vs1、8 连 RAW、50×2 随机）", "PASS (0 失配)"],
-        ["prove_vdot_z3.py", "Z3 QF_BV 形式化等价证明", "12 定理 + 2 故障注入", "算术模型全值域", "算术数据通路模型对 ISA 规格等价：19b 零进位丢失 + -2^18 抵消 + 7 模式（给定 8×int16 乘积值域）", "UNSAT 12/12"],
+        ["prove_vdot_z3.py", "Z3 QF_BV 形式化等价证明", "12 定理 + 2 故障注入", "算术模型定义域", "算术数据通路模型对 ISA 规格等价：19b 零进位丢失 + -2^18 抵消 + 7 模式（给定 8×int16 乘积值域）", "UNSAT 12/12"],
         ["sim_1m_random_vimacu", "Verilator RTL 单元随机", "1,050,000 向量", "—", "VIMacU-finals-v8 全部 7 种合法 (op, sew) 各 15 万次随机向量逐比特比对 + 翻转率复验", "PASS (0 失配)"],
         ["test_vdot_traps_clean", "DefaultConfig --no-diff", "16 陷阱", "1,002", "vm=0、e16(非vdot16)/e32/e64、m2/m4/mf2、vstart=1/4/16（精确触发 mcause=2）", "PASS (16/16)"],
         ["decode-disjoint-v8", "静态译码穷举 + 草案校验", "471 条 / 110,685 对", "—", "VecDecoder 内部 0 重叠 + Zvdot4a8i 草案 0 重叠（注：与 xtheadvector 互斥）", "PASS (0 冲突)"],
@@ -283,7 +283,7 @@ add_card(s7, 0.55, 5.25, 12.23, 1.55, "形式化证明 + 完整 DefaultConfig + 
     "• 核内 2 套程序 lock-step difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 0 失配 + Z3 12/12 算术数据通路模型形式化证明（故障注入 2/2 检出）。",
     "• 配套标准 git diff -p1 格式 GNU binutils 2.42 补丁（binutils-2.42-vdot.diff），支持 5 条指令原生汇编与反汇编。"
 ], accent=NAVY, body_size=10.4)
-add_notes(s7, "我们在完整DefaultConfig含4切片L3的emu-finals-v8上跑通了88199条锁步difftest指令零失配与16项陷阱自检，VIMacU-v8通过105万次单元随机，并用Z3形式化证明了19位偏置CSA在全输入空间无任何反例。")
+add_notes(s7, "我们在完整DefaultConfig含4切片L3的emu-finals-v8上跑通了88199条锁步difftest指令零失配与16项陷阱自检，VIMacU-v8通过105万次单元随机，并用Z3形式化证明了19位偏置CSA在算术模型定义域无任何反例。")
 
 # SLIDE 8: L1 Waveform & RAW
 s8 = prs.slides.add_slide(BLANK)
@@ -301,7 +301,7 @@ add_notes(s8, "我们用fence加三点拟合克服了乱序核mcycle噪声，并
 
 # SLIDE 9: L2 & L3 Charts
 s9 = prs.slides.add_slide(BLANK)
-add_header(s9, "L2 & L3 多层次实测：强 RVV 基线对比与边缘 LLM 算子闭环", "直面“无累加”瓶颈，用真实 W8A8 Linear GEMV 与 Self-Attention Q·K^T 兑现硬件加速", 9)
+add_header(s9, "L2 & L3 多层次实测：强 RVV 基线对比与边缘 LLM 算子闭环", "直面“无累加”瓶颈，用 W8A8 Linear GEMV 与 Self-Attention Q·K^T 微基准兑现硬件加速", 9)
 s9.shapes.add_picture(str(CHARTS / "fig2_l2_l3_speedup.png"), Inches(0.35), Inches(1.15), width=Inches(12.63))
 add_card(s9, 0.55, 5.65, 12.23, 1.22, "完整 DefaultConfig (emu-finals-v8) 实测：GEMV 冷热访存曲线 + 真实 5 层 stories260K Transformer", [
     "• L2 K=1024 同 4 路强 RVV 领先 1.60×；GEMV 从 4KB 热 L1D 到 128KB 超 L1D 冷权重同 4 行加速比从 2.12× 稳步升至 2.66× (5.91 MAC/拍)。",
@@ -395,7 +395,7 @@ bullets14 = [
     "1. 三零复用 + OpenSTA 突破（finals_v8）：0 新增乘法器 / 0 新增 DFF / 0 新增流水级；vdFull 直出将 OpenSTA S2 从 3.034→2.286 ns (-24.7%)，ABC 仅 +3.44%，面积仅 +4.62%；隔离降翻转 78.82%。",
     "2. 全维验证闭环：完整 DefaultConfig 锁步 difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 + Z3 12/12 算术模型形式化证明 + GNU binutils 2.42 原生汇编/反汇编。",
     "3. 真实小模型整网与冷热访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K 预训练小模型（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"（末步 512 logits 与 RVV 逐比特一致）。",
-    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.4-final）。"
+    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.5-final）。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True
