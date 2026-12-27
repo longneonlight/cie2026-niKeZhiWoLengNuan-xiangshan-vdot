@@ -159,7 +159,7 @@ set_font(r2, size=34, bold=True, color=WHITE)
 
 tb3 = s1.shapes.add_textbox(Inches(0.9), Inches(3.75), Inches(11.5), Inches(0.9))
 tb3.text_frame.word_wrap = True
-r3 = tb3.text_frame.paragraphs[0].add_run(); r3.text = "基于“香山”昆明湖 V2 处理器：零新增乘法器复用 · 3:2 CSA 统一归约树 · SEW=8/16 多态指令家族 · 边缘 LLM 算子闭环"
+r3 = tb3.text_frame.paragraphs[0].add_run(); r3.text = "香山昆明湖 V2 · 零新增乘法器复用 · 偏置 19b CSA · vdFull 时序旁路 · 真实 5 层 stories260K 实测"
 set_font(r3, size=15.5, color=RGBColor(0xE2, 0xE8, 0xF0))
 
 tb4 = s1.shapes.add_textbox(Inches(0.9), Inches(6.15), Inches(11.5), Inches(0.8))
@@ -172,14 +172,14 @@ s2 = prs.slides.add_slide(BLANK)
 add_header(s2, "问题背景与核心矛盾：边缘 LLM 推理的向量点积瓶颈", "为何需要“零乘法器复用 + 累加满载”自定义指令扩展", 2)
 add_card(s2, 0.55, 1.25, 5.95, 2.45, "边缘 AI 大语言模型推理的计算特征", [
     "• W8A8 量化 LLM（Qwen2-0.5B / TinyLlama-1.1B）中，Linear 投影 GEMV 与 Self-Attention Q·K^T 占总计算量 60%–80%。",
-    "• 边缘端 Decode 阶段以 batch=1 向量-矩阵乘（GEMV）为主，核心是大量高密度 int8 点积；片上驻留/Prefill/小块 Attention 场景下计算侧瓶颈显著（注：后文 L2/L3 为 L1 热 Cache 计算侧上限，未含片外 DRAM 带宽）。",
+    "• 边缘端 Decode 以 batch=1 的 GEMV 为主，核心是高密度 int8 点积（热 L1D 测计算上限，后文同步补充 64–128KB 跨 L1D 冷权重测试）。",
     "• 现有 RVV 1.0 需用 vwmul + vwadd.wv / vwredsum 多条指令组合，指令发射与 vsetvli 切换开销显著。"
 ], accent=BLUE)
 add_card(s2, 6.80, 1.25, 5.98, 2.45, "我们的设计目标与四大核心亮点", [
     "• 100% 合规赛题基石：精确实现 vdot.vv（0xFA20A1D7，SEW=8，固定 8 元素 int8，高位清零）。",
     "• 零新增乘法器：复用香山 VIMacU 双 64×64 Booth 阵列 + 3:2 CSA 统一归约树 + 操作数隔离。",
     "• 面向真实 LLM 扩展（方案 A）：扩展 vdot.acc / vdot16 / vdot16.acc / vdot2 与 SEW=16 多态支持。",
-    "• 全栈闭环验证：2 套核内 lock-step difftest (88,199 指令 0 失配，480 断言) + 105 万次 RTL 随机 + GNU binutils + 操作数隔离翻转率实测。"
+    "• 多层验证：DefaultConfig 锁步 DiffTest（88,199 指令 0 失配）+ 105 万单元随机 + Z3 12/12 UNSAT + GNU binutils 2.42。"
 ], accent=TEAL)
 add_kpi(s2, 0.55, 4.15, 2.85, 1.85, "0 颗 / +4.62%", "新增乘法器 / 45nm FU 面积", "ltp=58, ABC +3.44%, OpenSTA -24.7%", TEAL)
 add_kpi(s2, 3.68, 4.15, 2.85, 1.85, "2.12×→2.66×", "GEMV 4KB→128KB 同4行", "超L1D冷权重达 5.91 MAC/拍", BLUE)
@@ -224,7 +224,8 @@ s5 = prs.slides.add_slide(BLANK)
 add_header(s5, "微架构深度优化：Baugh-Wooley 19b 偏置、58 级保持与乱序排错", "v1 (+5,497 门) → v3 (70级) → v4 (59级) → v6 → v7 → finals_v8：严格 58 级 (+0) & +4.62% 面积 & vdFull 直出", 5)
 add_card(s5, 0.55, 1.25, 3.88, 5.55, "1. 共享主 CSA + Baugh-Wooley 19b 极简", [
     "• 问题暴露：v3 串行 CPA 恶化至 70 级；v4 并列 3 棵 CSA 树仍有 +1 级（59 级）；v6 32b 高半区存在 13 位符号扩展冗余。",
-    "• v6/v7 极简重构：主 32b CSA 共享 SEW=8 低半区与 SEW=16（oldVd 并入 9→6）；高半区 Baugh-Wooley 符号翻转（偏置项上限 49,152，8×49,152=393,216 < 2¹⁹，0 溢出），-2¹⁸ 经 14b accHiDec 折叠；v8 仅 1 行改 vdFull 直出切断 S2 舍入链。",
+    "• v6/v7 精简：主 32b CSA 共享 SEW=8 低半区与 SEW=16；高半区符号翻转转 19b 无符号压缩（8×49,152 < 2¹⁹，省 40% FA），偏置 -2¹⁸ 并行折入主树。",
+    "• v8 提速：仅改 1 行直连 walOut（vdFull），绕开 S2 舍入链。",
     "• 单级输出 Mux + v8 vdFull 直出：既有 mgu 仅过 2:1 Mux（58 级 +0），v8 直连 walOut 切断 S2 舍入链。"
 ], accent=CORAL, body_size=10.6)
 add_card(s5, 4.72, 1.25, 3.88, 5.55, "2. 操作数隔离翻转率实测 & 零破坏", [
@@ -260,7 +261,8 @@ add_table(s6, 7.88, 1.22, 4.92, 3.45,
 )
 add_card(s6, 7.88, 4.78, 4.92, 2.08, "OpenSTA 精准定位 + 1 行代码零代价降延迟/降面积", [
     "• 根因：v7 低半区误经 VIMac64b 内部 Adder_chain_rnd/vdFixP，拖长 S2 至 3.034 ns。",
-    "• 修复：改为直出 walOut (io.vdFull(63,0))，S2 重回原版 res[63] (2.286 ns, 较 v7 -24.7%, 较基线 +5.97%)；ABC 仅 +3.44%，面积 +4.62% (0 新 DFF)；无 Tcl/netlist Error（2.0ns 未收敛 WNS -0.46ns，仅供相对评估）。"
+    "• 修复：直出 walOut（io.vdFull），S2 降至 2.286 ns（较 v7 -24.7%，回到原版 res[63]），ABC +3.44%，面积 +4.62%（0 新 DFF）。",
+    "• 口径：单 FU 综合估算，2.0ns WNS -0.46ns，非后端签核。"
 ], accent=TEAL, body_size=9.1)
 add_notes(s6, "通过OpenSTA分阶段时序剖析，我们定位到v7的S2延迟飙升至3.034ns是因为低半区误经了VIMac64b内部舍入进位链；改为直接从walOut寄存器io.vdFull(63,0)抽头后，OpenSTA延迟直降至2.286ns、关键路径重回原版res[63]，ABC延迟增量从+11.36%压至+3.44%，面积同步再省1282平方微米，仅增+4.62%且0新增DFF。")
 
@@ -280,8 +282,8 @@ add_table(s7, 0.55, 1.25, 12.23, 3.85,
     col_widths=[2.15, 2.00, 1.45, 1.05, 4.23, 1.35], font_size=8.9
 )
 add_card(s7, 0.55, 5.25, 12.23, 1.55, "形式化证明 + 完整 DefaultConfig + GNU Binutils 2.42 工具链闭环", [
-    "• 核内 2 套程序 lock-step difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 0 失配 + Z3 12/12 算术数据通路模型形式化证明（故障注入 2/2 检出）。",
-    "• 配套标准 git diff -p1 格式 GNU binutils 2.42 补丁（binutils-2.42-vdot.diff），支持 5 条指令原生汇编与反汇编。"
+    "• 全核 DefaultConfig 锁步 DiffTest（88,199 指令 0 失配，480 断言）+ 105 万单元随机 0 失配 + Z3 算术模型 12/12 UNSAT（2/2 故障注入检出）。",
+    "• 配套 GNU binutils 2.42 本地定制补丁（binutils-2.42-vdot.diff），支持 5 条指令汇编与反汇编。"
 ], accent=NAVY, body_size=10.4)
 add_notes(s7, "我们在完整DefaultConfig含4切片L3的emu-finals-v8上跑通了88199条锁步difftest指令零失配与16项陷阱自检，VIMacU-v8通过105万次单元随机，并用Z3形式化证明了19位偏置CSA在算术模型定义域无任何反例。")
 
@@ -388,14 +390,14 @@ bar14 = s14.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(5.65), Inche
 bar14.fill.solid(); bar14.fill.fore_color.rgb = TEAL; bar14.line.fill.background()
 
 tb14 = s14.shapes.add_textbox(Inches(0.9), Inches(1.15), Inches(11.5), Inches(0.9))
-r14 = tb14.text_frame.paragraphs[0].add_run(); r14.text = "总结：以极简硬件复用，释放边缘 AI 大模型推理潜能"
+r14 = tb14.text_frame.paragraphs[0].add_run(); r14.text = "总结：零新增乘法器的香山 vdot 扩展与全栈验证"
 set_font(r14, size=30, bold=True, color=WHITE)
 
 bullets14 = [
-    "1. 三零复用 + OpenSTA 突破（finals_v8）：0 新增乘法器 / 0 新增 DFF / 0 新增流水级；vdFull 直出将 OpenSTA S2 从 3.034→2.286 ns (-24.7%)，ABC 仅 +3.44%，面积仅 +4.62%；隔离降翻转 78.82%。",
-    "2. 全维验证闭环：完整 DefaultConfig 锁步 difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 + Z3 12/12 算术模型形式化证明 + GNU binutils 2.42 原生汇编/反汇编。",
-    "3. 真实小模型整网与冷热访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K 预训练小模型（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"（末步 512 logits 与 RVV 逐比特一致）。",
-    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.5-final）。"
+    "1. 极简复用（v8）：0 新乘法器 / 0 新 DFF / 0 新流水级；vdFull 直出将 OpenSTA S2 从 3.034 降至 2.286 ns（-24.7%），面积 +4.62%，混合翻转降 78.82%。",
+    "2. 扎实验证：DefaultConfig 88,199 指令锁步 0 失配（480 断言）+ 16 陷阱 + 105 万单元随机 + Z3 算术模型 12/12 UNSAT + binutils 2.42 工具链。",
+    "3. 真实实测：GEMV 跨 64KB L1D（4→128KB）同 4 行达 2.66×（5.91 MAC/拍）；5 层 stories260K 同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"。",
+    "4. 规范可扩展：471 条译码 0 冲突，SEW=16 全核闭环，VLEN=256 实验性综合（+7.56%），与 Zvdot4a v0.7 槽位 0 重叠（tag: finals-v8.8-final）。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True
