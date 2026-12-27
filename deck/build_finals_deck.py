@@ -333,7 +333,7 @@ add_notes(s10, "表中汇总了完整DefaultConfig emu-finals-v8全量实测明�
 
 # SLIDE 11: Honest Roofline & Issue-BW Proof
 s11 = prs.slides.add_slide(BLANK)
-add_header(s11, "微架构性能诊断：Roofline、发射带宽微基准实锤与预取拐点", "bench_issue_bw 边际斜率 (128−64) 实测 1.94–2.09 cyc/对 (≈1.0 向量指令/拍)，支持发射带宽瓶颈判断", 11)
+add_header(s11, "微架构性能诊断：Roofline、边际发射带宽实测与冷热访存观察", "bench_issue_bw 边际斜率 (128−64) 实测 1.94–2.09 cyc/对 (≈1.0 向量指令/拍)，支持发射带宽瓶颈判断", 11)
 s11.shapes.add_picture(str(CHARTS / "fig3_roofline_raw.png"), Inches(0.45), Inches(1.22), width=Inches(12.43))
 add_card(s11, 0.55, 5.82, 12.23, 1.05, "边际发射带宽实测 + 冷热访存反转观察（DefaultConfig emu-finals-v8）", [
     "• bench_issue_bw 边际斜率（128−64 扣固定开销）：纯 vdot 0.95、纯 vle8 1.02、交替 1.94–2.09 cyc/对（≈1.0 向量指令/拍），支持后端向量发射为主导瓶颈的判断。",
@@ -394,8 +394,8 @@ set_font(r14, size=30, bold=True, color=WHITE)
 bullets14 = [
     "1. 三零复用 + OpenSTA 突破（finals_v8）：0 新增乘法器 / 0 新增 DFF / 0 新增流水级；vdFull 直出将 OpenSTA S2 从 3.034→2.286 ns (-24.7%)，ABC 仅 +3.44%，面积仅 +4.62%；隔离降翻转 78.82%。",
     "2. 全维验证闭环：完整 DefaultConfig 锁步 difftest（88,199 指令 0 失配，480 断言）+ 105 万次 VIMacU-v8 单元随机 + Z3 12/12 算术模型形式化证明 + GNU binutils 2.42 原生汇编/反汇编。",
-    "3. 真实大模型与跨级访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\" 逐比特一致。",
-    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.1-final）。"
+    "3. 真实小模型整网与冷热访存实测：GEMV 4KB→128KB 冷权重同 4 行达 2.66× (5.91 MAC/拍)；真实 5 层 stories260K 预训练小模型（真 RMSNorm/RoPE/Softmax/SwiGLU）同 4 行 1.77× / 8 行 2.02×，生成 \"Once upon\"（末步 512 logits 与 RVV 逐比特一致）。",
+    "4. 合规且面向未来：471 条译码 0 冲突，已落地 SEW=16 仿真闭环、VLEN=256 实验性综合（含 Vsetu 4-bit 修复）及 Zvdot4a8i 草案无重叠编码（tag: finals-v8.2-final）。"
 ]
 tb14b = s14.shapes.add_textbox(Inches(0.95), Inches(2.25), Inches(11.4), Inches(3.1))
 tb14b.text_frame.word_wrap = True

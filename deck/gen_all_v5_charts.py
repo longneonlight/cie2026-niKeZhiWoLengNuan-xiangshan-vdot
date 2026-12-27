@@ -131,7 +131,7 @@ for i, (b, c, sb) in enumerate(zip(b0, l2_cycs, sp0)):
 sizes_lbl = ["4KB\n(热L1D)", "16KB\n(热L1D)", "64KB\n(冷权重)", "96KB\n(超L1D)", "128KB\n(超L1D)"]
 rvv4_c = [1993, 6974, 29664, 44303, 59007]
 v4_c   = [941,  2867, 11314, 16704, 22186]
-v8_c   = [909,  2780, 11604, 17158, 22805]
+v8_c   = [814,  2668, 11604, 17158, 22805]
 sp_v4  = [r / v for r, v in zip(rvv4_c, v4_c)]
 sp_v8  = [r / v for r, v in zip(rvv4_c, v8_c)]
 x1 = np.arange(len(sizes_lbl))

@@ -34,7 +34,7 @@ MODES=(
     t1=$(date +%s%3N)
     dt=$((t1 - t0))
     if echo "$out" | grep -q "Networks are equivalent"; then
-      printf "  [PROVED] mode=%s %-16s ABC_CEC=EQUIVALENT (%d ms) -- 0 counterexamples across all 2^544 inputs\n" "$m" "$name" "$dt"
+      printf "  [PROVED] mode=%s %-16s ABC_CEC=EQUIVALENT (%d ms) -- 0 counterexamples across arithmetic datapath model (unconstrained 544-bit product inputs)\n" "$m" "$name" "$dt"
     else
       printf "  [FAILED] mode=%s %-16s (%d ms)\n%s\n" "$m" "$name" "$dt" "$out"
       ALL_OK=0
