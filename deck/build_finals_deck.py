@@ -335,9 +335,9 @@ add_lines(s11, 0.72, 1.50, 5.85, 5.25, [
     ("• 优化 B — 操作数隔离：非 vdot 时 CSA 树入口锁 0，常规 RVV 翻转从 41.07% 降到 0%（10% 混合流量净降 78.82%）。", 14.8, False, BODY, FONT_CN),
 ], gap=11)
 
-fig1 = CHARTS / "fig1_vimacu_arch.png"
-if fig1.exists():
-    s11.shapes.add_picture(str(fig1), Inches(6.80), Inches(1.62), width=Inches(5.85))
+fig10 = CHARTS / "fig10_vdot_reuse_legend.png"
+if fig10.exists():
+    s11.shapes.add_picture(str(fig10), Inches(6.75), Inches(1.38), width=Inches(5.95))
 
 # ==============================================================================
 # P15: Baseline Timing Optimization Deep-Dive (fig8_vdfull_bypass.png)
@@ -358,10 +358,19 @@ if fig9.exists():
     s12_opt.shapes.add_picture(str(fig9), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
 # ==============================================================================
-# P17: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
+# P17: Operand Isolation Deep-Dive (fig11_operand_isolation.png)
+# ==============================================================================
+s17_iso = prs.slides.add_slide(BLANK)
+add_title(s17_iso, "动态功耗优化：操作数隔离门控（按需锁 0，降无效翻转）", 17)
+fig11 = CHARTS / "fig11_operand_isolation.png"
+if fig11.exists():
+    s17_iso.shapes.add_picture(str(fig11), Inches(0.55), Inches(1.28), width=Inches(12.23))
+
+# ==============================================================================
+# P18: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK)
-add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 17)
+add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 18)
 
 rows_12 = [
     ("①", "原始 VIMacU（不含 vdot）", "Nangate 45nm 同口径（perfVec 裁剪，1,840 seq），通用深度 58 级，OpenSTA S2 2.157 ns", "81,328 µm²", NAVY),
@@ -386,10 +395,10 @@ add_lines(s12, 0.78, 6.28, 11.85, 0.42, [
 ])
 
 # ==============================================================================
-# P18: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
+# P19: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
 # ==============================================================================
 s13 = prs.slides.add_slide(BLANK)
-add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 18)
+add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 19)
 
 add_table(s13, 0.72, 1.65, 6.15, 4.70,
           ["维度", "初赛（独立）", "选拔赛（复用）", "决赛（最终版）"],
@@ -408,10 +417,10 @@ if fig5.exists():
     s13.shapes.add_picture(str(fig5), Inches(7.10), Inches(1.65), width=Inches(5.55))
 
 # ==============================================================================
-# P19: Experimental Data (clean big table, zero clutter)
+# P20: Experimental Data (clean big table, zero clutter)
 # ==============================================================================
 s14 = prs.slides.add_slide(BLANK)
-add_title(s14, "实验与验证数据", 19)
+add_title(s14, "实验与验证数据", 20)
 
 add_table(s14, 0.72, 1.55, 11.90, 5.05,
           ["测试项（完整 DefaultConfig / Nangate 45nm）", "基线", "最终版", "结论"],
