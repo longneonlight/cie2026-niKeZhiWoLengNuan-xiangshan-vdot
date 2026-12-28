@@ -299,14 +299,88 @@ add_table(s11_fam, 0.72, 2.15, 11.90, 4.15,
           col_widths=[1.35, 1.85, 0.95, 1.25, 2.85, 3.65], font_sz=13.5, hl_last=False)
 
 add_lines(s11_fam, 0.72, 6.42, 11.90, 0.40, [
-    ("下面先讲赛题底线 vdot.vv 的复用与优化，再讲如何零新增乘法器扩展到其余 4 条指令。", 13.5, True, ROYAL, FONT_CN),
+    ("下一页先给出每条指令的逐级位宽数据流，随后先讲底线 vdot.vv 的复用与优化，再讲其余 4 条扩展。", 13.5, True, ROYAL, FONT_CN),
 ])
 
 # ==============================================================================
-# P12: Baseline vdot.vv (8xint8) Reuse & Optimizations + fig1
+# P12: Per-Instruction Bit-Width Dataflow Diagram (VLEN=128)
+# ==============================================================================
+s12_df = prs.slides.add_slide(BLANK)
+add_title(s12_df, "五条指令逐条数据流与位宽标注（VLEN=128）", 12)
+
+def draw_df_box(slide, x, y, w, h, text, fill_rgb, border_rgb, txt_rgb, sz=10.5, bold=False, font_name=FONT_CN):
+    sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid(); sh.fill.fore_color.rgb = fill_rgb
+    sh.line.color.rgb = border_rgb; sh.line.width = Pt(1.2)
+    tf = sh.text_frame; tf.word_wrap = True
+    tf.margin_left = Inches(0.06); tf.margin_right = Inches(0.06)
+    tf.margin_top = Inches(0.03); tf.margin_bottom = Inches(0.03)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    r = p.add_run(); r.text = text
+    run_style(r, size=sz, bold=bold, color=txt_rgb, name=font_name)
+
+# Column headers
+col_hdrs = [
+    (0.65, 1.55, "指令 / 模式"),
+    (2.30, 2.35, "输入源位宽"),
+    (4.92, 2.10, "2×VIMac64b 乘积"),
+    (7.30, 2.85, "S2 归约树（位宽）"),
+    (10.42, 2.25, "写回 vd[127:0]"),
+]
+for cx, cw, ctxt in col_hdrs:
+    add_lines(s12_df, cx, 1.32, cw, 0.32, [(ctxt, 12, True, ROYAL, FONT_CN)])
+
+TINT_BL = RGBColor(0xEE, 0xF3, 0xFA)
+TINT_AM = RGBColor(0xFF, 0xF7, 0xED)
+AMBER_C = RGBColor(0xB4, 0x53, 0x09)
+TEAL_BG = RGBColor(0xE0, 0xF2, 0xFE)
+TEAL_C  = RGBColor(0x03, 0x69, 0xA1)
+
+df_rows = [
+    ("vdot.vv\n(底线 · e8)", NAVY, WHITE,
+     "vs1[63:0], vs2[63:0]\n各 8×int8 (64b)",
+     "8×int16\n(128b → walOut低)",
+     "主 32b CSA (8→2)\n+ 32b CPA", HL_BG, GREEN,
+     "vd[31:0] = int32\n[127:32] = 0 (96b)"),
+    ("vdot.acc.vv\n(扩展 · e8)", ROYAL, WHITE,
+     "vs1/2[63:0] (8×int8)\n+ oldVd[31:0] (32b)",
+     "8×int16 (128b)\n+ oldVd (32b)",
+     "主 32b CSA (9→6→2)\n+ 32b CPA", HL_BG, GREEN,
+     "vd[31:0] = int32\n[127:32] = 0 (96b)"),
+    ("vdot16 / .acc\n(扩展 · e8)", ROYAL, WHITE,
+     "vs1/2[127:0] (16×int8)\n[+ oldVd[31:0] 32b]",
+     "低 8×16b + 高 8×16b\n(共 256b 全取)",
+     "主32b + 高19b偏置CSA\n4:2 + 32b CPA (扣2¹⁸)", TEAL_BG, TEAL_C,
+     "vd[31:0] = int32\n[127:32] = 0 (96b)"),
+    ("vdot16 / .acc\n(扩展 · e16)", ROYAL, WHITE,
+     "vs1/2[127:0] (8×int16)\n[+ oldVd[31:0] 32b]",
+     "8×int32\n(共 256b 全取)",
+     "复用主 32b CSA\n+ 32b CPA (高树关)", TINT_AM, AMBER_C,
+     "vd[31:0] = int32\n[127:32] = 0 (96b)"),
+    ("vdot2.vv\n(扩展 · e8)", ROYAL, WHITE,
+     "vs1/2[127:0]\n低8 + 高8×int8",
+     "低 8×16b (128b)\n高 8×16b (128b)",
+     "低:主32b CSA+CPA\n高:19b偏置+反相器", TEAL_BG, TEAL_C,
+     "vd[63:0] = 2×int32\n[127:64] = 0 (64b)"),
+]
+
+for idx, (lbl, lbg, lfg, src, mul, red, rbg, rbd, dst) in enumerate(df_rows):
+    y0 = 1.72 + idx * 1.00
+    h0 = 0.84
+    draw_df_box(s12_df, 0.65, y0, 1.55, h0, lbl, lbg, lbg, lfg, sz=11, bold=True)
+    draw_df_box(s12_df, 2.30, y0, 2.35, h0, src, TINT_BL, LINE, INK, sz=10.2)
+    add_lines(s12_df, 4.66, y0 + 0.22, 0.26, 0.36, [("→", 14, True, ROYAL, FONT_CN)])
+    draw_df_box(s12_df, 4.92, y0, 2.10, h0, mul, ROW_BG, ROYAL, NAVY, sz=10.2, bold=True)
+    add_lines(s12_df, 7.03, y0 + 0.22, 0.26, 0.36, [("→", 14, True, ROYAL, FONT_CN)])
+    draw_df_box(s12_df, 7.30, y0, 2.85, h0, red, rbg, rbd, rbd, sz=10.2, bold=True)
+    add_lines(s12_df, 10.16, y0 + 0.22, 0.26, 0.36, [("→", 14, True, ROYAL, FONT_CN)])
+    draw_df_box(s12_df, 10.42, y0, 2.25, h0, dst, TINT_BL, NAVY, NAVY, sz=10.2, bold=True)
+
+# ==============================================================================
+# P13: Baseline vdot.vv (8xint8) Reuse & Optimizations + fig1
 # ==============================================================================
 s11 = prs.slides.add_slide(BLANK)
-add_title(s11, "先看赛题底线 vdot.vv（8×int8）：复用与基础优化", 12)
+add_title(s11, "先看赛题底线 vdot.vv（8×int8）：复用与基础优化", 13)
 
 add_lines(s11, 0.72, 1.50, 5.85, 5.25, [
     ("1. 两棵树各司其职（0 新增乘法器 / 0 新增 DFF）", 17.5, True, NAVY, FONT_CN),
@@ -322,10 +396,10 @@ if fig1.exists():
     s11.shapes.add_picture(str(fig1), Inches(6.80), Inches(1.62), width=Inches(5.85))
 
 # ==============================================================================
-# P13: Baseline Timing Optimization Deep-Dive (vdFull(63,0) Register-Direct Bypass)
+# P14: Baseline Timing Optimization Deep-Dive (vdFull(63,0) Register-Direct Bypass)
 # ==============================================================================
 s13_opt = prs.slides.add_slide(BLANK)
-add_title(s13_opt, "底线时序关键一刀：vdFull 寄存器直出旁路", 13)
+add_title(s13_opt, "底线时序关键一刀：vdFull 寄存器直出旁路", 14)
 
 add_lines(s13_opt, 0.72, 1.38, 11.90, 0.90, [
     ("问题：OpenSTA 定位到 S2 关键路径高达 3.034 ns —— 原因是从标准口 io.vd 抽头，信号被迫物理上先爬完给 vsmul 用的定点舍入/饱和/选择电路，再进我们的 CSA 树。", 15, False, BODY, FONT_CN),
@@ -365,10 +439,10 @@ add_lines(s13_opt, 0.72, 6.26, 11.90, 0.45, [
 ])
 
 # ==============================================================================
-# P14: Extending to the Other 4 Instructions (19b Biased Tree + Isolation Data)
+# P15: Extending to the Other 4 Instructions (19b Biased Tree + Isolation Data)
 # ==============================================================================
 s12_opt = prs.slides.add_slide(BLANK)
-add_title(s12_opt, "再扩其余 4 条指令：19b 偏置树吃满 16 路与 SEW=16", 14)
+add_title(s12_opt, "再扩其余 4 条指令：19b 偏置树吃满 16 路与 SEW=16", 15)
 
 add_lines(s12_opt, 0.72, 1.48, 6.25, 5.30, [
     ("为什么能零新增乘法器？", 17.5, True, NAVY, FONT_CN),
@@ -397,10 +471,10 @@ add_table(s12_opt, 7.20, 3.85, 5.42, 2.55,
           col_widths=[2.72, 2.70], font_sz=13, hl_last=True)
 
 # ==============================================================================
-# P15: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
+# P16: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK)
-add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 15)
+add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 16)
 
 rows_12 = [
     ("①", "原始 VIMacU（不含 vdot）", "Nangate 45nm 同口径（perfVec 裁剪，1,840 seq），通用深度 58 级，OpenSTA S2 2.157 ns", "81,328 µm²", NAVY),
@@ -425,10 +499,10 @@ add_lines(s12, 0.78, 6.28, 11.85, 0.42, [
 ])
 
 # ==============================================================================
-# P16: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
+# P17: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
 # ==============================================================================
 s13 = prs.slides.add_slide(BLANK)
-add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 16)
+add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 17)
 
 add_table(s13, 0.72, 1.65, 6.15, 4.70,
           ["维度", "初赛（独立）", "选拔赛（复用）", "决赛（最终版）"],
@@ -447,10 +521,10 @@ if fig5.exists():
     s13.shapes.add_picture(str(fig5), Inches(7.10), Inches(1.65), width=Inches(5.55))
 
 # ==============================================================================
-# P17: Experimental Data (clean big table, zero clutter)
+# P18: Experimental Data (clean big table, zero clutter)
 # ==============================================================================
 s14 = prs.slides.add_slide(BLANK)
-add_title(s14, "实验与验证数据", 17)
+add_title(s14, "实验与验证数据", 18)
 
 add_table(s14, 0.72, 1.55, 11.90, 5.05,
           ["测试项（完整 DefaultConfig / Nangate 45nm）", "基线", "最终版", "结论"],
