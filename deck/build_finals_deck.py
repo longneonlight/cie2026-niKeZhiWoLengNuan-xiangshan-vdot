@@ -392,7 +392,7 @@ add_lines(s12_opt, 0.72, 1.48, 6.25, 5.30, [
     ("为什么能零新增乘法器？", 17.5, True, NAVY, FONT_CN),
     ("• walOut(127:64) 里本来就躺着另外 8 个高半区乘积（原版 vwmul 丢弃不用），引出后 1 拍拿齐 16 路。", 14.5, False, BODY, FONT_CN),
     ("逐条扩展的硬件巧法：", 17.5, True, ROYAL, FONT_CN),
-    ("1. vdot.acc：oldVd 直接并入主树首轮（9→6，+0 级）。", 14.5, False, BODY, FONT_CN),
+    ("1. vdot.acc：oldVd 直接并入主 CSA 树（+0 级）。", 14.5, False, BODY, FONT_CN),
     ("2. vdot16 / .acc（SEW=16）：与 SEW=8 互斥，直接复用同一棵主 32b CSA 树。", 14.5, False, BODY, FONT_CN),
     ("3. vdot16 / .acc（SEW=8 高半区）：符号位 bit15 取反等价每项 +2¹⁵（全变正数），8 项最大和 393,216 < 2¹⁹ 零溢出，用 19b 无符号 CSA 省掉高 13 位全加器；+2¹⁸ 由 oldVd[31:18]−1 并行零延迟抵消。", 14.5, False, BODY, FONT_CN),
     ("4. vdot2：复用高半区 19b 树，仅 1 个反相器（!hiSumU[18]）还原符号位独立输出。", 14.5, False, BODY, FONT_CN),
