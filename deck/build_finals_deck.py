@@ -49,7 +49,7 @@ def add_footer(slide, page_num):
 
     fp = slide.shapes.add_textbox(Inches(11.51), Inches(6.93), Inches(1.10), Inches(0.34))
     p = fp.text_frame.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
-    rp = p.add_run(); rp.text = f"{page_num:02d}"
+    rp = p.add_run(); rp.text = f"{len(prs.slides):02d}"
     run_style(rp, size=10.5, bold=True, color=NAVY, name=FONT_CODE)
 
 
@@ -142,7 +142,33 @@ add_lines(s3, 7.05, 1.75, 5.65, 4.6, [
 ], gap=14)
 
 # ==============================================================================
-# P04: SEW / Element Count / VLEN Trade-off
+# P04: RVV Vector Control/Status Registers (mstatus.VS / vtype / vl / vstart / vm)
+# ==============================================================================
+s4_csr = prs.slides.add_slide(BLANK)
+add_title(s4_csr, "背景速览：RVV 向量状态寄存器与关键字段", 4)
+
+add_lines(s4_csr, 0.72, 1.38, 11.90, 0.55, [
+    ("RISC-V 向量指令的行为由 mstatus.VS 总开关、vtype / vl / vstart 向量 CSR 与指令编码里的 vm 位共同决定：", 15.5, False, BODY, FONT_CN),
+])
+
+add_table(s4_csr, 0.72, 2.02, 11.90, 4.35,
+          ["寄存器 / 字段", "位置", "含义", "在 vdot 指令中的要求"],
+          [
+              ["mstatus.VS", "mstatus[10:9]", "向量扩展总开关（Off / Initial / Clean / Dirty）", "必须先置非 0 开启，否则所有向量指令报非法"],
+              ["vsew (SEW)", "vtype[5:3]", "单元素位宽（e8 / e16 / e32 / e64）", "vdot.vv 严格要求 e8；vdot16 支持 e8 / e16"],
+              ["vlmul (LMUL)", "vtype[2:0]", "向量寄存器分组倍数（m1 / m2 / m4 ...）", "严格要求 m1，其余配置判非法（mcause=2）"],
+              ["vl", "vl CSR", "当前向量长度（实际参与运算的元素个数）", "普通 vadd 看 vl；本题 vdot 固定整组计算，不看 vl"],
+              ["vstart", "vstart CSR", "异常重启时的起始元素下标（常规为 0）", "要求 vstart = 0，非 0 判非法（mcause=2）"],
+              ["vm", "指令 bit[25]", "掩码控制位（1=无掩码全算，0=按 v0 掩码）", "写死 vm = 1；vm = 0 在译码阶段直接判非法"],
+          ],
+          col_widths=[1.95, 1.65, 4.15, 4.15], font_sz=13.5, hl_last=False)
+
+add_lines(s4_csr, 0.72, 6.48, 11.90, 0.36, [
+    ("注：vtype 与 vl 通常由 vsetvli 指令一并配置；vdot 不依赖 vl、vta、vma，直接按固定元素组归约并清零目的寄存器高位。", 13, False, MUTED, FONT_CN),
+])
+
+# ==============================================================================
+# P05: SEW / Element Count / VLEN Trade-off
 # ==============================================================================
 s4 = prs.slides.add_slide(BLANK)
 add_footer(s4, 4)
