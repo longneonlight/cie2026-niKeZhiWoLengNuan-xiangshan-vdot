@@ -278,18 +278,18 @@ add_lines(s9, 7.35, 3.38, 5.10, 2.20, [
 add_section("第三部分", "复用架构与总决赛最终优化")
 
 # ==============================================================================
-# P11: Reuse Design Idea (big plain text on left + fig1 on right)
+# P11: Reuse Design Idea (Wallace inside -> walOut -> our CSA outside + fig1)
 # ==============================================================================
 s11 = prs.slides.add_slide(BLANK)
-add_title(s11, "考虑复用后的设计思路", 11)
+add_title(s11, "考虑复用后的设计思路：两棵树各司其职", 11)
 
 add_lines(s11, 0.72, 1.55, 5.85, 5.15, [
-    ("核心：复用 VIMacU 两颗 64×64 Booth 阵列", 18, True, NAVY, FONT_CN),
-    ("• vs1、vs2 经 widen 分组送入两颗已有 VIMac64b，0 新增乘法器、0 新增 DFF、保持 2 拍延迟。", 15, False, BODY, FONT_CN),
-    ("总决赛三处关键优化：", 18, True, ROYAL, FONT_CN),
-    ("1. 共享主 32b CSA + 19b 偏置高半区：高半区 MSB 取反做无符号压缩（8×49,152 < 2¹⁹），省掉高 13 位符号树。", 15, False, BODY, FONT_CN),
-    ("2. 操作数隔离：常规 RVV 下归约树输入清零，无效翻转降 100%（10% 混合流量净降 78.82%）。", 15, False, BODY, FONT_CN),
-    ("3. vdFull(63,0) 直出旁路：仅加 4 行只读引出 walOut，绕开 io.vd 后的舍入进位链，OpenSTA S2 延迟直降 24.7% 至 2.286 ns。", 15, True, GREEN, FONT_CN),
+    ("1. 复用既有 2 颗 VIMac64b（0 新增乘法器 / 0 新增 DFF）", 17.5, True, NAVY, FONT_CN),
+    ("• 乘法器内部 Booth + Wallace 树把部分积压出 16 个独立 int16 乘积，锁存在 S2 寄存器 walOut(127:0) 中。", 15, False, BODY, FONT_CN),
+    ("• 原版加宽乘只从 64b io.vd 取一半结果；我们引出全部 128b walOut，1 拍拿齐 16 路乘积（VLEN=64 时 1 颗即满载 8 路）。", 15, False, BODY, FONT_CN),
+    ("2. 外部新增归约加法树：把 8 / 16 个乘积合成 1 个 int32", 17.5, True, ROYAL, FONT_CN),
+    ("• 为什么用 3:2 CSA：本级不横向传进位，把进位留给下一级，延迟恒为 1 个全加器；只在末尾做唯一 1 次 32b CPA。", 15, False, BODY, FONT_CN),
+    ("• 通用组合深度保持香山原版 58 级不变，延迟严格 2 拍。", 15, True, GREEN, FONT_CN),
 ], gap=12)
 
 fig1 = CHARTS / "fig1_vimacu_arch.png"
@@ -297,10 +297,86 @@ if fig1.exists():
     s11.shapes.add_picture(str(fig1), Inches(6.80), Inches(1.62), width=Inches(5.85))
 
 # ==============================================================================
-# P12: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
+# P12: Deep-Dive Opt 1 & Opt 2 (Shared CSA + 19b Biased Tree & Operand Isolation)
+# ==============================================================================
+s12_opt = prs.slides.add_slide(BLANK)
+add_title(s12_opt, "总决赛关键优化 1 & 2：19b 偏置树与操作数隔离", 12)
+
+add_lines(s12_opt, 0.72, 1.50, 6.10, 5.20, [
+    ("优化 1：共享主 32b CSA + 19b 偏置高半区", 18, True, NAVY, FONT_CN),
+    ("• 共享主树：SEW=8 低半区与 SEW=16 互斥，复用同一棵 32b CSA；oldVd 直接并入首轮（9→6，+0 级）。", 15, False, BODY, FONT_CN),
+    ("• 高半区符号位取反（Baugh-Wooley 偏置）：", 15.5, True, ROYAL, FONT_CN),
+    ("  – 16 位有符号乘积 bit15 取反，等价每项 +2¹⁵（全变正数）；", 14.5, False, BODY, FONT_CN),
+    ("  – 8 项最大和 8×49,152 = 393,216 < 2¹⁹，零溢出，省高 13 位全加器；", 14.5, False, BODY, FONT_CN),
+    ("  – 多加的 +2¹⁸ 由 oldVd[31:18]−1 与 CSA 并行抵消（零延迟）；", 14.5, False, BODY, FONT_CN),
+    ("  – vdot2 高路仅需 1 个反相器（!hiSumU[18]）还原符号位。", 14.5, False, BODY, FONT_CN),
+], gap=10)
+
+add_lines(s12_opt, 7.15, 1.50, 5.55, 2.35, [
+    ("优化 2：操作数隔离（降动态翻转功耗）", 18, True, GREEN, FONT_CN),
+    ("• 问题：常规 RVV 每拍都在用 VIMac64b，若不隔离，归约树里上千个节点跟着白白翻转烧电。", 15, False, BODY, FONT_CN),
+    ("• 做法：在 CSA 入口加门控，非对应 vdot 模式时输入锁 0。", 15, False, BODY, FONT_CN),
+], gap=10)
+
+add_table(s12_opt, 7.15, 4.05, 5.48, 2.45,
+          ["测试负载（OUT_DIFF = 0）", "归约树内部翻转降幅"],
+          [
+              ["100% 常规 RVV", "41.07% → 0.00% (−100%)"],
+              ["100% 8 路 vdot.acc", "高半区 −100%（整体 −24.38%）"],
+              ["10% vdot16.acc + 90% RVV", "净降 78.82%"],
+          ],
+          col_widths=[2.78, 2.70], font_sz=13, hl_last=True)
+
+# ==============================================================================
+# P13: Deep-Dive Opt 3 (vdFull(63,0) Register-Direct Bypass with clean flow blocks)
+# ==============================================================================
+s13_opt = prs.slides.add_slide(BLANK)
+add_title(s13_opt, "总决赛关键优化 3：vdFull 寄存器直出旁路", 13)
+
+add_lines(s13_opt, 0.72, 1.38, 11.90, 0.90, [
+    ("发现：OpenSTA 定位到 S2 关键路径高达 3.034 ns —— 原因是从标准口 io.vd 抽头，信号被迫物理上先爬完给 vsmul 用的定点舍入/饱和进位链，再进我们的 CSA 树。", 15, False, BODY, FONT_CN),
+])
+
+def draw_flow_box(slide, x, y, w, h, text, fill_rgb, border_rgb, txt_rgb, sz=13, bold=True):
+    sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+    sh.fill.solid(); sh.fill.fore_color.rgb = fill_rgb
+    sh.line.color.rgb = border_rgb; sh.line.width = Pt(1.5)
+    tf = sh.text_frame; tf.word_wrap = True
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    r = p.add_run(); r.text = text
+    run_style(r, size=sz, bold=bold, color=txt_rgb)
+
+# BEFORE row
+RED = RGBColor(0xB9, 0x1C, 0x1C)
+RED_BG = RGBColor(0xFD, 0xF2, 0xF2)
+add_lines(s13_opt, 0.72, 2.38, 11.90, 0.35, [("改前（走标准 io.vd）—— 两条长路径串联：", 15, True, RED, FONT_CN)])
+draw_flow_box(s13_opt, 0.72, 2.82, 2.30, 0.88, "S2 寄存器 walOut\n(乘积已算好)", NAVY, NAVY, WHITE, sz=13)
+add_lines(s13_opt, 3.06, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
+draw_flow_box(s13_opt, 3.45, 2.82, 3.30, 0.88, "定点舍入/饱和/选择电路 → io.vd\n(vdot 用不到，物理上白爬一遍)", RED_BG, RED, RED, sz=12.5)
+add_lines(s13_opt, 6.79, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
+draw_flow_box(s13_opt, 7.18, 2.82, 3.05, 0.88, "vdot CSA 树 + 32b CPA\n(串联叠加)", RED_BG, RED, RED, sz=12.5)
+add_lines(s13_opt, 10.27, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
+draw_flow_box(s13_opt, 10.66, 2.82, 1.95, 0.88, "3.034 ns\n(res[31])", RED, RED, WHITE, sz=15)
+
+# AFTER row
+add_lines(s13_opt, 0.72, 4.02, 11.90, 0.35, [("改后（YunSuan 仅 +4 行 io.vdFull := walOut）—— 彻底绕开舍入链，两路并联：", 15, True, GREEN, FONT_CN)])
+draw_flow_box(s13_opt, 0.72, 4.52, 2.30, 1.38, "S2 寄存器 walOut\n(Q 端直接分叉)", NAVY, NAVY, WHITE, sz=13)
+add_lines(s13_opt, 3.06, 4.62, 0.40, 0.40, [("→", 18, True, MUTED, FONT_CN)])
+draw_flow_box(s13_opt, 3.45, 4.46, 6.78, 0.62, "定点舍入/饱和链 → io.vd → Mgu（原版 RVV 照旧走这里，零改动）", ROW_BG, LINE, MUTED, sz=12.5, bold=False)
+add_lines(s13_opt, 3.06, 5.38, 0.40, 0.40, [("→", 20, True, GREEN, FONT_CN)])
+draw_flow_box(s13_opt, 3.45, 5.22, 6.78, 0.76, "io.vdFull(63,0) 直出 → vdot CSA 树 + 32b CPA（彻底绕开舍入链！）", HL_BG, GREEN, GREEN, sz=13.5)
+add_lines(s13_opt, 10.27, 5.38, 0.40, 0.40, [("→", 20, True, GREEN, FONT_CN)])
+draw_flow_box(s13_opt, 10.66, 5.22, 1.95, 0.76, "2.286 ns\n(−24.7%)", GREEN, GREEN, WHITE, sz=15)
+
+add_lines(s13_opt, 0.72, 6.26, 11.90, 0.45, [
+    ("收益：OpenSTA S2 直降 24.7% 回到原版 res[63]；综合器不再需要为救时序堆大驱动门，面积反而省下 1,282 µm²。", 14, True, NAVY, FONT_CN)
+])
+
+# ==============================================================================
+# P14: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK)
-add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 12)
+add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 14)
 
 rows_12 = [
     ("①", "原始 VIMacU（不含 vdot）", "Nangate 45nm 同口径（perfVec 裁剪，1,840 seq），通用深度 58 级，OpenSTA S2 2.157 ns", "81,328 µm²", NAVY),
@@ -325,10 +401,10 @@ add_lines(s12, 0.78, 6.28, 11.85, 0.42, [
 ])
 
 # ==============================================================================
-# P13: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
+# P15: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
 # ==============================================================================
 s13 = prs.slides.add_slide(BLANK)
-add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 13)
+add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 15)
 
 add_table(s13, 0.72, 1.65, 6.15, 4.70,
           ["维度", "初赛（独立）", "选拔赛（复用）", "决赛（最终版）"],
@@ -347,10 +423,10 @@ if fig5.exists():
     s13.shapes.add_picture(str(fig5), Inches(7.10), Inches(1.65), width=Inches(5.55))
 
 # ==============================================================================
-# P14: Experimental Data (clean big table, zero clutter)
+# P16: Experimental Data (clean big table, zero clutter)
 # ==============================================================================
 s14 = prs.slides.add_slide(BLANK)
-add_title(s14, "实验与验证数据", 14)
+add_title(s14, "实验与验证数据", 16)
 
 add_table(s14, 0.72, 1.55, 11.90, 5.05,
           ["测试项（完整 DefaultConfig / Nangate 45nm）", "基线", "最终版", "结论"],
