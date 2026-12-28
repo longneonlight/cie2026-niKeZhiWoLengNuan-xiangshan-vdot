@@ -1,0 +1,95 @@
+=== VLEN=256 OpenSTA 2.0.17 Summary (Nangate45, 2.0 ns ref clk, 0 Tcl/netlist errors) ===
+
+================ vlen256_base_clean (Error_count=0) ================
+=== (vlen256_base_clean) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _289517_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _289518_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _289519_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _284689_ (rising edge-triggered flip-flop clocked by clk)
+             4.3218   data arrival time
+            -4.3218   data arrival time
+            -2.3794   slack (VIOLATED)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _284834_ (rising edge-triggered flip-flop clocked by clk)
+             4.3218   data arrival time
+            -4.3218   data arrival time
+            -2.3794   slack (VIOLATED)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _285607_ (rising edge-triggered flip-flop clocked by clk)
+             4.3218   data arrival time
+            -4.3218   data arrival time
+            -2.3794   slack (VIOLATED)
+=== (vlen256_base_clean) WORST REG-TO-REG (INTERNAL PIPELINE) ===
+Startpoint: _287827_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _287823_ (rising edge-triggered flip-flop clocked by clk)
+             2.0208   data arrival time
+            -2.0208   data arrival time
+            -0.0725   slack (VIOLATED)
+Startpoint: _287827_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _287822_ (rising edge-triggered flip-flop clocked by clk)
+             2.0368   data arrival time
+            -2.0368   data arrival time
+            -0.0692   slack (VIOLATED)
+=== (vlen256_base_clean) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
+Startpoint: _285617_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[255] (output port clocked by clk)
+
+================ vlen256_v8 (Error_count=0) ================
+=== (vlen256_v8) WORST OVERALL (ANY) ===
+Startpoint: reset (input port clocked by clk)
+Endpoint: _306994_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _306995_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: reset (input port clocked by clk)
+Endpoint: _306996_ (recovery check against rising-edge clock clk)
+             0.1683   data arrival time
+            -0.1683   data arrival time
+             1.8849   slack (MET)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _302166_ (rising edge-triggered flip-flop clocked by clk)
+             4.2894   data arrival time
+            -4.2894   data arrival time
+            -2.3469   slack (VIOLATED)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _302311_ (rising edge-triggered flip-flop clocked by clk)
+             4.2894   data arrival time
+            -4.2894   data arrival time
+            -2.3469   slack (VIOLATED)
+Startpoint: io_in_valid (input port clocked by clk)
+Endpoint: _303084_ (rising edge-triggered flip-flop clocked by clk)
+             4.2894   data arrival time
+            -4.2894   data arrival time
+            -2.3469   slack (VIOLATED)
+=== (vlen256_v8) WORST REG-TO-REG (INTERNAL PIPELINE) ===
+Startpoint: _305306_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _305297_ (rising edge-triggered flip-flop clocked by clk)
+             1.9688   data arrival time
+            -1.9688   data arrival time
+            -0.0208   slack (VIOLATED)
+Startpoint: _305306_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _305300_ (rising edge-triggered flip-flop clocked by clk)
+             1.9674   data arrival time
+            -1.9674   data arrival time
+            -0.0193   slack (VIOLATED)
+=== (vlen256_v8) WORST REG-TO-OUT (S2 OUTPUT CONE) ===
+Startpoint: _306086_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: io_out_bits_res_data[127] (output port clocked by clk)

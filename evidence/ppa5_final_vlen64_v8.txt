@@ -1,0 +1,6 @@
+TAG=vlen64_v8
+GENERIC_CELLS=36201
+GENERIC_LTP_NOFF=58
+NANGATE45_CELLS=40202
+NANGATE45_AREA_UM2=49962.780000
+NANGATE45_STA=ABC: WireLoad = "none"  Gates =  38127 ( 13.8 %)   Cap =  3.5 ff (  0.7 %)   Area =    40578.83 ( 94.7 %)   Delay =  1499.61 ps  (  0.7 %)               

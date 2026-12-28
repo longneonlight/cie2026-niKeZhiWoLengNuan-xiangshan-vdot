@@ -1,0 +1,9 @@
+=== VLEN=64 VIMacU (finals_v8, 1xVIMac64b) 1,050,000-Vector Random Equivalence Test ===
+  vdot.vv (e8, 4xint8)             : 150000 vectors, fails=0
+  vdot.acc.vv (e8, 4xint8)         : 150000 vectors, fails=0
+  vdot16.vv (e8, 8xint8)           : 150000 vectors, fails=0
+  vdot16.acc.vv (e8, 8xint8)       : 150000 vectors, fails=0
+  vdot2.vv (e8, 2x4xint8)          : 150000 vectors, fails=0
+  vdot16.vv (e16, 4xint16)         : 150000 vectors, fails=0
+  vdot16.acc.vv (e16, 4xint16)     : 150000 vectors, fails=0
+TOTAL_VECTORS=1050000 TOTAL_FAILS=0 RESULT=PASS

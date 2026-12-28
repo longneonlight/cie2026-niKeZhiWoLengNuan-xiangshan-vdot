@@ -1,0 +1,9 @@
+=== VIMacU VLEN=256 finals_v8 Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===
+  vdot.vv (SEW=8, 16x int8)          :  150000 random vectors | FAILS=0 | PASS
+  vdot.acc.vv (SEW=8, 16x int8)      :  150000 random vectors | FAILS=0 | PASS
+  vdot16.vv (SEW=8, 32x int8)        :  150000 random vectors | FAILS=0 | PASS
+  vdot16.acc.vv (SEW=8, 32x int8)    :  150000 random vectors | FAILS=0 | PASS
+  vdot2.vv (SEW=8, 2x16x int8)       :  150000 random vectors | FAILS=0 | PASS
+  vdot16.vv (SEW=16, 16x int16)      :  150000 random vectors | FAILS=0 | PASS
+  vdot16.acc.vv (SEW=16, 16x int16)  :  150000 random vectors | FAILS=0 | PASS
+TOTAL_VECTORS=1050000 TOTAL_FAILS=0 RESULT=PASS
