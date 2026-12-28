@@ -289,7 +289,7 @@ add_lines(s11, 0.72, 1.55, 5.85, 5.15, [
     ("总决赛三处关键优化：", 18, True, ROYAL, FONT_CN),
     ("1. 共享主 32b CSA + 19b 偏置高半区：高半区 MSB 取反做无符号压缩（8×49,152 < 2¹⁹），省掉高 13 位符号树。", 15, False, BODY, FONT_CN),
     ("2. 操作数隔离：常规 RVV 下归约树输入清零，无效翻转降 100%（10% 混合流量净降 78.82%）。", 15, False, BODY, FONT_CN),
-    ("3. vdFull(63,0) 直出旁路：仅加 4 行只读引出 walOut，绕开 io.vd 后的舍入进位链，OpenSTA S2 延迟直降 24.7%。", 15, True, GREEN, FONT_CN),
+    ("3. vdFull(63,0) 直出旁路：仅加 4 行只读引出 walOut，绕开 io.vd 后的舍入进位链，OpenSTA S2 延迟直降 24.7% 至 2.286 ns。", 15, True, GREEN, FONT_CN),
 ], gap=12)
 
 fig1 = CHARTS / "fig1_vimacu_arch.png"
@@ -297,42 +297,41 @@ if fig1.exists():
     s11.shapes.add_picture(str(fig1), Inches(6.80), Inches(1.62), width=Inches(5.85))
 
 # ==============================================================================
-# P12: Cost Accounting (faithful to user's ①②③④ big-number layout!)
+# P12: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
 # ==============================================================================
 s12 = prs.slides.add_slide(BLANK)
-add_title(s12, "代价核算：从最小复用到 finals_v8 只要 +4.62% 面积", 12)
+add_title(s12, "代价核算：最终版单 VIMacU 面积仅 +4.62%", 12)
 
 rows_12 = [
-    ("①", "原始 VIMacU（不含 vdot）", "45nm 同口径（perfVec 裁剪，1,840 seq），通用深度 58 级", "81,328 µm²", NAVY),
-    ("②", "最小复用（Contest-Min，仅 vdot.vv）", "复用 2×VIMac64b + 19b 归约树，0 新乘法器 / 0 新 DFF", "+1.46%", ROYAL),
-    ("③", "五指令家族初版（finals_v7，旧 io.vd）", "经 io.vd 误串舍入进位链，OpenSTA S2 达 3.034 ns", "+6.19%", MUTED),
-    ("④", "最终版（finals_v8，vdFull 直出）", "4 行引出 walOut 绕开舍入链，OpenSTA S2 降至 2.286 ns (−24.7%)", "+4.62%", GREEN),
+    ("①", "原始 VIMacU（不含 vdot）", "Nangate 45nm 同口径（perfVec 裁剪，1,840 seq），通用深度 58 级，OpenSTA S2 2.157 ns", "81,328 µm²", NAVY),
+    ("②", "选拔赛版本（最小复用，仅 vdot.vv）", "复用 2×VIMac64b + 19b 归约树，0 新乘法器 / 0 新 DFF，深度 58 级不变", "+1.46%", ROYAL),
+    ("③", "决赛最终版（五指令家族 + vdFull 直出）", "共享 32b/19b 偏置 CSA + 操作数隔离 + 4 行 walOut 直出绕开舍入链，OpenSTA S2 2.286 ns", "+4.62%", GREEN),
 ]
 
 for idx, (num, head, sub, val, col) in enumerate(rows_12):
-    y0 = 1.55 + idx * 1.22
-    add_lines(s12, 0.78, y0, 0.65, 0.85, [(num, 26, True, col, FONT_CN)])
-    add_lines(s12, 1.50, y0 + 0.02, 7.60, 0.90, [
-        (head, 17, True, col if idx == 3 else INK, FONT_CN),
-        (sub, 13.5, False, MUTED, FONT_CN),
-    ], gap=4)
-    tbv = s12.shapes.add_textbox(Inches(9.35), Inches(y0 + 0.08), Inches(3.25), Inches(0.70))
+    y0 = 1.75 + idx * 1.48
+    add_lines(s12, 0.78, y0, 0.65, 0.90, [(num, 28, True, col, FONT_CN)])
+    add_lines(s12, 1.50, y0 + 0.02, 7.60, 1.00, [
+        (head, 18, True, col if idx == 2 else INK, FONT_CN),
+        (sub, 14, False, MUTED, FONT_CN),
+    ], gap=6)
+    tbv = s12.shapes.add_textbox(Inches(9.35), Inches(y0 + 0.10), Inches(3.25), Inches(0.75))
     pv = tbv.text_frame.paragraphs[0]; pv.alignment = PP_ALIGN.RIGHT
     rv = pv.add_run(); rv.text = val
-    run_style(rv, size=24, bold=True, color=col, name=FONT_CODE)
+    run_style(rv, size=26, bold=True, color=col, name=FONT_CODE)
 
-add_lines(s12, 0.78, 6.45, 11.85, 0.38, [
-    ("注：以上为 Nangate 45nm 单 VIMacU 综合后估算（非后端签核），通用组合深度四版均保持 58 级不变。", 12.5, False, MUTED, FONT_CN)
+add_lines(s12, 0.78, 6.28, 11.85, 0.42, [
+    ("注：以上为 Nangate 45nm 单 VIMacU 综合后估算（非后端签核），0 新增乘法器、0 新增 DFF，通用组合深度保持 58 级不变。", 13, False, MUTED, FONT_CN)
 ])
 
 # ==============================================================================
-# P13: Version Comparison + fig5
+# P13: Version Comparison (初赛 / 选拔赛 / 决赛最终版) + fig5
 # ==============================================================================
 s13 = prs.slides.add_slide(BLANK)
-add_title(s13, "版本演进对比", 13)
+add_title(s13, "版本演进对比：初赛 → 选拔赛 → 决赛", 13)
 
 add_table(s13, 0.72, 1.65, 6.15, 4.70,
-          ["维度", "第一版（独立）", "最小复用", "finals_v8（最终）"],
+          ["维度", "初赛（独立）", "选拔赛（复用）", "决赛（最终版）"],
           [
               ["指令支持", "仅 vdot.vv", "仅 vdot.vv", "5 指令家族 (e8/e16)"],
               ["新增乘法器", "8 颗", "0 颗", "0 颗"],
@@ -341,7 +340,7 @@ add_table(s13, 0.72, 1.65, 6.15, 4.70,
               ["45nm 面积", "+5,497 门", "+1.46%", "+4.62%"],
               ["OpenSTA S2", "—", "2.875 ns", "2.286 ns"],
           ],
-          col_widths=[1.45, 1.45, 1.35, 1.90], font_sz=13)
+          col_widths=[1.45, 1.45, 1.45, 1.80], font_sz=13)
 
 fig5 = CHARTS / "fig5_ppa_45nm.png"
 if fig5.exists():
@@ -354,7 +353,7 @@ s14 = prs.slides.add_slide(BLANK)
 add_title(s14, "实验与验证数据", 14)
 
 add_table(s14, 0.72, 1.55, 11.90, 5.05,
-          ["测试项（完整 DefaultConfig / Nangate 45nm）", "基线", "finals_v8", "结论"],
+          ["测试项（完整 DefaultConfig / Nangate 45nm）", "基线", "最终版", "结论"],
           [
               ["L1 峰值吞吐（斜率法 R²=1.000000）", "4.000 拍/轮", "1.000 拍/轮", "4.00×（流水延迟 2 拍）"],
               ["L2 长内积 K=1024（对称 4 路强 RVV）", "586 拍", "366 拍", "1.60×（vs 标量 5.70×）"],
