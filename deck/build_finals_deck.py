@@ -332,7 +332,7 @@ add_lines(s11, 0.72, 1.50, 5.85, 5.25, [
     ("• 乘法器外部（我们新增）：接 3:2 CSA 归约树把 8 个乘积压成 2 个（本级不横向传进位，留给下一级），末尾唯一 1 次 32b CPA 输出 vd[31:0]。", 14.8, False, BODY, FONT_CN),
     ("2. 在底线 vdot.vv 上直接落地的两项优化", 17.5, True, GREEN, FONT_CN),
     ("• 优化 A — vdFull(63,0) 直出旁路：绕开 io.vd 后给 vsmul 用的舍入/饱和链，避免 S2 最长路径拉长（下页细讲）。", 14.8, False, BODY, FONT_CN),
-    ("• 优化 B — 操作数隔离：非 vdot 时 CSA 树入口锁 0，常规 RVV 下归约树翻转从 41.07% 降到 0%。", 14.8, False, BODY, FONT_CN),
+    ("• 优化 B — 操作数隔离：非 vdot 时 CSA 树入口锁 0，常规 RVV 翻转从 41.07% 降到 0%（10% 混合流量净降 78.82%）。", 14.8, False, BODY, FONT_CN),
 ], gap=11)
 
 fig1 = CHARTS / "fig1_vimacu_arch.png"
@@ -340,79 +340,22 @@ if fig1.exists():
     s11.shapes.add_picture(str(fig1), Inches(6.80), Inches(1.62), width=Inches(5.85))
 
 # ==============================================================================
-# P15: Baseline Timing Optimization Deep-Dive (vdFull(63,0) Register-Direct Bypass)
+# P15: Baseline Timing Optimization Deep-Dive (fig8_vdfull_bypass.png)
 # ==============================================================================
 s13_opt = prs.slides.add_slide(BLANK)
-add_title(s13_opt, "底线时序关键一刀：vdFull 寄存器直出旁路", 15)
-
-add_lines(s13_opt, 0.72, 1.38, 11.90, 0.90, [
-    ("问题：OpenSTA 定位到 S2 关键路径高达 3.034 ns —— 原因是从标准口 io.vd 抽头，信号被迫物理上先爬完给 vsmul 用的定点舍入/饱和/选择电路，再进我们的 CSA 树。", 15, False, BODY, FONT_CN),
-])
-
-def draw_flow_box(slide, x, y, w, h, text, fill_rgb, border_rgb, txt_rgb, sz=13, bold=True):
-    sh = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    sh.fill.solid(); sh.fill.fore_color.rgb = fill_rgb
-    sh.line.color.rgb = border_rgb; sh.line.width = Pt(1.5)
-    tf = sh.text_frame; tf.word_wrap = True
-    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
-    r = p.add_run(); r.text = text
-    run_style(r, size=sz, bold=bold, color=txt_rgb)
-
-RED = RGBColor(0xB9, 0x1C, 0x1C)
-RED_BG = RGBColor(0xFD, 0xF2, 0xF2)
-add_lines(s13_opt, 0.72, 2.38, 11.90, 0.35, [("改前（走标准 io.vd）—— 两条长路径串联：", 15, True, RED, FONT_CN)])
-draw_flow_box(s13_opt, 0.72, 2.82, 2.30, 0.88, "S2 寄存器 walOut\n(乘积已算好)", NAVY, NAVY, WHITE, sz=13)
-add_lines(s13_opt, 3.06, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
-draw_flow_box(s13_opt, 3.45, 2.82, 3.30, 0.88, "定点舍入/饱和/选择电路 → io.vd\n(vdot 用不到，物理上白爬一遍)", RED_BG, RED, RED, sz=12.5)
-add_lines(s13_opt, 6.79, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
-draw_flow_box(s13_opt, 7.18, 2.82, 3.05, 0.88, "vdot CSA 树 + 32b CPA\n(串联叠加)", RED_BG, RED, RED, sz=12.5)
-add_lines(s13_opt, 10.27, 3.05, 0.40, 0.40, [("→", 20, True, RED, FONT_CN)])
-draw_flow_box(s13_opt, 10.66, 2.82, 1.95, 0.88, "3.034 ns\n(res[31])", RED, RED, WHITE, sz=15)
-
-add_lines(s13_opt, 0.72, 4.02, 11.90, 0.35, [("改后（YunSuan 仅 +4 行 io.vdFull := walOut）—— 彻底绕开舍入链，两路并联：", 15, True, GREEN, FONT_CN)])
-draw_flow_box(s13_opt, 0.72, 4.52, 2.30, 1.38, "S2 寄存器 walOut\n(Q 端直接分叉)", NAVY, NAVY, WHITE, sz=13)
-add_lines(s13_opt, 3.06, 4.62, 0.40, 0.40, [("→", 18, True, MUTED, FONT_CN)])
-draw_flow_box(s13_opt, 3.45, 4.46, 6.78, 0.62, "定点舍入/饱和链 → io.vd → Mgu（原版 RVV 照旧走这里，零改动）", ROW_BG, LINE, MUTED, sz=12.5, bold=False)
-add_lines(s13_opt, 3.06, 5.38, 0.40, 0.40, [("→", 20, True, GREEN, FONT_CN)])
-draw_flow_box(s13_opt, 3.45, 5.22, 6.78, 0.76, "io.vdFull(63,0) 直出 → vdot CSA 树 + 32b CPA（彻底绕开舍入链！）", HL_BG, GREEN, GREEN, sz=13.5)
-add_lines(s13_opt, 10.27, 5.38, 0.40, 0.40, [("→", 20, True, GREEN, FONT_CN)])
-draw_flow_box(s13_opt, 10.66, 5.22, 1.95, 0.76, "2.286 ns\n(−24.7%)", GREEN, GREEN, WHITE, sz=15)
-
-add_lines(s13_opt, 0.72, 6.26, 11.90, 0.45, [
-    ("这一刀同时惠及底线与扩展指令：OpenSTA S2 直降 24.7% 回到原版 res[63]，面积反而省 1,282 µm²。", 14, True, NAVY, FONT_CN)
-])
+add_title(s13_opt, "底线时序关键一刀：vdFull 寄存器直出旁路（绕开舍入/判断电路）", 15)
+fig8 = CHARTS / "fig8_vdfull_bypass.png"
+if fig8.exists():
+    s13_opt.shapes.add_picture(str(fig8), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
 # ==============================================================================
-# P16: Extending to the Other 4 Instructions (19b Biased Tree + Isolation Data)
+# P16: 19b Biased High-Half Tree Dataflow (fig9_19b_bias_flow.png)
 # ==============================================================================
 s12_opt = prs.slides.add_slide(BLANK)
-add_title(s12_opt, "再扩其余 4 条指令：19b 偏置树吃满 16 路与 SEW=16", 16)
-
-add_lines(s12_opt, 0.72, 1.48, 6.25, 5.30, [
-    ("为什么能零新增乘法器？", 17.5, True, NAVY, FONT_CN),
-    ("• walOut(127:64) 里本来就躺着另外 8 个高半区乘积（原版 vwmul 丢弃不用），引出后 1 拍拿齐 16 路。", 14.5, False, BODY, FONT_CN),
-    ("逐条扩展的硬件巧法：", 17.5, True, ROYAL, FONT_CN),
-    ("1. vdot.acc：oldVd 直接并入主 CSA 树（+0 级）。", 14.5, False, BODY, FONT_CN),
-    ("2. vdot16 / .acc（SEW=16）：与 SEW=8 互斥，直接复用同一棵主 32b CSA 树。", 14.5, False, BODY, FONT_CN),
-    ("3. vdot16 / .acc（SEW=8 高半区）：符号位 bit15 取反等价每项 +2¹⁵（全变正数），8 项最大和 393,216 < 2¹⁹ 零溢出，用 19b 无符号 CSA 省掉高 13 位全加器；+2¹⁸ 由 oldVd[31:18]−1 并行零延迟抵消。", 14.5, False, BODY, FONT_CN),
-    ("4. vdot2：复用高半区 19b 树，仅 1 个反相器（!hiSumU[18]）还原符号位独立输出。", 14.5, False, BODY, FONT_CN),
-], gap=9)
-
-add_lines(s12_opt, 7.20, 1.48, 5.45, 2.05, [
-    ("配合操作数隔离：按需开关两棵树", 17.5, True, GREEN, FONT_CN),
-    ("• 常规 RVV → 两棵树全锁 0；", 15, False, BODY, FONT_CN),
-    ("• 8 路 vdot / vdot.acc → 高半区 19b 树锁 0；", 15, False, BODY, FONT_CN),
-    ("• 16 路 / vdot2 → 两棵树全开。", 15, False, BODY, FONT_CN),
-], gap=8)
-
-add_table(s12_opt, 7.20, 3.85, 5.42, 2.55,
-          ["测试负载（OUT_DIFF = 0）", "归约树内部翻转降幅"],
-          [
-              ["100% 常规 RVV", "41.07% → 0.00% (−100%)"],
-              ["100% 8 路 vdot.acc", "高半区 −100%（整体 −24.38%）"],
-              ["10% vdot16.acc + 90% RVV", "净降 78.82%"],
-          ],
-          col_widths=[2.72, 2.70], font_sz=13, hl_last=True)
+add_title(s12_opt, "扩展指令核心：19b 偏置树“一加一减”数据流", 16)
+fig9 = CHARTS / "fig9_19b_bias_flow.png"
+if fig9.exists():
+    s12_opt.shapes.add_picture(str(fig9), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
 # ==============================================================================
 # P17: Cost Accounting (clean ①②③ contest milestones: Baseline -> 选拔赛 -> 决赛最终版)
