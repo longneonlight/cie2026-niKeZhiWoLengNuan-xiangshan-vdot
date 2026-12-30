@@ -100,7 +100,7 @@ def main():
     if not os.path.isdir(xs):
         print(f"找不到 XiangShan 源码树：{xs}")
         return 2
-    print(f"=== check-decode-disjoint  xs={xs} ===")
+    print(f"=== check-decode-disjoint  xs={os.path.basename(os.path.abspath(xs))} ===")
 
     print("\n[1] 收集 BitPat 定义")
     pats = load_patterns(xs)

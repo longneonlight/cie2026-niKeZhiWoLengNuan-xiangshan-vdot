@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:1440px; height:720px; background:#FFFFFF; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif; }
+</style></head><body>
+<svg viewBox="0 0 1440 720" width="1440" height="720" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, Consolas, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E6B34"/>
+    </marker>
+  </defs>
+
+  <!-- Vertical divider -->
+  <line x1="720" y1="20" x2="720" y2="700" stroke="#D6DFEC" stroke-width="2" stroke-dasharray="8,6"/>
+
+  <!-- ================= LEFT: vdot.vv (8xint8) ================= -->
+  <text x="360" y="42" text-anchor="middle" font-size="24" font-weight="bold" fill="#1F3864">vdot.vv（赛题底线 · SEW=8 · 8×int8）</text>
+
+  <!-- Inputs -->
+  <rect x="95" y="75" width="180" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="185" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs1[63:0]</text>
+
+  <rect x="445" y="75" width="180" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="535" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs2[63:0]</text>
+
+  <!-- Wires from vs1 (64 -> 32 + 32) -->
+  <line x1="185" y1="133" x2="185" y2="270" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 185 215 L 485 215 L 485 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="155" y="175" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="155" y="255" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="462" y="255" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- Wires from vs2 (64 -> 32 + 32) -->
+  <path d="M 535 133 L 535 182 L 235 182 L 235 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 535 182 L 565 182 L 565 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="562" y="168" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="255" y="255" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="585" y="255" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- Booth 1 & Booth 2 -->
+  <rect x="95" y="275" width="210" height="145" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="200" y="340" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #1</text>
+  <text x="200" y="372" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">4×int16 = 64b</text>
+
+  <rect x="415" y="275" width="210" height="145" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="520" y="340" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #2</text>
+  <text x="520" y="372" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">4×int16 = 64b</text>
+
+  <!-- Wires from Booths to CSA (64 + 64) -->
+  <path d="M 200 420 L 200 470 L 340 470 L 340 502" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 520 420 L 520 470 L 380 470 L 380 502" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="178" y="458" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="542" y="458" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+
+  <!-- CSA + CPA -->
+  <rect x="170" y="508" width="380" height="62" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="360" y="546" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">32b CSA + 32b CPA</text>
+
+  <!-- Output wire -->
+  <line x1="360" y1="570" x2="360" y2="624" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="380" y="605" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <rect x="195" y="630" width="330" height="54" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="360" y="664" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">vd[31:0]（高 96b 清 0）</text>
+
+
+  <!-- ================= RIGHT: vdot.acc.vv (8xint8 + oldVd) ================= -->
+  <text x="1080" y="42" text-anchor="middle" font-size="24" font-weight="bold" fill="#1F3864">vdot.acc.vv（扩展 · SEW=8 · 累加 oldVd）</text>
+
+  <!-- Inputs -->
+  <rect x="780" y="75" width="165" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="862" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs1[63:0]</text>
+
+  <rect x="1040" y="75" width="165" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="1122" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs2[63:0]</text>
+
+  <rect x="1250" y="75" width="155" height="58" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2"/>
+  <text x="1327" y="111" text-anchor="middle" font-size="19" font-weight="bold" fill="#1E6B34">oldVd[31:0]</text>
+
+  <!-- Wires from vs1 -->
+  <line x1="862" y1="133" x2="862" y2="270" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 862 215 L 1110 215 L 1110 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="842" y="175" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="842" y="255" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="1095" y="255" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- Wires from vs2 -->
+  <path d="M 1122 133 L 1122 182 L 912 182 L 912 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 1122 182 L 1180 182 L 1180 270" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="1145" y="168" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="928" y="255" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="1196" y="255" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- Booth 1 & Booth 2 -->
+  <rect x="780" y="275" width="195" height="145" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="877" y="340" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #1</text>
+  <text x="877" y="372" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">4×int16 = 64b</text>
+
+  <rect x="1040" y="275" width="195" height="145" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="1137" y="340" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #2</text>
+  <text x="1137" y="372" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">4×int16 = 64b</text>
+
+  <!-- oldVd bypass wire right into CSA -->
+  <path d="M 1327 133 L 1327 539 L 1222 539" fill="none" stroke="#1E6B34" stroke-width="2.8" marker-end="url(#arwG)"/>
+  <text x="1342" y="355" text-anchor="start" font-size="18" font-weight="bold" fill="#1E6B34" font-family="Consolas">32</text>
+
+  <!-- Wires from Booths to CSA -->
+  <path d="M 877 420 L 877 470 L 990 470 L 990 502" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 1137 420 L 1137 470 L 1030 470 L 1030 502" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="858" y="458" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="1156" y="458" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+
+  <!-- CSA + CPA -->
+  <rect x="820" y="508" width="395" height="62" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="1017" y="546" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">32b CSA + 32b CPA</text>
+
+  <!-- Output wire -->
+  <line x1="1017" y1="570" x2="1017" y2="624" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="1038" y="605" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <rect x="852" y="630" width="330" height="54" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="1017" y="664" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">vd[31:0]（高 96b 清 0）</text>
+</svg>
+</body></html>

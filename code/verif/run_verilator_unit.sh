@@ -1,16 +1,39 @@
 #!/usr/bin/env bash
-# Reproduce both Verilator RTL unit tests:
-#   1) 1,050,000-vector randomized equivalence test (sim_1m_random_vimacu.cpp)
-#   2) Bit-exact operand-isolation internal toggle-rate test (sim_toggle_vimacu.cpp)
+# Reproduce Verilator RTL unit verification:
+#   Default (VLEN=128): 1,050,000-vector random equivalence + 4-mode operand-isolation toggle rate
+#   Optional (--vlen 64|256 <rtl_dir> [top_sv]): 1,050,000-vector random equivalence for VLEN=64 or VLEN=256
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+VLEN=128
+if [ "${1:-}" = "--vlen" ]; then
+  VLEN="${2:?missing VLEN value (64|128|256)}"
+  shift 2
+fi
 RTL="${1:-${NOOP_HOME:-$HOME/xs-env/XiangShan}/build/rtl}"
-TOP_SV="$CODE_DIR/synth/rtl_tops/VIMacU-final.sv"
-WORK="/tmp/vdot_verilator_unit"
+TOP_SV="${2:-}"
+
+WORK="/tmp/vdot_verilator_unit_vlen${VLEN}"
 rm -rf "$WORK" && mkdir -p "$WORK"
 cd "$WORK"
+VROOT="$(verilator --getenv VERILATOR_ROOT)"
 
+if [ "$VLEN" = "64" ] || [ "$VLEN" = "256" ]; then
+  TOP_SV="${TOP_SV:-$RTL/VIMacU.sv}"
+  [ -f "$TOP_SV" ] || { echo "ERROR: missing VLEN=${VLEN} top SV: $TOP_SV"; exit 1; }
+  verilator --cc --Mdir obj_vlen -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNSIGNED -Wno-UNOPTFLAT \
+    -y "$RTL" --top-module VIMacU "$TOP_SV" --prefix VVIMacU >/dev/null
+  make -j"$(nproc)" -C obj_vlen -f VVIMacU.mk VVIMacU__ALL.a >/dev/null
+  g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_vlen \
+    "$SCRIPT_DIR/sim_1m_random_vlen${VLEN}.cpp" \
+    "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" \
+    obj_vlen/VVIMacU__ALL.a -o "sim_1m_random_vlen${VLEN}" -pthread
+  "./sim_1m_random_vlen${VLEN}"
+  exit 0
+fi
+
+TOP_SV="${TOP_SV:-$CODE_DIR/synth/rtl_tops/VIMacU-final.sv}"
 [ -f "$TOP_SV" ] || { echo "ERROR: missing $TOP_SV"; exit 1; }
 cp "$TOP_SV" ./VIMacU_iso.sv
 
@@ -54,9 +77,8 @@ verilator --cc --Mdir obj_noiso -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNSIGNED -
 make -j"$(nproc)" -C obj_iso -f VVIMacU_iso.mk VVIMacU_iso__ALL.a >/dev/null
 make -j"$(nproc)" -C obj_noiso -f VVIMacU_noiso.mk VVIMacU_noiso__ALL.a >/dev/null
 
-VROOT="$(verilator --getenv VERILATOR_ROOT)"
-g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -I. "$SCRIPT_DIR/sim_1m_random_vimacu.cpp" "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" obj_iso/VVIMacU_iso__ALL.a -o sim_1m_random -pthread
-g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -Iobj_noiso -I. "$SCRIPT_DIR/sim_toggle_vimacu.cpp" "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" obj_iso/VVIMacU_iso__ALL.a obj_noiso/VVIMacU_noiso__ALL.a -o sim_toggle -pthread
+g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -I. "$SCRIPT_DIR/sim_1m_random_vlen128.cpp" "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" obj_iso/VVIMacU_iso__ALL.a -o sim_1m_random -pthread
+g++ -O2 -I"$VROOT/include" -I"$VROOT/include/vltstd" -Iobj_iso -Iobj_noiso -I. "$SCRIPT_DIR/sim_toggle_vlen128.cpp" "$VROOT/include/verilated.cpp" "$VROOT/include/verilated_threads.cpp" obj_iso/VVIMacU_iso__ALL.a obj_noiso/VVIMacU_noiso__ALL.a -o sim_toggle -pthread
 
 ./sim_1m_random
 ./sim_toggle | tee /tmp/vdot_toggle_chk.log

@@ -3,23 +3,25 @@
 > **2026 CIE 全国 RISC-V 高水平创新及应用大赛（第二届）· 香山社区赛道总决赛**  
 > **团队**：你可知我冷暖（陈炯、周振杨 · 武汉大学）
 
-本项目在国产开源乱序处理器**香山昆明湖 V2**（完整 `DefaultConfig`，含 4 切片 L3 缓存）上，复用 `VIMacU` 既有的两颗 `VIMac64b` 乘法阵列，在不新增乘法器、不新增触发器、逻辑深度保持 58 级不变的前提下，实现赛题标准指令 `vdot.vv`（`0xFA20A1D7`），并扩展出面向边缘 AI 推理（W8A8 / INT16）的五指令家族。
+本项目在国产开源乱序处理器**香山昆明湖 V2**（完整 `DefaultConfig`，含 4 切片 L3 缓存）上，复用 `VIMacU` 既有的两颗 `VIMac64b` 乘法阵列，在不新增乘法器、不新增触发器、逻辑深度保持 58 级不变的前提下，实现赛题标准指令 `vdot.vv`（`0xFA20A1D7`），并通过编译期独立开关扩展出面向边缘 AI 推理（W8A8 / INT16）的五指令家族。
 
-### 核心结果一览
+### 赛题三阶段交付物核验总表
+
+| 赛题阶段与考核项 | 技术报告（在线 / PDF） | 对应补丁与源码 | 实测证据 |
+|---|---|---|---|
+| **阶段一**：环境部署、`hello xiangshan`、`vadd.vv` 波形（1.1–1.3） | [在线阅读](docs/01-阶段一-向量加法执行过程.md) · [PDF](docs/01-阶段一-向量加法执行过程.pdf) | [`stage1_vadd_demo.c`](code/tests/stage1_vadd_demo.c) | [`stage1_vadd_verify.txt`](evidence/stage1_vadd_verify.txt) |
+| **阶段二**：`vdot.vv` 设计、RTL 实现、正/负/边界测试（2.1–2.3） | [在线阅读](docs/02-阶段二-设计与实现.md) · [PDF](docs/02-阶段二-设计与实现.pdf) | [`patches/`](patches/README.md) · [`code/tests/`](code/tests/) · [`code/verif/`](code/verif/) | [`difftest_family_370`](evidence/difftest_family_370.summary.txt) · [`traps_16`](evidence/traps_illegal_16.summary.txt) · [`formal_z3`](evidence/formal_z3_equiv.log) |
+| **阶段三**：NEMU 协同仿真、基线实现、加速与 PPA 分析（3.1–3.3） | [在线阅读](docs/03-阶段三-协同仿真与性能.md) · [PDF](docs/03-阶段三-协同仿真与性能.pdf) | [`nemu-vdot.diff`](patches/nemu-vdot.diff) · [`code/bench/`](code/bench/) · [`code/synth/`](code/synth/) | [`evidence/README.md`](evidence/README.md)（全量索引） |
+| **总决赛答辩 PPT（23 页）** | [`总决赛答辩.pdf`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf) · [`.pptx`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pptx) | [`build_finals_deck.py`](deck/build_finals_deck.py) · [`gen_charts.py`](deck/gen_charts.py) | [`charts/`](charts/) |
+
+### 核心结果一览（区分赛题底线与满载扩展）
 
 | 维度 | 实测结果 | 证据 |
 |---|---|---|
-| 硬件开销（45nm 单 `VIMacU`） | 最终版面积 **+4.62%**（最小赛题版 **+1.46%**），0 新增乘法器，0 新增触发器，通用深度恒 58 级 | [PPA](evidence/ppa_vlen128_final.txt) |
-| 关键路径（OpenSTA S2） | `vdFull` 旁路将延迟从 3.034 ns 降至 **2.286 ns**（-24.7%，较原版 2.157 ns 增 0.129 ns） | [时序](evidence/opensta_vlen128_4pt.txt) |
-| 全栈加速（完整 `DefaultConfig`） | L1 峰值 **4.00×**；对标 4 路强优化 RVV：L2 **1.60×**，GEMV 4KB **2.12×** / 128KB **2.66×**，`stories260K` **1.77×**（4 行）/ **2.02×**（8 行） | [模型](evidence/bench_stories260k_llm.summary.txt) |
-| 验证与位宽缩放 | 全核锁步 88,199 指令 0 错，非法陷阱 16/16 通过，Z3 12/12 UNSAT，`VLEN=64/128/256` 各 10⁶ 级随机 0 错 | [证明](evidence/formal_z3_equiv.log) |
-
-### 文档与汇报入口
-
-- **总决赛解题思路 PPT（23 页）**：[`deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf`](deck/CIE2026-vdot-你可知我冷暖-总决赛答辩.pdf)（同目录附 `.pptx`）
-- **阶段一 · 环境部署与 `vadd.vv` 波形分析**：[`docs/01-阶段一-向量加法执行过程.pdf`](docs/01-阶段一-向量加法执行过程.pdf)
-- **阶段二 · `vdot` 指令设计与 RTL 实现**：[`docs/02-阶段二-设计与实现.pdf`](docs/02-阶段二-设计与实现.pdf)
-- **阶段三 · NEMU 协同仿真、性能与 PPA 分析**：[`docs/03-阶段三-协同仿真与性能.pdf`](docs/03-阶段三-协同仿真与性能.pdf)
+| 赛题底线 `vdot.vv`（`hasVdotExt=false`） | 45nm 单 `VIMacU` 面积 **+1.46%**（0 新乘法器 / 0 新 DFF / 58 级），L1 相对 4 指令参考环 **4.00×**（2 拍延迟、1 条/拍） | [PPA](evidence/ppa_vlen128_contest_min.txt) · [L1](evidence/bench_l1_peak.summary.txt) |
+| 满载扩展家族（`hasVdotExt=true`） | 单 `VIMacU` 面积 **+4.62%**（恒 58 级）；`vdot16.acc` 对标 4 路强优化 RVV：L2 **1.60×**，GEMV 4KB **2.12×** / 128KB **2.66×**，`stories260K` **1.77×**（4 行）/ **2.02×**（8 行） | [PPA](evidence/ppa_vlen128_final.txt) · [模型](evidence/bench_stories260k_llm.summary.txt) |
+| 关键路径时序（OpenSTA S2） | `vdFull` 旁路将延迟从 3.034 ns 降至 **2.286 ns**（-24.7%，较原版 2.157 ns 增 0.129 ns），同步减少面积 1,282 µm² | [四点 STA](evidence/opensta_vlen128_4pt.txt) |
+| 四层验证与 `VLEN` 双向缩放 | 全核锁步 88,143 指令 0 错，非法陷阱 16/16 通过，Z3 12/12 UNSAT，`VLEN=64/128/256` 各 10⁶ 级随机 0 错 | [证明](evidence/formal_z3_equiv.log) · [索引](evidence/README.md) |
 
 ---
 
@@ -35,7 +37,7 @@
 | `vdot16.acc.vv` | `0x16` | `0x5A20A1D7` | `e8 / e16` | 16×int8 或 8×int16 点积累加至 `vd[31:0]` | `T` |
 | `vdot2.vv` | `0x15` | `0x5620A1D7` | `e8` | 双路独立 8×int8 写入 `vd[31:0]` 与 `vd[63:32]` | `F` |
 
-静态译码检查脚本 [`check-decode-disjoint.py`](scripts/check-decode-disjoint.py) 对香山 `VecDecoder` 全表 **471 条指令（110,685 对）** 逐位验证 0 重叠，且在 `OP-V (funct6, funct3)` 槽位与社区 `Zvdot4a8i` 草案无冲突（见 [`decode_disjoint.txt`](evidence/decode_disjoint.txt)）。软件侧配套提供 GNU `binutils 2.42` 补丁与 C 内联宏 [`vdot_intrinsics.h`](code/include/vdot_intrinsics.h)。
+静态译码检查脚本 [`check-decode-disjoint.py`](scripts/check-decode-disjoint.py) 对香山 `VecDecoder` 全表 **471 条指令（110,685 对）** 逐位验证 0 重叠，且在 `OP-V (funct6, funct3)` 槽位与社区 `Zvdot4a8i` 草案无冲突（见 [`decode_disjoint.txt`](evidence/decode_disjoint.txt)）。软件侧配套提供 GNU Binutils 2.42 汇编/反汇编补丁 [`binutils-2.42-vdot.diff`](patches/binutils-2.42-vdot.diff)（实测反汇编见 [`objdump_vdot_demo.txt`](evidence/objdump_vdot_demo.txt)）与 C 内联宏 [`vdot_intrinsics.h`](code/include/vdot_intrinsics.h)。
 
 ---
 
@@ -47,17 +49,17 @@
 
 #### 1. 赛题底线 `vdot.vv` 与累加扩展 `vdot.acc.vv`（8×int8）
 
-![vdot 与 vdot.acc 数据流](charts/fig6_dataflow_base.png)
+![vdot 与 vdot.acc 数据流](charts/fig01_dataflow_base.png)
 
 #### 2. 满载扩展 `vdot16 / vdot16.acc`（16×int8 / 8×int16）与双路 `vdot2.vv`
 
-![vdot16 数据流](charts/fig7_dataflow_ext1.png)
+![vdot16 数据流](charts/fig02_dataflow_vdot16.png)
 
-![vdot2 数据流](charts/fig7_dataflow_ext2.png)
+![vdot2 数据流](charts/fig03_dataflow_vdot2.png)
 
 #### 3. 硬件复用边界
 
-![复用边界图](charts/fig10_vdot_reuse_legend.png)
+![复用边界图](charts/fig04_reuse_boundary.png)
 
 ---
 
@@ -67,7 +69,7 @@
 - **改动**：在 `YunSuan/VIMac64b.scala` 增加 4 行只读连线 `io.vdFull := walOut`，从 S2 寄存器 Q 端直接旁路送入归约树，常规 RVV 路径保持不变。
 - **效果**：OpenSTA S2 延迟降至 **2.286 ns**（-24.7%，仅较原版增 0.129 ns）；因时序压力缓解、综合器减少大驱动单元替换，单单元面积同步减少 **1,282 µm²**。
 
-![vdFull 寄存器直出旁路时序优化](charts/fig8_vdfull_bypass.png)
+![vdFull 寄存器直出旁路时序优化](charts/fig05_vdfull_bypass.png)
 
 ---
 
@@ -77,7 +79,7 @@
 - **入口加偏置**：用 8 个反相器将每个乘积的符号位 `bit15` 取反（等价于每项加 `2¹⁵`，转为正无符号数）；8 项最大和为 393,216（小于 `2¹⁹`），不发生溢出，压缩树宽缩至 **19 位**。
 - **出口零延迟抵消**：总偏置 `+2¹⁸` 按指令分两条路消除：`vdot16 / vdot16.acc` 通过并行 14 位减法器 `oldVd[31:18] - 1` 折叠进 `oldVd` 支路；`vdot2.vv` 高路则仅用 1 个反相器取反 `bit18` 还原符号位。
 
-![19b 偏置树一加一减数据流](charts/fig9_19b_bias_flow.png)
+![19b 偏置树一加一减数据流](charts/fig06_19b_bias_flow.png)
 
 ---
 
@@ -87,7 +89,7 @@
 - **改动**：在 32b CSA 与高半区 19b CSA 入口分别增设按需置零门控（`enE8` 与 `highNeedE8`），非对应模式下整棵树输入锁零。
 - **实测**（[`verilator_unit_vlen128.log`](evidence/verilator_unit_vlen128.log)）：纯常规 RVV 翻转率降至 **0.00%**（-100%），8 路 `vdot.acc` 高半区归零（总翻转 -24.38%），10% `vdot` 混合流量净降 **78.82%**，全部工况 `OUT_DIFF=0`。
 
-![操作数隔离门控](charts/fig11_operand_isolation.png)
+![操作数隔离门控](charts/fig07_operand_isolation.png)
 
 ---
 
@@ -97,7 +99,7 @@
 
 评测从 L1 稳态微基准覆盖至跨 64KB L1D 访存墙 GEMV 与真实 5 层预训练小模型 `stories260K`；L2 起均以手写 4 路展开强优化 RVV 为基线：
 
-![L2 长内积 + GEMV 访存墙 + stories260K 实测](charts/fig2_l2_l3_speedup.png)
+![L2 长内积 + GEMV 访存墙 + stories260K 实测](charts/fig09_l2_l3_speedup.png)
 
 | 基准与规模 | 对比基线 | 基线周期 | `vdot16.acc`（同分块） | 加速比 | 证据 |
 |---|---|---:|---:|---:|---|
@@ -110,7 +112,7 @@
 
 关键观察与消融结果：
 
-- **L1 流水与 RAW 延迟**：800 条连续突发波形实测收发恒差 2 拍、稳态 1.000 拍/条。单路 `vdot16.acc` 写后读环路为 7.000 拍，4 路交错累加可摊至 1.750 拍。
+- **L1 流水与 RAW 延迟**：800 条连续突发波形（[`wave_800_burst.txt`](evidence/wave_800_burst.txt)，时序图见 [`fig08`](charts/fig08_waveform_burst.png)）实测收发恒差 2 拍、稳态 1.000 拍/条。单路 `vdot16.acc` 写后读环路为 7.000 拍，4 路交错累加可摊至 1.750 拍。
 - **L2 扩展必要性**：仅用赛题 8 路 `vdot.vv` 耗时 1,020 拍，慢于 4 路强优化 RVV（586 拍）。引入 `.acc` 原地累加与 16 路满载后降至 366 拍（相对强 RVV **1.60×**，相对标量 **5.70×**）。
 - **GEMV 访存墙与发射带宽**：4KB 热 L1D 下 8 行分块更快（814 拍 / 2.45×），而权重跨过 64KB L1D 后 4 行反超 8 行（128KB 时 22,186 vs 22,805 拍，达 5.91 MAC/拍）。发射带宽诊断（[`bench_issue_bw.summary.txt`](evidence/bench_issue_bw.summary.txt)）测得独立 `vdot16.acc` 0.95 拍/条、独立 `vle8` 1.02 拍/条、交替配对 1.94–2.09 拍/对（上限约 8.00 MAC/拍），说明 GEMV 受限于单核向量发射端口带宽而非 `vdot` 执行延迟。
 - **真实模型端到端**：5 层 `stories260K` 包含完整 FP32 RMSNorm、RoPE、Softmax 与 SwiGLU 算子。4 行同分块耗时 317,060 拍（**1.77×**，指令数 -10.5%），8 行分块耗时 278,279 拍（**2.02×**），2-token 生成 `" Once upon"` 且末步 512 维 logits 与强 RVV 逐比特一致。
@@ -121,14 +123,14 @@
 
 以下四组配置均在同口径（`perfVec` 裁剪、单 `VIMacU`）下测得，触发器恒为 **1,840 个（0 新增 DFF）**，通用逻辑深度 `ltp` 恒为 **58 级（+0 级）**：
 
-![45nm PPA 与 OpenSTA 四点演进](charts/fig5_ppa_45nm.png)
+![45nm PPA 与 OpenSTA 四点演进](charts/fig10_ppa_45nm.png)
 
 | 配置 | 面积 (µm²) | 相对基线 | ABC 延迟 / Fmax | OpenSTA S2 (2.0ns) | 证据 |
 |---|---:|---:|---:|---:|---|
-| Baseline（原版） | 81,328 | 基准 | 1.517 ns / 659.2 MHz | 2.157 ns (`res[63]`) | [日志](evidence/ppa_vlen128_baseline.txt) |
-| Contest-Min（选拔赛最小版） | 82,518 | +1.46% | 1.644 ns / 608.4 MHz | 2.875 ns (`res[18]`) | [日志](evidence/ppa_vlen128_contest_min.txt) |
-| `pre_bypass`（绕开舍入链前） | 86,365 | +6.19% | 1.689 ns / 592.0 MHz | 3.034 ns (`res[31]`) | [日志](evidence/ppa_vlen128_pre_bypass.txt) |
-| **最终版（`vdFull` 直出）** | **85,083** | **+4.62%** | **1.569 ns / 637.3 MHz** | **2.286 ns (`res[63]`)** | [日志](evidence/ppa_vlen128_final.txt) |
+| Baseline（原版） | 81,328 | 基准 | 1.517 ns / 659.2 MHz | 2.157 ns (`res[63]`) | [PPA](evidence/ppa_vlen128_baseline.txt) |
+| Contest-Min（选拔赛归档快照） | 82,518 | +1.46% | 1.644 ns / 608.4 MHz | 2.875 ns (`res[18]`) | [PPA](evidence/ppa_vlen128_contest_min.txt) |
+| `pre_bypass`（绕开舍入链前） | 86,365 | +6.19% | 1.689 ns / 592.0 MHz | 3.034 ns (`res[31]`) | [PPA](evidence/ppa_vlen128_pre_bypass.txt) |
+| **最终版（`vdFull` 直出）** | **85,083** | **+4.62%** | **1.569 ns / 637.3 MHz** | **2.286 ns (`res[63]`)** | [PPA](evidence/ppa_vlen128_final.txt) · [STA](evidence/opensta_vlen128_4pt.txt) |
 
 ---
 
@@ -138,9 +140,9 @@
 
 | `VLEN` | 阵列与定位 | 基线面积 (µm²) | 最终版面积 (µm²) | 面积增量 | 证据 |
 |---:|---|---:|---:|---:|---|
-| **64** | 1 颗 `VIMac64b`（`Zve64x` 超低功耗下界） | 48,039 | 49,963 | **+4.01%** | [日志](evidence/verilator_unit_vlen64.log) |
-| **128** | 2 颗 `VIMac64b`（昆明湖默认配置） | 81,328 | 85,083 | **+4.62%** | [日志](evidence/verilator_unit_vlen128.log) |
-| **256** | 4 颗 `VIMac64b`（高吞吐 32×int8/拍） | 170,333 | 177,399 | **+4.15%** | [日志](evidence/verilator_unit_vlen256.log) |
+| **64** | 1 颗 `VIMac64b`（`Zve64x` 超低功耗下界） | 48,039 | 49,963 | **+4.01%** | [基线](evidence/ppa_vlen64_baseline.txt) · [最终](evidence/ppa_vlen64_final.txt) · [STA](evidence/opensta_vlen64.txt) · [随机](evidence/verilator_unit_vlen64.log) |
+| **128** | 2 颗 `VIMac64b`（昆明湖默认配置） | 81,328 | 85,083 | **+4.62%** | [基线](evidence/ppa_vlen128_baseline.txt) · [最终](evidence/ppa_vlen128_final.txt) · [STA](evidence/opensta_vlen128_4pt.txt) · [随机](evidence/verilator_unit_vlen128.log) |
+| **256** | 4 颗 `VIMac64b`（高吞吐 32×int8/拍） | 170,333 | 177,399 | **+4.15%** | [基线](evidence/ppa_vlen256_baseline.txt) · [最终](evidence/ppa_vlen256_final.txt) · [STA](evidence/opensta_vlen256.txt) · [随机](evidence/verilator_unit_vlen256.log) |
 
 ---
 
@@ -148,9 +150,9 @@
 
 | 验证层次 | 覆盖内容 | 结果 | 证据 |
 |---|---|---|---|
-| 全核锁步 DiffTest | 主家族 370 断言 + `SEW=16` 110 断言，共 88,199 提交指令（含三源别名、8 连 RAW、`2¹⁸` 借位与既有 `VIMacU` 回归） | **0 失配** | [主家族](evidence/difftest_family_370.summary.txt) · [SEW16](evidence/difftest_sew16_110.summary.txt) |
+| 全核锁步 DiffTest | 主家族 370 断言 + `SEW=16` 110 断言，共 88,143 提交指令（含三源别名、8 连 RAW、`2¹⁸` 借位与既有 `VIMacU` 回归） | **0 失配** | [主家族](evidence/difftest_family_370.summary.txt) · [SEW16](evidence/difftest_sew16_110.summary.txt) |
 | 非法配置陷阱自检 | `vm=0`、越界 `SEW`、`LMUL≠m1`、`vstart=1/4/16` 共 16 项（纯净 RTL 断言 `mcause=2`） | **16/16 PASS** | [日志](evidence/traps_illegal_16.summary.txt) |
-| Verilator 单元随机 | `VLEN=64/128/256` 各 7 种 `(op, SEW)` × 15 万次随机，叠加 4 组操作数隔离翻转率 | **3,150,000 0 错** | [日志](evidence/verilator_unit_vlen128.log) |
+| Verilator 单元随机 | `VLEN=64/128/256` 各 7 种 `(op, SEW)` × 15 万次随机，叠加 4 组操作数隔离翻转率 | **3,150,000 0 错** | [V128](evidence/verilator_unit_vlen128.log) · [V64](evidence/verilator_unit_vlen64.log) · [V256](evidence/verilator_unit_vlen256.log) |
 | Z3 形式化证明 | 算术归约数据通路模型（CSA 压缩、19b 零溢出、偏置抵消、`vdot2` 反相器还原及 7 种合法模式） | **12/12 UNSAT** | [日志](evidence/formal_z3_equiv.log) |
 
 ---
@@ -160,48 +162,68 @@
 ### 5.1 目录结构
 
 ```plain
-deck/       23 页解题思路与答辩 PPT（.pptx / .pdf）及图表/PPT 生成脚本
-docs/       01–03 三阶段完整技术报告（.md / .pdf）
-patches/    香山 RTL、YunSuan、NEMU、Binutils 2.42 与 VLEN 缩放补丁
-code/       内联宏、Z3 形式化证明、全核测试与 L1–L3 基准、Verilator 单元验证、45nm PPA/OpenSTA 脚本与归档顶层
-scripts/    译码表静态互斥校验脚本 check-decode-disjoint.py
-charts/     数据流图、优化原理图与实测曲线图
-evidence/   按实验名称归档的全部最终版实测与验证证据
+deck/         23 页总决赛答辩 PPT（.pptx / .pdf）、PPT 素材（assets/）、生成与定量绘图脚本
+docs/         01–03 三阶段技术报告（.md / .pdf，内嵌数据流与实测图表）
+patches/      香山 RTL、YunSuan、NEMU、VLEN 缩放与 Binutils 2.42 补丁及应用说明（README.md）
+code/
+  ├── include/  裸机启动脚手架（baremetal.h、link_finals.ld）与 C 内联宏（vdot_intrinsics.h）
+  ├── tests/    阶段一（vadd）与阶段二/三全核 DiffTest、非法陷阱测试源码
+  ├── bench/    L1–L3 性能基准源码、stories260K 量化导出与统一编译脚本（build_all.sh）
+  ├── verif/    Verilator 单元级百万随机（VLEN=64/128/256）与操作数隔离翻转率验证
+  ├── formal/   Z3 算术归约数据通路形式化证明模型与运行脚本
+  └── synth/    Nangate 45nm ABC 综合与 OpenSTA 四点脚本及归档顶层（rtl_tops/）
+scripts/      译码表静态互斥校验（check-decode-disjoint.py）与全核测试一键运行（run_all_emu_tests.sh）
+charts/       fig01–fig10 全部数据流、优化与实测图（src/ 含 fig01–fig07 的 HTML/SVG 源文件）
+evidence/     按实验归档的全部实测日志与 1:1 映射索引（README.md）
 ```
 
 ### 5.2 快速复现
 
-依赖环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），OpenSTA 2.0.17，Z3 4.8+，`riscv64-linux-gnu-gcc`。
+依赖环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），OpenSTA 2.0.17，Z3 4.8+，`riscv64-linux-gnu-gcc`。Nangate45 标准单元库 `NangateOpenCellLibrary_typical.lib` 可从开源 [OpenROAD-flow-scripts (`nangate45`)](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/nangate45/lib) 获取。
 
 ```bash
 # 0. 设置环境路径
 export NOOP_HOME="$HOME/xs-env/XiangShan"
-export NANGATE_LIB="$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib"
+export NEMU_HOME="$HOME/xs-env/NEMU"
+export NANGATE_LIB="/path/to/NangateOpenCellLibrary_typical.lib"
 export PPA_OUT="/tmp/vdot_ppa_out"
 
-# 1. 应用补丁（XiangShan base 16ae9ddcd；NEMU base a48a11f；GNU binutils 2.42）
+# 1. 应用补丁（XiangShan base 16ae9ddcd；NEMU base a48a11f；详情见 patches/README.md）
 git -C "$NOOP_HOME" apply "$PWD/patches/xiangshan-vdot.diff"
-cp patches/VdotOpcode.scala "$NOOP_HOME/src/main/scala/xiangshan/backend/fu/wrapper/VdotOpcode.scala"
 git -C "$NOOP_HOME/yunsuan" apply "$PWD/patches/yunsuan-vdfull.diff"
+git -C "$NEMU_HOME" apply "$PWD/patches/nemu-vdot.diff"
 
-# 2. 译码互斥检查（471 表项 / 110,685 对 / Zvdot4a8i 槽位校验）
+# 2. 生成 RTL 并构建全核仿真器与 NEMU 参考库
+make -C "$NOOP_HOME" verilog -j"$(nproc)" JVM_XMX=16G
+make -C "$NEMU_HOME" riscv64-xs-ref_defconfig && make -C "$NEMU_HOME" -j"$(nproc)"
+make -C "$NOOP_HOME" emu -j"$(nproc)" JVM_XMX=16G
+
+# 3. 译码互斥检查（471 表项 / 110,685 对 / Zvdot4a8i 槽位校验）
 python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
 
-# 3. 45nm PPA 与 OpenSTA 四点核验（使用 code/synth/rtl_tops/ 下 4 个归档顶层）
-bash code/synth/run_ppa5_buffered.sh baseline    code/synth/rtl_tops/VIMacU-baseline.sv    "$NOOP_HOME/build/rtl"
-bash code/synth/run_ppa5_buffered.sh contest_min code/synth/rtl_tops/VIMacU-contest-min.sv "$NOOP_HOME/build/rtl"
-bash code/synth/run_ppa5_buffered.sh pre_bypass  code/synth/rtl_tops/VIMacU-pre-bypass.sv  "$NOOP_HOME/build/rtl"
-bash code/synth/run_ppa5_buffered.sh final       code/synth/rtl_tops/VIMacU-final.sv       "$NOOP_HOME/build/rtl"
-bash code/synth/run_opensta_3pt.sh   final       code/synth/rtl_tops/VIMacU-final.sv       "$NOOP_HOME/build/rtl"
-
-# 4. Z3 形式化证明 + 基准编译 + Verilator 百万随机与翻转率
-bash code/formal/run_formal_vdot.sh
+# 4. 编译并运行阶段一、全核锁步 DiffTest 与 16 项纯净 RTL 陷阱自检
 bash code/bench/build_all.sh /tmp/vdot_bins
-bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
+bash scripts/run_all_emu_tests.sh /tmp/vdot_bins
+
+# 5. 运行性能基准（示例：L1 峰值与 L2 长内积）
+"$NOOP_HOME/build/emu" -i /tmp/vdot_bins/bench_l1_peak.bin --no-diff
+"$NOOP_HOME/build/emu" -i /tmp/vdot_bins/bench_l2_long_dot.bin --no-diff
+
+# 6. 45nm PPA 与 OpenSTA 四点核验（使用 code/synth/rtl_tops/ 下同口径 perfVec 裁剪归档顶层）
+for pair in "baseline:VIMacU-baseline.sv" "contest_min:VIMacU-contest-min.sv" \
+            "pre_bypass:VIMacU-pre-bypass.sv" "final:VIMacU-final.sv"; do
+  tag="${pair%%:*}"; sv="${pair##*:}"
+  bash code/synth/run_ppa_nangate45.sh "$tag" "code/synth/rtl_tops/$sv" "$NOOP_HOME/build/rtl"
+  bash code/synth/run_opensta_4pt.sh   "$tag" "code/synth/rtl_tops/$sv" "$NOOP_HOME/build/rtl"
+done
+
+# 7. Z3 形式化证明 + Verilator 百万随机与操作数隔离翻转率
+bash code/formal/run_formal_vdot.sh
+bash code/verif/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
 ```
 
 <details>
-<summary>可选：从上游重新生成 <code>stories260K</code> W8A8 权重头文件</summary>
+<summary>可选：从上游重新生成 <code>stories260K</code> W8A8 权重头文件并运行</summary>
 
 上游权重来源：[karpathy/tinyllamas/stories260K](https://huggingface.co/karpathy/tinyllamas/tree/main/stories260K)
 - `stories260K.bin` SHA-256：`b0a507e7ad0f626624f17112325e66691f9076d622e1d3274d103d00299f2696`
@@ -210,6 +232,7 @@ bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
 ```bash
 python3 code/bench/gen_stories260k_q8.py --bin stories260K.bin --tok tok512.bin --out /tmp/stories260k_q8.h
 bash code/bench/build_all.sh /tmp/vdot_bins
+"$NOOP_HOME/build/emu" -i /tmp/vdot_bins/bench_stories260k_llm.bin --no-diff
 ```
 
 </details>
@@ -218,7 +241,7 @@ bash code/bench/build_all.sh /tmp/vdot_bins
 
 ## 六、口径与边界说明
 
-- **PPA 与时序口径**：Nangate 45nm 单 `VIMacU` 综合后估算，不替代后端签核。OpenSTA 四点均无 Tcl/netlist 报错，但在 2.0 ns 参考约束下存在负 slack（最终版 WNS -0.46 ns / TNS -539.41 ns），用于同口径相对演进评估。
-- **验证与模型边界**：Z3 证明针对新增算术归约数据通路模型对 ISA 规格的等价性，全核接口与异常由 DiffTest 与 10⁶ 级 Verilator 随机覆盖；`stories260K` 为真实预训练 5 层算法验证小模型，末步 logits 与同代码 RVV 逐比特一致。
-- **工具链与位宽边界**：Binutils 与 NEMU 补丁为赛题本地定制件；全核协同仿真基于 `VLEN=128`，`VLEN=64 / 256` 完成了真实 RTL 生成、10⁶ 级单元随机与 45nm 综合/OpenSTA 评估。
+- **PPA 与时序口径**：Nangate 45nm 单 `VIMacU` 综合后估算，不替代后端签核。`code/synth/rtl_tops/` 归档了移除仅用于仿真性能计数器的 `io_perf_*` 端口后的同口径顶层网表。OpenSTA 四点均无 Tcl/netlist 报错，但在 2.0 ns 参考约束下存在负 slack（最终版 WNS -0.46 ns / TNS -539.41 ns），用于同口径相对演进评估。
+- **验证与模型边界**：Z3 证明针对新增算术归约数据通路模型对 ISA 规格的等价性，全核接口与异常由 DiffTest 与 10⁶ 级 Verilator 随机覆盖。`stories260K` 为真实预训练 5 层算法验证小模型，末步 logits 与同代码 RVV 逐比特一致。
+- **工具链、位宽与许可证边界**：Binutils 与 NEMU 补丁为赛题本地定制件。全核协同仿真基于 `VLEN=128`，`VLEN=64 / 256` 完成了真实 RTL 生成、10⁶ 级单元随机与 45nm 综合/OpenSTA 评估。许可证划分见 [`LICENSE`](LICENSE)（本仓原创内容与香山/NEMU 补丁遵循 Mulan PSL v2，`patches/binutils-2.42-vdot.diff` 遵循 GPL-3.0-or-later）。
 - **访存归因说明**：64KB 起 4 行分块反超 8 行与流式预取/MSHR 争用假说一致，尚待硬件性能计数器消融作进一步定量确认。

@@ -103,7 +103,7 @@ static uint64_t run_workload(const char* name, int mode, int cycles, VVIMacU_iso
 }
 
 int main() {
-    printf("=== VIMacU finals_v8 Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===\n");
+    printf("=== VIMacU Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===\n");
     printf("Scope: vdot internal reduction network ONLY (%d wires, %d bits; high-half 19b CSA subset: %d bits), NOT full-FU power.\n",
            NUM_MON_WIRES, TOTAL_MON_BITS, HI_MON_BITS);
     printf("Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vwmul(0x68)/vmacc(0x72), 2-cycle pipeline aligned.\n");

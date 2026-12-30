@@ -1,16 +1,14 @@
-﻿# VIMacU 全程逐拍统计（整段内核，不是取样窗口）
+# VIMacU 800 条连续 vdot.vv 突发窗口逐拍统计（全核波形实测）
 # 抓取窗口 : 第 8490 ~ 9460 拍，共 970 拍
-# 命令     : $EMU_TRACE -i b-progs/wm-vdot-800.bin -F tests/flash/stub.bin --no-diff \
-#                -C 9470 -b 8490 -e 9460 --dump-wave --wave-path=wave-vdot-full.vcd
-# 程序     : 800 条 vdot.vv 直线块（0x80000078..0x80000cf4）
-# 信号     : ...exus.Vimac 的 io_in_valid / io_out_valid / outIsVdot
-# 三信号视图: wave-vdot-full-3sig.vcd（4,988 B，gtkwave 直接打开）
+# 被测序列 : 800 条连续 vdot.vv 直线块（0x80000078..0x80000cf4，对应 code/bench/bench_l1_peak.c 展开体）
+# 观测信号 : exus.Vimac 的 io_in_valid / io_out_valid / outIsVdot
+# 可视化图 : charts/fig08_waveform_burst.png
 #
 采样拍数              : 970
 io_in_valid=1  拍数   : 800    上升沿 第 14 拍    下降沿 第 814 拍
 io_out_valid=1 拍数   : 800    上升沿 第 16 拍    下降沿 第 816 拍
-outIsVdot=1    拍数   : 955    上升沿 第 16 拍    （电平型，不是脉冲）
+outIsVdot=1    拍数   : 955    上升沿 第 16 拍    （电平型，非脉冲）
 #
-判据:
-#   800 条指令 800 拍发完          -> 吞吐 1 条/拍
-#   in 与 out 的边沿都差 2 拍      -> 延迟 2 拍（wallaceOut_mid_reg + walOut）
+# 判据:
+#   800 条指令 800 拍连续发射                 -> 吞吐 1 条/拍
+#   io_in_valid 与 io_out_valid 边沿恒差 2 拍 -> 延迟 2 拍（CertainLatency(2)）

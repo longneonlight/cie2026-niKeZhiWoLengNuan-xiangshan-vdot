@@ -23,7 +23,7 @@ static void expect_trap(const char *name, uint64_t before) {
 }
 
 void kmain(void) {
-    puts_u("=== VDOT Illegal-Config Trap Self-Test (finals_v8, 16 cases) ===\n");
+    puts_u("=== VDOT Illegal-Config Trap Self-Test (16 cases) ===\n");
     asm volatile("csrw mtvec, %0" :: "r"(trap_handler));
 
     /* vm=0 for vdot.vv (0xF820A1D7) and vdot16.acc (0x5820A1D7) */
@@ -35,7 +35,7 @@ void kmain(void) {
     asm volatile("vsetivli zero, 8, e16, m1, ta, ma");
     b = trap_cnt; VDOT_VV(3,2,1);       expect_trap("vdot e16", b);
     b = trap_cnt; VDOT_ACC_VV(3,2,1);   expect_trap("vdot.acc e16", b);
-    /* Scheme A: vdot16/vdot16.acc accept e16 and trap on e32/e64 */
+    /* vdot16/vdot16.acc accept e8/e16 and trap on e32/e64 */
     b = trap_cnt; VDOT2_VV(3,2,1);      expect_trap("vdot2 e16", b);
 
     asm volatile("vsetivli zero, 4, e32, m1, ta, ma");

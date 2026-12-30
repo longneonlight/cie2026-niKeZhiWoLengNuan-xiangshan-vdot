@@ -297,7 +297,7 @@ static void run_generate(const char *name, gemv_q8_fn_t fn, int n_steps, int is_
         putdec((uint64_t)toks[p]);
         if (p + 1 < n_steps) puts_u(",");
     }
-    puts_u(ok ? (is_ref ? " GOLDEN_TOKENS_OK\n" : " FINAL_LOGITS_BIT_EXACT_OK\n") : " MISMATCH!\n");
+    puts_u(ok ? " BIT_EXACT_OK\n" : " MISMATCH!\n");
 }
 
 void kmain(void) {

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:820px; height:720px; background:#FFFFFF; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif; }
+</style></head><body>
+<svg viewBox="0 0 820 720" width="820" height="720" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, Consolas, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E6B34"/>
+    </marker>
+  </defs>
+
+  <!-- Legend Bar at Top -->
+  <rect x="20" y="14" width="780" height="50" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="44" y="27" width="28" height="22" fill="#FFC90E" stroke="#1F2937" stroke-width="1.8"/>
+  <text x="82" y="44" font-size="16" font-weight="bold" fill="#1F2937">香山原有硬件（0 改动复用）</text>
+
+  <rect x="355" y="27" width="28" height="22" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2.2"/>
+  <text x="393" y="44" font-size="16" font-weight="bold" fill="#1E6B34">本作品新增（纯组合逻辑，0 乘法器 / 0 DFF）</text>
+
+  <!-- Inputs (Original XiangShan) -->
+  <rect x="95" y="92" width="180" height="54" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="185" y="126" text-anchor="middle" font-size="19" font-weight="bold" fill="#111">vs1[63:0]</text>
+
+  <rect x="545" y="92" width="180" height="54" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="635" y="126" text-anchor="middle" font-size="19" font-weight="bold" fill="#111">vs2[63:0]</text>
+
+  <!-- Wires 64 -> 32/32 -->
+  <line x1="185" y1="146" x2="185" y2="262" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 185 212 L 580 212 L 580 262" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 635 146 L 635 182 L 245 182 L 245 262" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <path d="M 635 182 L 665 182 L 665 262" fill="none" stroke="#1F2937" stroke-width="2.4" marker-end="url(#arw)"/>
+  <text x="165" y="176" text-anchor="end" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="655" y="170" text-anchor="start" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="168" y="250" text-anchor="end" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="262" y="250" text-anchor="start" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="562" y="250" text-anchor="end" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="682" y="250" text-anchor="start" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- 2x VIMac64b (Original XiangShan) -->
+  <rect x="85" y="268" width="245" height="132" fill="#FFC90E" stroke="#1F2937" stroke-width="2.2"/>
+  <text x="207" y="308" text-anchor="middle" font-size="19" font-weight="bold" fill="#111">VIMac64b #1</text>
+  <text x="207" y="338" text-anchor="middle" font-size="15" fill="#222">Booth + Wallace 树</text>
+  <rect x="118" y="354" width="178" height="32" fill="#1F3864"/>
+  <text x="207" y="375" text-anchor="middle" font-size="14" font-weight="bold" fill="#FDE68A" font-family="Consolas">S2 寄存器 walOut</text>
+
+  <rect x="490" y="268" width="245" height="132" fill="#FFC90E" stroke="#1F2937" stroke-width="2.2"/>
+  <text x="612" y="308" text-anchor="middle" font-size="19" font-weight="bold" fill="#111">VIMac64b #2</text>
+  <text x="612" y="338" text-anchor="middle" font-size="15" fill="#222">Booth + Wallace 树</text>
+  <rect x="523" y="354" width="178" height="32" fill="#1F3864"/>
+  <text x="612" y="375" text-anchor="middle" font-size="14" font-weight="bold" fill="#FDE68A" font-family="Consolas">S2 寄存器 walOut</text>
+
+  <!-- Green bypass wires into NEW CSA + CPA -->
+  <path d="M 207 400 L 207 458 L 375 458 L 375 488" fill="none" stroke="#1E6B34" stroke-width="3" marker-end="url(#arwG)"/>
+  <path d="M 612 400 L 612 458 L 445 458 L 445 488" fill="none" stroke="#1E6B34" stroke-width="3" marker-end="url(#arwG)"/>
+  <text x="190" y="444" text-anchor="end" font-size="16" font-weight="bold" fill="#1E6B34" font-family="Consolas">vdFull 低64</text>
+  <text x="628" y="444" text-anchor="start" font-size="16" font-weight="bold" fill="#1E6B34" font-family="Consolas">vdFull 低64</text>
+
+  <!-- NEW CSA + CPA (Green) -->
+  <rect x="180" y="494" width="460" height="72" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2.6"/>
+  <text x="410" y="526" text-anchor="middle" font-size="19" font-weight="bold" fill="#1E6B34">新增：32b CSA 归约树 + 32b CPA</text>
+  <text x="410" y="553" text-anchor="middle" font-size="14.5" fill="#166534">8 个独立 int16 乘积 → 1 个 int32</text>
+
+  <!-- Output Mux (Green) & Original Mgu (Yellow) -->
+  <line x1="410" y1="566" x2="410" y2="622" stroke="#1E6B34" stroke-width="2.8" marker-end="url(#arwG)"/>
+  <text x="428" y="602" font-size="16" font-weight="bold" fill="#1E6B34" font-family="Consolas">32</text>
+
+  <rect x="20" y="628" width="215" height="62" fill="#FFC90E" stroke="#1F2937" stroke-width="1.8"/>
+  <text x="127" y="655" text-anchor="middle" font-size="15" font-weight="bold" fill="#111">既有 Mgu 掩码/尾处理</text>
+  <text x="127" y="677" text-anchor="middle" font-size="13" fill="#333">(常规 RVV 走此路)</text>
+  <line x1="235" y1="659" x2="294" y2="659" stroke="#1F2937" stroke-width="2.2" marker-end="url(#arw)"/>
+  <text x="263" y="646" text-anchor="middle" font-size="14" font-weight="bold" fill="#1F3864" font-family="Consolas">128</text>
+
+  <rect x="300" y="628" width="265" height="62" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2.4"/>
+  <text x="432" y="655" text-anchor="middle" font-size="16" font-weight="bold" fill="#1E6B34">新增：单级 2:1 输出 Mux</text>
+  <text x="432" y="677" text-anchor="middle" font-size="13.5" fill="#166534">vd[31:0] 写回，高 96b 清 0</text>
+
+  <line x1="565" y1="659" x2="615" y2="659" stroke="#1E6B34" stroke-width="2.6" marker-end="url(#arwG)"/>
+  <text x="589" y="646" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E6B34" font-family="Consolas">128</text>
+  <rect x="621" y="628" width="175" height="62" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="708" y="665" text-anchor="middle" font-size="17" font-weight="bold" fill="#111">写回 vd[127:0]</text>
+</svg>
+</body></html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:1440px; height:700px; background:#FFFFFF; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif; }
+</style></head><body>
+<svg viewBox="0 0 1440 700" width="1440" height="700" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, Consolas, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arwB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369A1"/>
+    </marker>
+    <marker id="arwA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
+    </marker>
+    <marker id="arwG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E6B34"/>
+    </marker>
+  </defs>
+
+  <text x="720" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#1F3864">
+    19b 偏置树硬件数据流：入口符号位取反“加偏置 +2¹⁵” → 19b 无符号 CSA → 出口并行“扣偏置 −2¹⁸”
+  </text>
+
+  <!-- Step 1: High-half 8x int16 -->
+  <rect x="30" y="95" width="215" height="125" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="137" y="135" text-anchor="middle" font-size="18" font-weight="bold" fill="#111">高半区 8 个乘积</text>
+  <text x="137" y="165" text-anchor="middle" font-size="15" fill="#333" font-family="Consolas">q₀..q₇ (有符号 16b)</text>
+  <text x="137" y="195" text-anchor="middle" font-size="14" font-weight="bold" fill="#B91C1C">范围 [−16256, +16384]</text>
+
+  <!-- Step 2: Add Bias (+2^15) -->
+  <rect x="310" y="85" width="235" height="145" fill="#FEF3C7" stroke="#B45309" stroke-width="2.8"/>
+  <text x="427" y="122" text-anchor="middle" font-size="19" font-weight="bold" fill="#B45309">① 入口加偏置</text>
+  <text x="427" y="152" text-anchor="middle" font-size="16" font-weight="bold" fill="#111">每项 bit15（符号位）取反</text>
+  <text x="427" y="180" text-anchor="middle" font-size="14.5" fill="#78350F">仅 8 个反相器，等价每项 +2¹⁵</text>
+  <text x="427" y="208" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E6B34">全变正数 [+16512, +49152]</text>
+
+  <!-- Step 3: 19b Unsigned CSA -->
+  <rect x="615" y="85" width="255" height="145" fill="#E0F2FE" stroke="#0369A1" stroke-width="2.6"/>
+  <text x="742" y="125" text-anchor="middle" font-size="19" font-weight="bold" fill="#0369A1">19b 无符号 CSA 树</text>
+  <text x="742" y="155" text-anchor="middle" font-size="14.5" fill="#0C4A6E">8 项最大和 = 393,216 &lt; 2¹⁹</text>
+  <text x="742" y="183" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#0369A1">严格零溢出，无需符号扩展</text>
+  <text x="742" y="210" text-anchor="middle" font-size="14" fill="#0C4A6E">直接省掉高 13 位全加器</text>
+
+  <!-- Arrows Step 1 -> 2 -> 3 -->
+  <line x1="245" y1="158" x2="304" y2="158" stroke="#1F2937" stroke-width="2.6" marker-end="url(#arw)"/>
+  <text x="275" y="142" text-anchor="middle" font-size="15" font-weight="bold" fill="#1F3864" font-family="Consolas">8×16</text>
+  <line x1="545" y1="158" x2="609" y2="158" stroke="#B45309" stroke-width="2.6" marker-end="url(#arwA)"/>
+  <text x="577" y="142" text-anchor="middle" font-size="15" font-weight="bold" fill="#B45309" font-family="Consolas">8×16</text>
+
+  <!-- ================= OUTLET A (Top-Right): vdot2 high lane (-2^18 via 1 inverter) ================= -->
+  <rect x="975" y="75" width="430" height="165" fill="#F0F9FF" stroke="#0369A1" stroke-width="2" stroke-dasharray="7,4"/>
+  <text x="1190" y="106" text-anchor="middle" font-size="17" font-weight="bold" fill="#0369A1">②-A 出口扣偏置（vdot2 高路独立输出）</text>
+
+  <rect x="998" y="128" width="128" height="82" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+  <text x="1062" y="164" text-anchor="middle" font-size="16" font-weight="bold" fill="#0369A1">19b CPA</text>
+  <text x="1062" y="190" text-anchor="middle" font-size="13.5" fill="#0C4A6E" font-family="Consolas">hiSumU[18:0]</text>
+
+  <rect x="1165" y="128" width="218" height="82" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2.4"/>
+  <text x="1274" y="160" text-anchor="middle" font-size="16" font-weight="bold" fill="#1E6B34">bit18 取反还原符号位</text>
+  <text x="1274" y="186" text-anchor="middle" font-size="13.5" fill="#166534">1 个反相器扣 2¹⁸ → vd[63:32]</text>
+
+  <line x1="870" y1="168" x2="992" y2="168" stroke="#0369A1" stroke-width="2.6" marker-end="url(#arwB)"/>
+  <text x="928" y="152" text-anchor="middle" font-size="15" font-weight="bold" fill="#0369A1" font-family="Consolas">2×19</text>
+  <line x1="1126" y1="169" x2="1159" y2="169" stroke="#0369A1" stroke-width="2.4" marker-end="url(#arwB)"/>
+  <text x="1142" y="156" text-anchor="middle" font-size="14" font-weight="bold" fill="#0369A1" font-family="Consolas">19</text>
+
+  <!-- ================= OUTLET B (Bottom): vdot16 / .acc (-2^18 in parallel via oldVd[31:18]-1) ================= -->
+  <rect x="30" y="340" width="1375" height="285" fill="#FAFBFD" stroke="#1F3864" stroke-width="2" stroke-dasharray="8,5"/>
+  <text x="717" y="376" text-anchor="middle" font-size="18" font-weight="bold" fill="#1F3864">
+    ②-B 出口扣偏置（vdot16 / vdot16.acc 合并）：利用 oldVd 支路并行算减 1，零额外关键路径延迟
+  </text>
+
+  <!-- oldVd parallel sub-1 -->
+  <rect x="60" y="425" width="175" height="75" fill="#DCFCE7" stroke="#1E6B34" stroke-width="2"/>
+  <text x="147" y="458" text-anchor="middle" font-size="17" font-weight="bold" fill="#1E6B34">oldVd[31:0]</text>
+  <text x="147" y="484" text-anchor="middle" font-size="13.5" fill="#166534">(非累加时取 0)</text>
+
+  <rect x="290" y="410" width="285" height="105" fill="#FEF3C7" stroke="#B45309" stroke-width="2.8"/>
+  <text x="432" y="445" text-anchor="middle" font-size="17" font-weight="bold" fill="#B45309">并行 14b 减 1 抵消 +2¹⁸</text>
+  <text x="432" y="475" text-anchor="middle" font-size="15" font-weight="bold" fill="#111" font-family="Consolas">oldVd[31:18] − 1</text>
+  <text x="432" y="500" text-anchor="middle" font-size="13.5" fill="#78350F">与 19b CSA 同时算，零额外延迟</text>
+
+  <!-- 32b CSA -->
+  <rect x="635" y="418" width="225" height="90" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="747" y="456" text-anchor="middle" font-size="17" font-weight="bold" fill="#111">32b CSA 树</text>
+  <text x="747" y="484" text-anchor="middle" font-size="14" fill="#333">(低半区 8 项 + 已扣偏置 oldVd)</text>
+
+  <!-- Final CSA + CPA -->
+  <rect x="930" y="418" width="225" height="90" fill="#FFC90E" stroke="#1F2937" stroke-width="2.4"/>
+  <text x="1042" y="456" text-anchor="middle" font-size="16.5" font-weight="bold" fill="#111">32b CSA 合并 + 32b CPA</text>
+  <text x="1042" y="484" text-anchor="middle" font-size="14" fill="#333">(+2¹⁸ 与 −2¹⁸ 精确抵消)</text>
+
+  <!-- Output vd[31:0] -->
+  <rect x="1215" y="425" width="165" height="75" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="1297" y="460" text-anchor="middle" font-size="17" font-weight="bold" fill="#111">vd[31:0]</text>
+  <text x="1297" y="484" text-anchor="middle" font-size="13.5" fill="#333">高 96b 清 0</text>
+
+  <!-- Wires in bottom -->
+  <line x1="235" y1="462" x2="284" y2="462" stroke="#1E6B34" stroke-width="2.4" marker-end="url(#arwG)"/>
+  <text x="260" y="448" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E6B34" font-family="Consolas">32</text>
+  <line x1="575" y1="462" x2="629" y2="462" stroke="#B45309" stroke-width="2.6" marker-end="url(#arwA)"/>
+  <text x="602" y="448" text-anchor="middle" font-size="14" font-weight="bold" fill="#B45309" font-family="Consolas">32</text>
+  <line x1="860" y1="462" x2="924" y2="462" stroke="#1F2937" stroke-width="2.6" marker-end="url(#arw)"/>
+  <text x="892" y="448" text-anchor="middle" font-size="14" font-weight="bold" fill="#1F3864" font-family="Consolas">2×32</text>
+  <line x1="1155" y1="462" x2="1209" y2="462" stroke="#1F2937" stroke-width="2.6" marker-end="url(#arw)"/>
+  <text x="1182" y="448" text-anchor="middle" font-size="14" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+
+  <!-- Vertical wire from 19b CSA down into Final CSA+CPA -->
+  <path d="M 742 230 L 742 292 L 1042 292 L 1042 412" fill="none" stroke="#0369A1" stroke-width="2.8" marker-end="url(#arwB)"/>
+  <text x="895" y="280" text-anchor="middle" font-size="15" font-weight="bold" fill="#0369A1" font-family="Consolas">2×19 (已带 +2¹⁸ 偏置)</text>
+
+  <!-- Concrete numbers footer -->
+  <text x="720" y="668" text-anchor="middle" font-size="16" font-weight="bold" fill="#595959">
+    算例验证：q = −1 (0xFFFF) → bit15 取反得 0x7FFF (32,767 = −1 + 2¹⁵)；q = +16,384 (0x4000) → 取反得 0xC000 (49,152 = +16,384 + 2¹⁵)
+  </text>
+</svg>
+</body></html>

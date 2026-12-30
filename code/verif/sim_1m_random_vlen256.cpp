@@ -1,4 +1,4 @@
-// Verilator RTL Unit-Level 1,050,000-Vector Randomized Equivalence Test for VLEN=256 VIMacU (finals_v8)
+// Verilator RTL Unit-Level 1,050,000-Vector Randomized Equivalence Test for VLEN=256 VIMacU
 // Tests all 7 legal (op, SEW) modes x 150,000 random 256-bit vectors (32x int8 / 16x int16),
 // including 2^19 Baugh-Wooley borrow boundaries (0x0007FFFF / 0x00080000) and upper-bit zeroing.
 #include <cstdio>
@@ -65,7 +65,7 @@ int main() {
     uint32_t pipe_s0[3][8], pipe_s1[3][8], pipe_s2[3][8];
     uint32_t pipe_op[3] = {0}, pipe_sew[3] = {0};
 
-    printf("=== VIMacU VLEN=256 finals_v8 Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===\n");
+    printf("=== VIMacU (VLEN=256, 4xVIMac64b) Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===\n");
     for (int ci = 0; ci < 7; ci++) {
         uint64_t cfails = 0;
         for (int t = 0; t < N + 2; t++) {

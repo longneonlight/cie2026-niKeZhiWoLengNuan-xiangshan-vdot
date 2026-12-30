@@ -1,15 +1,24 @@
-# 统一行尾：仓库内一律 LF（Windows 编辑器/工具不要写回 CRLF）
+# Normalize text files to LF across Windows/Linux
 * text=auto eol=lf
 
-*.png  binary
-*.jpg  binary
-*.jpeg binary
-*.pdf  binary
-*.docx binary
-*.pptx binary
-*.tgz  binary
-*.bin  binary
-*.elf  binary
-*.o    binary
-*.so   binary
-*.a    binary
+*.sv    text eol=lf linguist-language=SystemVerilog
+*.v     text eol=lf linguist-language=Verilog
+*.scala text eol=lf
+*.diff  text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.cpp   text eol=lf
+*.sh    text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.pdf   binary
+*.pptx  binary
+*.bin   binary
+*.elf   binary
+*.o     binary
+*.so    binary
+*.a     binary

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { width:1440px; height:720px; background:#FFFFFF; overflow:hidden; font-family:"Microsoft YaHei","微软雅黑",sans-serif; }
+</style></head><body>
+<svg viewBox="0 0 1440 720" width="1440" height="720" xmlns="http://www.w3.org/2000/svg" font-family="Microsoft YaHei, Consolas, sans-serif">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arwB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369A1"/>
+    </marker>
+  </defs>
+
+  <text x="720" y="42" text-anchor="middle" font-size="25" font-weight="bold" fill="#1F3864">vdot2.vv（SEW=8 · 双路独立 2×8×int8 → vd[63:0]）</text>
+
+  <!-- Centered large diagram -->
+  <rect x="380" y="75" width="210" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="485" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs1[127:0]</text>
+
+  <rect x="850" y="75" width="210" height="58" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="955" y="111" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">vs2[127:0]</text>
+
+  <!-- Split 128 -> 64/64 -->
+  <line x1="485" y1="133" x2="485" y2="255" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <path d="M 485 205 L 895 205 L 895 255" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <path d="M 955 133 L 955 170 L 550 170 L 550 255" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <path d="M 955 170 L 995 170 L 995 255" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <text x="466" y="168" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">128</text>
+  <text x="976" y="160" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">128</text>
+  <text x="468" y="242" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="568" y="242" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="878" y="242" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+  <text x="1012" y="242" text-anchor="start" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">64</text>
+
+  <!-- Booth 1 & 2 -->
+  <rect x="380" y="261" width="240" height="120" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="500" y="315" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #1</text>
+  <text x="500" y="347" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">8×int16 = 128b</text>
+
+  <rect x="820" y="261" width="240" height="120" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="940" y="315" text-anchor="middle" font-size="21" font-weight="bold" fill="#111">VIMac64b #2</text>
+  <text x="940" y="347" text-anchor="middle" font-size="16" fill="#333" font-family="Consolas">8×int16 = 128b</text>
+
+  <!-- Low 64+64 -> 32b CSA+CPA; High 64+64 -> 19b CSA+CPA -->
+  <path d="M 455 381 L 455 462" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <path d="M 880 381 L 880 416 L 545 416 L 545 462" fill="none" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <path d="M 555 381 L 555 436 L 895 436 L 895 462" fill="none" stroke="#0369A1" stroke-width="2.5" marker-end="url(#arwB)"/>
+  <path d="M 985 381 L 985 462" fill="none" stroke="#0369A1" stroke-width="2.5" marker-end="url(#arwB)"/>
+  <text x="440" y="426" text-anchor="end" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">低64</text>
+  <text x="866" y="408" text-anchor="end" font-size="16" font-weight="bold" fill="#1F3864" font-family="Consolas">低64</text>
+  <text x="572" y="406" text-anchor="start" font-size="16" font-weight="bold" fill="#0369A1" font-family="Consolas">高64</text>
+  <text x="1002" y="426" text-anchor="start" font-size="16" font-weight="bold" fill="#0369A1" font-family="Consolas">高64</text>
+
+  <!-- Independent CSA + CPA blocks -->
+  <rect x="370" y="468" width="260" height="78" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="500" y="514" text-anchor="middle" font-size="20" font-weight="bold" fill="#111">32b CSA + 32b CPA</text>
+
+  <rect x="810" y="468" width="275" height="78" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+  <text x="947" y="502" text-anchor="middle" font-size="18.5" font-weight="bold" fill="#0369A1">19b 偏置 CSA + 19b CPA</text>
+  <text x="947" y="530" text-anchor="middle" font-size="14.5" fill="#0369A1">(+1 反相器还原符号位)</text>
+
+  <!-- Outputs -->
+  <line x1="500" y1="546" x2="500" y2="618" stroke="#1F2937" stroke-width="2.5" marker-end="url(#arw)"/>
+  <line x1="947" y1="546" x2="947" y2="618" stroke="#0369A1" stroke-width="2.5" marker-end="url(#arwB)"/>
+  <text x="482" y="592" text-anchor="end" font-size="18" font-weight="bold" fill="#1F3864" font-family="Consolas">32</text>
+  <text x="966" y="592" text-anchor="start" font-size="18" font-weight="bold" fill="#0369A1" font-family="Consolas">32</text>
+
+  <rect x="370" y="624" width="260" height="56" fill="#FFC90E" stroke="#1F2937" stroke-width="2"/>
+  <text x="500" y="659" text-anchor="middle" font-size="19" font-weight="bold" fill="#111">vd[31:0]</text>
+
+  <rect x="810" y="624" width="275" height="56" fill="#E0F2FE" stroke="#0369A1" stroke-width="2"/>
+  <text x="947" y="659" text-anchor="middle" font-size="19" font-weight="bold" fill="#0369A1">vd[63:32]（高 64b 清 0）</text>
+</svg>
+</body></html>

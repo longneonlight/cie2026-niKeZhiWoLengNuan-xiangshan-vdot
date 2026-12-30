@@ -1,4 +1,4 @@
-=== check-decode-disjoint  xs=/home/ubuntu/xs-env/XiangShan ===
+=== check-decode-disjoint  xs=XiangShan ===
 
 [1] 收集 BitPat 定义
   rocket            843 条  (rocket-chip/src/main/scala/rocket/Instructions.scala)

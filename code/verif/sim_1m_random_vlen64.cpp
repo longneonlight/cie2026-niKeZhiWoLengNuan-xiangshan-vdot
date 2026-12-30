@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
     };
     const int N = 150000;
     uint64_t total = 0, fails = 0;
-    std::printf("=== VLEN=64 VIMacU (finals_v8, 1xVIMac64b) 1,050,000-Vector Random Equivalence Test ===\n");
+    std::printf("=== VIMacU (VLEN=64, 1xVIMac64b) Verilator RTL 1,050,000-Vector Random Equivalence Test ===\n");
 
     for (const auto &m : modes) {
         uint64_t q_exp[4] = {0, 0, 0, 0};

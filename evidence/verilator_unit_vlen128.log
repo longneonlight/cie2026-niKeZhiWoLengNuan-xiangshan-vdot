@@ -1,4 +1,4 @@
-=== VIMacU finals_v8 Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===
+=== VIMacU (VLEN=128) Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===
   vdot.vv (SEW=8)          :  150000 random vectors | FAILS=0 | PASS
   vdot.acc.vv (SEW=8)      :  150000 random vectors | FAILS=0 | PASS
   vdot16.vv (SEW=8)        :  150000 random vectors | FAILS=0 | PASS
@@ -7,7 +7,7 @@
   vdot16.vv (SEW=16)       :  150000 random vectors | FAILS=0 | PASS
   vdot16.acc.vv (SEW=16)   :  150000 random vectors | FAILS=0 | PASS
 TOTAL_VECTORS=1050000 TOTAL_FAILS=0 RESULT=PASS
-=== VIMacU finals_v8 Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===
+=== VIMacU Operand Isolation Internal CSA/CPA Toggle-Rate (Verilator RTL, Bit-Exact Verified) ===
 Scope: vdot internal reduction network ONLY (82 wires, 1917 bits; high-half 19b CSA subset: 483 bits), NOT full-FU power.
 Non-vdot ops: real XiangShan VimacOpcode vmul(0x60)/vwmul(0x68)/vmacc(0x72), 2-cycle pipeline aligned.
 W1: 100% Non-vdot RVV (2000 cyc)       | no_iso= 1574531 (41.07%) | iso=       0 ( 0.00%) | ALL_RED=100.00% | HI19B_RED=100.00% | OUT_DIFF=0

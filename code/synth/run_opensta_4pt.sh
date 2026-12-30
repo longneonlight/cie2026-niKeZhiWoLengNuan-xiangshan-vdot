@@ -7,7 +7,7 @@ LIB_PDK="${NANGATE_LIB:-$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCR="$SCRIPT_DIR/abc_stime.scr"
 FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
-OUT="${PPA_OUT:-$HOME/vdot-finals/out_sta}"
+OUT="${PPA_OUT:-/tmp/vdot_sta_out}"
 WORK="/tmp/sta_work_${TAG}"
 mkdir -p "$OUT"
 rm -rf "$WORK" && mkdir -p "$WORK/lib" "$WORK/top"

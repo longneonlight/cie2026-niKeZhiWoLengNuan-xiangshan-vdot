@@ -10,6 +10,7 @@ from pptx.enum.shapes import MSO_SHAPE
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CHARTS = REPO_ROOT / "charts"
+ASSETS = REPO_ROOT / "deck" / "assets"
 OUT_PPTX = REPO_ROOT / "deck" / "CIE2026-vdot-你可知我冷暖-总决赛答辩.pptx"
 OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
 
@@ -128,7 +129,7 @@ add_section("第一部分", "理解题意，定语义和编码")
 # ==============================================================================
 s3 = prs.slides.add_slide(BLANK)
 add_footer(s3, 3)
-p3_img = CHARTS / "orig_p03_spec.jpg"
+p3_img = ASSETS / "orig_p03_spec.jpg"
 if p3_img.exists():
     s3.shapes.add_picture(str(p3_img), Inches(0.72), Inches(1.95), width=Inches(5.90))
 
@@ -228,7 +229,7 @@ add_lines(s7, 0.72, 1.48, 6.10, 2.85, [
     ("def VWADDU_VV = BitPat(\"b110000???????????010?????1010111\")", 12, False, INK, FONT_CODE),
 ], gap=10)
 
-p7_img = CHARTS / "orig_p07_encode.png"
+p7_img = ASSETS / "orig_p07_encode.png"
 if p7_img.exists():
     s7.shapes.add_picture(str(p7_img), Inches(0.72), Inches(4.48), width=Inches(6.10))
 
@@ -333,7 +334,7 @@ add_lines(s11_fam, 0.72, 6.42, 11.90, 0.40, [
 # ==============================================================================
 s12_df1 = prs.slides.add_slide(BLANK)
 add_title(s12_df1, "逐条指令硬件数据流图（1/3）：vdot.vv 与 vdot.acc.vv", 12)
-fig6 = CHARTS / "fig6_dataflow_base.png"
+fig6 = CHARTS / "fig01_dataflow_base.png"
 if fig6.exists():
     s12_df1.shapes.add_picture(str(fig6), Inches(0.55), Inches(1.30), width=Inches(12.23))
 
@@ -342,7 +343,7 @@ if fig6.exists():
 # ==============================================================================
 s13_df2 = prs.slides.add_slide(BLANK)
 add_title(s13_df2, "逐条指令硬件数据流图（2/3）：vdot16 / .acc（SEW=8 与 SEW=16）", 13)
-fig7a = CHARTS / "fig7_dataflow_ext1.png"
+fig7a = CHARTS / "fig02_dataflow_vdot16.png"
 if fig7a.exists():
     s13_df2.shapes.add_picture(str(fig7a), Inches(0.55), Inches(1.30), width=Inches(12.23))
 
@@ -351,7 +352,7 @@ if fig7a.exists():
 # ==============================================================================
 s14_df3 = prs.slides.add_slide(BLANK)
 add_title(s14_df3, "逐条指令硬件数据流图（3/3）：vdot2.vv（双路独立点积）", 14)
-fig7b = CHARTS / "fig7_dataflow_ext2.png"
+fig7b = CHARTS / "fig03_dataflow_vdot2.png"
 if fig7b.exists():
     s14_df3.shapes.add_picture(str(fig7b), Inches(0.55), Inches(1.30), width=Inches(12.23))
 
@@ -370,7 +371,7 @@ add_lines(s11, 0.72, 1.50, 5.85, 5.25, [
     ("• 优化 B — 操作数隔离：非 vdot 时 CSA 树入口锁 0，常规 RVV 翻转从 41.07% 降到 0%（10% 混合流量净降 78.82%）。", 14.8, False, BODY, FONT_CN),
 ], gap=11)
 
-fig10 = CHARTS / "fig10_vdot_reuse_legend.png"
+fig10 = CHARTS / "fig04_reuse_boundary.png"
 if fig10.exists():
     s11.shapes.add_picture(str(fig10), Inches(6.75), Inches(1.38), width=Inches(5.95))
 
@@ -379,7 +380,7 @@ if fig10.exists():
 # ==============================================================================
 s13_opt = prs.slides.add_slide(BLANK)
 add_title(s13_opt, "底线时序关键一刀：vdFull 寄存器直出旁路（绕开舍入/判断电路）", 16)
-fig8 = CHARTS / "fig8_vdfull_bypass.png"
+fig8 = CHARTS / "fig05_vdfull_bypass.png"
 if fig8.exists():
     s13_opt.shapes.add_picture(str(fig8), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
@@ -388,7 +389,7 @@ if fig8.exists():
 # ==============================================================================
 s12_opt = prs.slides.add_slide(BLANK)
 add_title(s12_opt, "扩展指令核心：19b 偏置树“一加一减”数据流", 17)
-fig9 = CHARTS / "fig9_19b_bias_flow.png"
+fig9 = CHARTS / "fig06_19b_bias_flow.png"
 if fig9.exists():
     s12_opt.shapes.add_picture(str(fig9), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
@@ -397,7 +398,7 @@ if fig9.exists():
 # ==============================================================================
 s17_iso = prs.slides.add_slide(BLANK)
 add_title(s17_iso, "动态功耗优化：操作数隔离门控（按需锁 0，降无效翻转）", 18)
-fig11 = CHARTS / "fig11_operand_isolation.png"
+fig11 = CHARTS / "fig07_operand_isolation.png"
 if fig11.exists():
     s17_iso.shapes.add_picture(str(fig11), Inches(0.55), Inches(1.28), width=Inches(12.23))
 
@@ -447,7 +448,7 @@ add_table(s13, 0.72, 1.65, 6.15, 4.70,
           ],
           col_widths=[1.45, 1.45, 1.45, 1.80], font_sz=13)
 
-fig5 = CHARTS / "fig5_ppa_45nm.png"
+fig5 = CHARTS / "fig10_ppa_45nm.png"
 if fig5.exists():
     s13.shapes.add_picture(str(fig5), Inches(7.10), Inches(1.65), width=Inches(5.55))
 
@@ -462,7 +463,7 @@ add_table(s14, 0.72, 1.55, 11.90, 5.05,
           [
               ["L1 峰值吞吐（斜率法 R²=1.000000）", "4.000 拍/轮", "1.000 拍/轮", "4.00×（流水延迟 2 拍）"],
               ["L2 长内积 K=1024（对称 4 路强 RVV）", "586 拍", "366 拍", "1.60×（vs 标量 5.70×）"],
-              ["GEMV 访存墙（4KB → 128KB，同 4 行）", "1,993 → 59,007 拍", "941 → 22,186 拍", "2.12× → 2.66×"],
+              ["GEMV 访存墙（4KB / 128KB，同 4 行）", "4KB: 1,993 / 128KB: 59,007", "4KB: 941 / 128KB: 22,186", "2.12× (4KB) / 2.66× (128KB)"],
               ["真实 5 层 stories260K 整网（W8A8）", "562,401 拍", "317,060 / 278,279 拍", "1.77× (4行) / 2.02× (8行)"],
               ["全核 DiffTest + Z3 形式化 + 陷阱自检", "—", "~10⁵ 条锁步 + Z3 全定理 UNSAT", "0 失配，非法陷阱全通过"],
               ["VLEN = 64 / 128 / 256 双向实测缩放", "三档同口径基线", "10⁶ 级随机向量 0 错", "+4.01% / +4.62% / +4.15%，恒 58 级"],

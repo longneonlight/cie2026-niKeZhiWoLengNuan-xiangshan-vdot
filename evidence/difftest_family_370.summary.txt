@@ -1,4 +1,4 @@
-emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 27 2026, 06:30:27
 === CIE2026 Finals vdot-family + VIMacU regression (difftest) ===
 TOTAL_CHECKS=370 FAILS=0 CKSUM=df5e34df
 RESULT: PASS

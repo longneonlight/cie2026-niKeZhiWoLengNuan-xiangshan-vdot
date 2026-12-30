@@ -7,8 +7,8 @@ LIB_PDK="${NANGATE_LIB:-$HOME/vdot-finals/pdk/NangateOpenCellLibrary_typical.lib
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCR="$SCRIPT_DIR/abc_stime.scr"
 FLATTEN="$SCRIPT_DIR/flatten_mgu.py"
-WORK="/tmp/ppa5buf_${TAG}"
-OUT="${PPA_OUT:-$HOME/vdot-finals/out}"
+WORK="/tmp/vdot_ppa_work_${TAG}"
+OUT="${PPA_OUT:-/tmp/vdot_ppa_out}"
 [ -f "$LIB_PDK" ] || { echo "ERROR: PDK lib not found: $LIB_PDK (export NANGATE_LIB=...)"; exit 1; }
 [ -d "$RTL" ] || { echo "ERROR: RTL dir not found: $RTL (export NOOP_HOME=...)"; exit 1; }
 [ -f "$TOP_SV" ] || { echo "ERROR: TOP_SV not found: $TOP_SV"; exit 1; }
@@ -42,16 +42,16 @@ done
 
 # 1. Generic synth + ltp -noff
 yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; stat; ltp -noff" \
-  > "$OUT/ppa5_gen_${TAG}.log" 2>&1
-GEN_CELLS=$(grep -E "Number of cells:" "$OUT/ppa5_gen_${TAG}.log" | tail -1 | awk '{print $NF}')
-GEN_LTP=$(grep -E "Longest topological" "$OUT/ppa5_gen_${TAG}.log" | tail -1 | sed 's/.*length=\([0-9]*\).*/\1/')
+  > "$OUT/ppa_gen_${TAG}.log" 2>&1
+GEN_CELLS=$(grep -E "Number of cells:" "$OUT/ppa_gen_${TAG}.log" | tail -1 | awk '{print $NF}')
+GEN_LTP=$(grep -E "Longest topological" "$OUT/ppa_gen_${TAG}.log" | tail -1 | sed 's/.*length=\([0-9]*\).*/\1/')
 
 # 2. Nangate45 standard-cell map + buffered ABC static timing (buffer; upsize; dnsize; topo; stime)
 yosys -p "read_verilog -sv $(libs) $WORK/top/VIMacU.sv; synth -top VIMacU -flatten; dfflibmap -liberty $LIB_PDK; abc -liberty $LIB_PDK -script $SCR; clean; stat -liberty $LIB_PDK" \
-  > "$OUT/ppa5_buf_${TAG}.log" 2>&1
-N45_CELLS=$(grep -E "Number of cells:" "$OUT/ppa5_buf_${TAG}.log" | tail -1 | awk '{print $NF}')
-N45_AREA=$(grep -E "Chip area for module" "$OUT/ppa5_buf_${TAG}.log" | tail -1 | awk '{print $NF}')
-STA_LINE=$(grep -iE "Delay =" "$OUT/ppa5_buf_${TAG}.log" | tail -1 || true)
+  > "$OUT/ppa_buf_${TAG}.log" 2>&1
+N45_CELLS=$(grep -E "Number of cells:" "$OUT/ppa_buf_${TAG}.log" | tail -1 | awk '{print $NF}')
+N45_AREA=$(grep -E "Chip area for module" "$OUT/ppa_buf_${TAG}.log" | tail -1 | awk '{print $NF}')
+STA_LINE=$(grep -iE "Delay =" "$OUT/ppa_buf_${TAG}.log" | tail -1 || true)
 
 {
   echo "TAG=$TAG"

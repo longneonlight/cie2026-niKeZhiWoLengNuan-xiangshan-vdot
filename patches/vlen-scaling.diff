@@ -1,3 +1,4 @@
+diff --git a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
 --- a/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
 +++ b/src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala
 @@ -102,8 +102,8 @@
@@ -11,6 +12,7 @@
  
    private val vs2VecUsed: Vec[UInt] = Mux(useWiden, vs2GroupedVec, vs2Split.io.outVec64b)
    private val vs1VecUsed: Vec[UInt] = Mux(useWiden, vs1GroupedVec, vs1Split.io.outVec64b)
+diff --git a/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala b/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala
 --- a/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala
 +++ b/src/main/scala/xiangshan/backend/fu/vector/ByteMaskTailGen.scala
 @@ -13,7 +13,7 @@

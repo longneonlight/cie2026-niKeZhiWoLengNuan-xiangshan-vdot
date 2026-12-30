@@ -57,7 +57,7 @@ int main() {
     uint32_t pipe_s0[3][4], pipe_s1[3][4], pipe_s2[3][4];
     uint32_t pipe_op[3] = {0}, pipe_sew[3] = {0};
 
-    printf("=== VIMacU finals_v8 Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===\n");
+    printf("=== VIMacU (VLEN=128) Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===\n");
     for (int ci = 0; ci < 7; ci++) {
         uint64_t cfails = 0;
         for (int t = 0; t < N + 2; t++) {
