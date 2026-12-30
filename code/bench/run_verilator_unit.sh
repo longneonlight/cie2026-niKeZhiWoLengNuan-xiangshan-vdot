@@ -6,7 +6,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CODE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 RTL="${1:-${NOOP_HOME:-$HOME/xs-env/XiangShan}/build/rtl}"
-TOP_SV="$CODE_DIR/synth/rtl_tops/VIMacU-finals-v8.sv"
+TOP_SV="$CODE_DIR/synth/rtl_tops/VIMacU-final.sv"
 WORK="/tmp/vdot_verilator_unit"
 rm -rf "$WORK" && mkdir -p "$WORK"
 cd "$WORK"

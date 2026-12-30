@@ -60,4 +60,4 @@ STA_LINE=$(grep -iE "Delay =" "$OUT/ppa5_buf_${TAG}.log" | tail -1 || true)
   echo "NANGATE45_CELLS=$N45_CELLS"
   echo "NANGATE45_AREA_UM2=$N45_AREA"
   echo "NANGATE45_STA=$STA_LINE"
-} | tee "$OUT/ppa5_final_${TAG}.txt"
+} | tee "$OUT/ppa_${TAG}.txt"

@@ -50,7 +50,7 @@ def arrow(x1, y1, x2, y2, color=C_NAVY, lw=1.5, ls="-"):
     ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
                 arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.28", color=color, lw=lw, ls=ls))
 
-ax.text(6.1, 5.52, "香山 VIMacU 极简面积微架构 (finals_v8)：vdFull(63,0) 直出旁路 + 共享 32b CSA + 19b 高半区",
+ax.text(6.1, 5.52, "香山 VIMacU 极简面积微架构（最终版）：vdFull(63,0) 直出旁路 + 共享 32b CSA + 19b 高半区",
         ha="center", va="center", fontsize=12.0, fontweight="bold", color=C_NAVY)
 
 # Stage headers & dividers
@@ -140,7 +140,7 @@ b1a = ax1.bar(x1 - w1/2, sp_v4, width=w1, color=C_TEAL,  edgecolor="#1F2937", lw
 b1b = ax1.bar(x1 + w1/2, sp_v8, width=w1, color=C_AMBER, edgecolor="#1F2937", lw=0.7, label="8行 vdot16.acc (消融)")
 ax1.axvline(1.5, color=C_CORAL, ls="--", lw=1.2)
 ax1.text(1.56, 2.98, "←64KB L1D 边界\n冷点 4行反超 8行", fontsize=7.2, color=C_CORAL, fontweight="bold", va="top")
-ax1.set_title("L3: GEMV 4KB→128KB 冷热实测 (v8)\n(emu-finals-v8 DefaultConfig, 相对 4行强RVV)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
+ax1.set_title("L3: GEMV 4KB→128KB 冷热实测\n(完整 DefaultConfig, 相对 4行强RVV)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
 ax1.set_xticks(x1); ax1.set_xticklabels(sizes_lbl, fontsize=7.5)
 ax1.set_ylabel("相对 4 行强 RVV 加速比 (×)", fontsize=8.8, color=C_NAVY)
 ax1.set_ylim(0, 3.18)
@@ -158,7 +158,7 @@ s_lbls = ["4行强RVV\n(基准 1.00×)", "4行 vdot16.acc\n(严格同分块)", "
 sp2 = [s_cycs[0] / c for c in s_cycs]
 x2 = np.arange(len(s_lbls))
 b2 = ax2.bar(x2, sp2, color=[C_BLUE, C_TEAL, C_CORAL], width=0.46, edgecolor="#1F2937", lw=0.7)
-ax2.set_title("L3: 真实 5 层 stories260K (v8)\n(真FP32 RMSNorm/RoPE/Softmax/SwiGLU)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
+ax2.set_title("L3: 真实 5 层 stories260K 整网\n(真FP32 RMSNorm/RoPE/Softmax/SwiGLU)", fontsize=9.4, fontweight="bold", color=C_NAVY, pad=10)
 ax2.set_xticks(x2); ax2.set_xticklabels(s_lbls, fontsize=7.8)
 ax2.set_ylabel("相对 4 行强 RVV 加速比 (×)", fontsize=8.8, color=C_NAVY)
 ax2.set_ylim(0, 2.72)
@@ -170,7 +170,7 @@ for i, (b, c, sb) in enumerate(zip(b2, s_cycs, sp2)):
     ax2.text(b.get_x() + b.get_width()/2, b.get_height() + 0.05, txt, ha="center", va="bottom",
              fontsize=7.2, fontweight="bold" if i == 2 else "normal", color=C_CORAL if i == 2 else "#1F2937")
 
-fig.suptitle("完整 DefaultConfig 实测：L2 对称强 RVV + v8 GEMV 4KB→128KB 访存曲线 + 真实 5 层 stories260K",
+fig.suptitle("完整 DefaultConfig 实测：L2 对称强 RVV + GEMV 4KB→128KB 访存曲线 + 真实 5 层 stories260K",
              fontsize=11.0, fontweight="bold", color=C_NAVY, y=1.02)
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig2_l2_l3_speedup.png", dpi=300, bbox_inches="tight", facecolor="white")
@@ -186,7 +186,7 @@ l1_cpi   = [4.00, 1.00, 1.00, 7.00, 1.75]
 l1_cols  = [C_GRAY, C_BLUE, C_TEAL, C_CORAL, C_AMBER]
 x1 = np.arange(len(l1_names))
 b1 = ax1.bar(x1, l1_cpi, color=l1_cols, width=0.55, edgecolor="#1F2937", lw=0.7)
-ax1.set_title("L1 微基准：稳态每操作周期数 (emu-finals-v7, R²=1.0)", fontsize=10.2, fontweight="bold", color=C_NAVY)
+ax1.set_title("L1 微基准：稳态每操作周期数 (完整 DefaultConfig, R²=1.0)", fontsize=10.2, fontweight="bold", color=C_NAVY)
 ax1.set_xticks(x1); ax1.set_xticklabels(l1_names, fontsize=8.3)
 ax1.set_ylabel("稳态周期数 (cycles / op)", fontsize=9.2, color=C_NAVY)
 ax1.set_ylim(0, 8.6)
@@ -274,7 +274,7 @@ plt.close()
 # =========================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6))
 
-names = ["Baseline\n(原版)", "Contest-Min\n(19b CSA)", "finals_v7\n(旧 io.vd)", "finals_v8\n(vdFull直出)"]
+names = ["Baseline\n(原版)", "Contest-Min\n(19b CSA)", "pre_bypass\n(旧 io.vd)", "最终版\n(vdFull直出)"]
 areas = [81.328, 82.518, 86.365, 85.083]
 cols  = [C_GRAY, C_TEAL, C_AMBER, C_CORAL]
 x = np.arange(len(names))
@@ -314,4 +314,4 @@ for b, v, i in zip(b2b, osta_d, range(4)):
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig5_ppa_45nm.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
-print("All 5 finals_v8 300-DPI charts generated cleanly!")
+print("All 5 300-DPI charts generated cleanly!")

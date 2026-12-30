@@ -2,7 +2,7 @@
 # Reproduce VDOT arithmetic datapath formal equivalence verification:
 #   1) Yosys elaboration/hierarchy check on standalone model (prove_vdot_csa.sv)
 #   2) Z3 QF_BV compositional proof (12/12 UNSAT + 2/2 fault-injection SAT)
-# Writes to /tmp/vdot_formal_check.log by default so evidence/v8_formal_equiv.log is never overwritten.
+# Writes to /tmp/vdot_formal_check.log by default so evidence/formal_z3_equiv.log is never overwritten.
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SV="$SCRIPT_DIR/prove_vdot_csa.sv"

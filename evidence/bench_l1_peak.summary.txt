@@ -1,0 +1,10 @@
+=== L1 Peak Throughput & RAW Latency Sweep ===
+L1_base_contest: N200=886 N400=1686 N800=3286
+L1_vdot_indep: N200=270 N400=470 N800=870
+L1_vdot16_indep: N200=270 N400=470 N800=870
+L1_vdot_acc_raw: N200=1464 N400=2864 N800=5664
+L1_vdot16_acc_raw: N200=1464 N400=2864 N800=5664
+L1_vdot16_acc_4way: N200=1467 N400=2867 N800=5667
+L1_DONE
+[PERF ][time=               64068] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
+[0m[35mCore-0 instrCnt = 19,294, cycleCnt = 64,065, IPC = 0.301163
