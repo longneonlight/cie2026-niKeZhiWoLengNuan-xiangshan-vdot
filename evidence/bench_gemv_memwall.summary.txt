@@ -1,4 +1,4 @@
-emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 27 2026, 06:30:27
 === GEMV Memory-Wall Inflection Curve (4KB Hot L1D -> 128KB Cold Beyond-L1D) ===
 4KB_HOT_16x256    rvv4  cyc=1993 inst=1607 OK
 4KB_HOT_16x256    vd4   cyc=941 inst=1207 OK

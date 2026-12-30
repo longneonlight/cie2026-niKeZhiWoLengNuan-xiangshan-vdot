@@ -1,7 +1,7 @@
-emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 27 2026, 06:30:27
 Using simulated 32768B flash
 Using simulated 8386560MB RAM
-The image is /tmp/vdot_v8_bins/bench_stories260k_real.bin
+The image is /tmp/vdot_bins/bench_stories260k_llm.bin
 === Real 5-Layer W8A8 stories260K Transformer (RMSNorm+RoPE+Softmax+SwiGLU, 2 tokens: Once upon) ===
 S260K_rvv_4row    cyc=562401 inst=539518 toks=403,407 BIT_EXACT_OK
 S260K_vdot16_4row cyc=317060 inst=482635 toks=403,407 BIT_EXACT_OK

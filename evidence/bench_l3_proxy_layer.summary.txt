@@ -1,4 +1,4 @@
-emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 27 2026, 06:30:27
 === L3 W8A8 Integer Proxy Micro-Layer (D=32, H=2, FFN=64, V=16, 11,776 MACs) ===
 LLM_layer_scalar      cyc=23288 inst=91880 tok=11 top0=00007cb3 OK
 LLM_layer_rvv_4row    cyc=11326 inst=16616 tok=11 top0=00007cb3 OK

@@ -1,6 +1,6 @@
 === 1. Native GNU as (binutils 2.42 patched) Assemble + Disassemble (all 5 vdot family instructions) ===
 
-/tmp/sprint3_binutils/test_vdot_asm.o:     file format elf64-littleriscv
+test_vdot_asm.o:     file format elf64-littleriscv
 
 
 Disassembly of section .text:
@@ -14,9 +14,9 @@ Disassembly of section .text:
   14:	5620a657          	vdot2.vv	v12,v2,v1
   18:	8082                	ret
 
-=== 2. Real Disassembly of W8A8 Transformer Decoder Layer ELF (bench_l3_llm_block_v7.elf: gemv_vdot16_8row inner loop) ===
+=== 2. Real Disassembly of W8A8 Transformer Decoder Layer ELF (bench_l3_proxy_layer.elf: gemv_vdot16_8row inner loop) ===
 
-/tmp/sprint3_binutils/llm_nodata.elf:     file format elf64-littleriscv
+bench_l3_proxy_layer.elf:     file format elf64-littleriscv
 
 
 Disassembly of section .text:

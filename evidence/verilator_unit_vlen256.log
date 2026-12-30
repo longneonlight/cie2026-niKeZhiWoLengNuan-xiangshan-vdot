@@ -1,4 +1,4 @@
-=== VIMacU VLEN=256 finals_v8 Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===
+=== VIMacU (VLEN=256, 4xVIMac64b) Verilator RTL 1,050,000-Vector Randomized Equivalence Test ===
   vdot.vv (SEW=8, 16x int8)          :  150000 random vectors | FAILS=0 | PASS
   vdot.acc.vv (SEW=8, 16x int8)      :  150000 random vectors | FAILS=0 | PASS
   vdot16.vv (SEW=8, 32x int8)        :  150000 random vectors | FAILS=0 | PASS

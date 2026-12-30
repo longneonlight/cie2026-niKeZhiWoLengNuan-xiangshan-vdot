@@ -31,6 +31,13 @@ for src in \
   echo "BUILT: $OUT/${base}.bin"
 done
 
+# Isolated 128KB cold-weight GEMV [PERF] counter ablation (MODE 0=empty, 1=vd4, 2=vd8)
+for m in 0 1 2; do
+  "$CC" $CFLAGS -DABLATION_MODE="$m" "$CODE_DIR/bench/bench_gemv_perf_ablation.c" -o "$OUT/bench_gemv_perf_ablation_m${m}.elf"
+  "$OBJCOPY" -O binary "$OUT/bench_gemv_perf_ablation_m${m}.elf" "$OUT/bench_gemv_perf_ablation_m${m}.bin"
+  echo "BUILT: $OUT/bench_gemv_perf_ablation_m${m}.bin"
+done
+
 # Optional: build real 5-layer stories260K benchmark if quantized weight header is present
 S260K_H="${STORIES260K_OUT:-/tmp/stories260k_q8.h}"
 if [ -f "$S260K_H" ]; then

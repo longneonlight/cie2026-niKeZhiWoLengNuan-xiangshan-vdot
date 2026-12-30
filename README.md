@@ -205,7 +205,7 @@ python3 scripts/check-decode-disjoint.py --xs "$NOOP_HOME"
 bash code/bench/build_all.sh /tmp/vdot_bins
 bash scripts/run_all_emu_tests.sh /tmp/vdot_bins
 
-# 5. 运行性能基准（示例：L1 峰值与 L2 长内积）
+# 5. 运行性能基准（含 L1/L2/GEMV/发射带宽/代理微层及 bench_gemv_perf_ablation_m{0,1,2}.bin）
 "$NOOP_HOME/build/emu" -i /tmp/vdot_bins/bench_l1_peak.bin --no-diff
 "$NOOP_HOME/build/emu" -i /tmp/vdot_bins/bench_l2_long_dot.bin --no-diff
 

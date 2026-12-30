@@ -40,9 +40,16 @@ static void calc_ref(uint32_t op, int sew, const uint32_t s0[8], const uint32_t 
     }
 }
 
+template <class T>
+static auto set_out_ready(T *d, int) -> decltype((void)(d->io_out_ready = 1)) {
+    d->io_out_ready = 1;
+}
+template <class T>
+static void set_out_ready(T *, long) {}
+
 int main() {
     VVIMacU* dut = new VVIMacU;
-    dut->reset = 1; dut->io_in_valid = 0; dut->io_out_ready = 1;
+    dut->reset = 1; dut->io_in_valid = 0; set_out_ready(dut, 0);
     for (int i = 0; i < 4; i++) {
         dut->clock = 0; dut->eval();
         dut->clock = 1; dut->eval();

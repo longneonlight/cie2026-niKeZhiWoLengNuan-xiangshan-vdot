@@ -1,4 +1,4 @@
-emu-finals-v8 compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 27 2026, 06:30:27
 === Vector Issue/Dispatch Bandwidth Microbenchmark (vle8 + vdot16.acc) ===
 PURE_8x_VDOT16_ACC  iters=64 cyc=669 inst=646
 PURE_8x_VDOT16_ACC  iters=128 cyc=1155 inst=1286

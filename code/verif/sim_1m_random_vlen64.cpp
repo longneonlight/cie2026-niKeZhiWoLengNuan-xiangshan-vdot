@@ -44,6 +44,13 @@ static inline uint64_t ref_vdot64(uint32_t op, uint32_t sew, uint64_t vs1, uint6
     return 0ULL;
 }
 
+template <class T>
+static auto set_out_ready(T *d, int) -> decltype((void)(d->io_out_ready = 1)) {
+    d->io_out_ready = 1;
+}
+template <class T>
+static void set_out_ready(T *, long) {}
+
 static void tick(VVIMacU *dut) {
     dut->clock = 0; dut->eval();
     dut->clock = 1; dut->eval();
@@ -54,7 +61,7 @@ int main(int argc, char **argv) {
     auto *dut = new VVIMacU;
     dut->reset = 1;
     dut->io_in_valid = 0;
-    dut->io_out_ready = 1;
+    set_out_ready(dut, 0);
     for (int i = 0; i < 4; ++i) tick(dut);
     dut->reset = 0;
 
@@ -91,15 +98,9 @@ int main(int argc, char **argv) {
             dut->io_in_valid = inj ? 1 : 0;
             dut->io_in_bits_ctrl_fuOpType = m.op;
             dut->io_in_bits_ctrl_vpu_vsew = m.sew;
-            dut->io_in_bits_ctrl_vpu_vlmul = 0;
-            dut->io_in_bits_ctrl_vpu_vstart = 0;
-            dut->io_in_bits_ctrl_vpu_vm = 1;
-            dut->io_in_bits_ctrl_vpu_vta = 1;
-            dut->io_in_bits_ctrl_vpu_vma = 1;
             dut->io_in_bits_data_src_0 = vs1;
             dut->io_in_bits_data_src_1 = vs2;
             dut->io_in_bits_data_src_2 = oldVd;
-            dut->io_in_bits_data_src_4 = 8;
 
             // External S2 pipe signals (2-cycle latency)
             dut->io_in_bits_validPipe_2 = q_vld[1] ? 1 : 0;
