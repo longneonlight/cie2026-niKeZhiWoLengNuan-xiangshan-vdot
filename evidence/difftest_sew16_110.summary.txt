@@ -1,6 +1,6 @@
-emu compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 31 2026, 01:45:10
 === SEW=16 Polymorphic vdot16 / vdot16.acc Difftest ===
 SEW16_CHECKS=110 FAILS=0 CKSUM=4f4802f2
 RESULT: PASS
-[PERF ][time=               28284] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
-[0m[35mCore-0 instrCnt = 24,857, cycleCnt = 28,281, IPC = 0.878929
+[PERF ][time=               28284] SimTop.l_soCore 0: HIT GOOD TRAP at pc = 0x80000016
+Core-0 instrCnt = 24,857, cycleCnt = 28,281, IPC = 0.878929

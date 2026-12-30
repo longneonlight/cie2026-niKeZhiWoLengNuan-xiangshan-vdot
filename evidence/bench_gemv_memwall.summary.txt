@@ -1,4 +1,4 @@
-emu compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 31 2026, 01:45:10
 === GEMV Memory-Wall Inflection Curve (4KB Hot L1D -> 128KB Cold Beyond-L1D) ===
 4KB_HOT_16x256    rvv4  cyc=1993 inst=1607 OK
 4KB_HOT_16x256    vd4   cyc=941 inst=1207 OK
@@ -16,5 +16,5 @@ emu compiled at Dec 27 2026, 06:30:27
 128KB_COLD_128x1K vd4   cyc=22186 inst=35579 OK
 128KB_COLD_128x1K vd8   cyc=22805 inst=30366 OK
 MEMWALL_DONE
-[PERF ][time=              703567] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
-[0m[35mCore-0 instrCnt = 802,559, cycleCnt = 703,564, IPC = 1.140705
+[PERF ][time=              703567] SimTop.l_soCore 0: HIT GOOD TRAP at pc = 0x80000016
+Core-0 instrCnt = 802,559, cycleCnt = 703,564, IPC = 1.140705

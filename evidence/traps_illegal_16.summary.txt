@@ -1,6 +1,6 @@
-emu compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 31 2026, 01:45:10
 === VDOT Illegal-Config Trap Self-Test (16 cases) ===
 TRAP_CHECKS=16 FAILS=0
 RESULT: PASS
-[PERF ][time=               14217] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
-[0m[35mCore-0 instrCnt = 1,050, cycleCnt = 14,214, IPC = 0.073871
+[PERF ][time=               14217] SimTop.l_soCore 0: HIT GOOD TRAP at pc = 0x80000016
+Core-0 instrCnt = 1,050, cycleCnt = 14,214, IPC = 0.073871

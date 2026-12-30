@@ -1,3 +1,4 @@
+emu compiled at Dec 31 2026, 01:45:10
 === L2 K=1024 Long Dot Product (Strong RVV 1-way & 4-way e16m2 vs vdot Family) ===
 L2_scalar          res=fffec43c cyc=2085 inst=7177 OK
 L2_rvv_naive       res=fffec43c cyc=1553 inst=1547 OK
@@ -8,5 +9,5 @@ L2_vdot8           res=fffec43c cyc=1020 inst=1285 OK
 L2_vdot8_acc       res=fffec43c cyc=582 inst=696 OK
 L2_vdot16_acc      res=fffec43c cyc=366 inst=360 OK
 L2_DONE
-[PERF ][time=               62838] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
-[0m[35mCore-0 instrCnt = 54,932, cycleCnt = 62,835, IPC = 0.874226
+[PERF ][time=               62838] SimTop.l_soCore 0: HIT GOOD TRAP at pc = 0x80000016
+Core-0 instrCnt = 54,932, cycleCnt = 62,835, IPC = 0.874226

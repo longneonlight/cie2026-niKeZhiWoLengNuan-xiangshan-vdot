@@ -1,10 +1,10 @@
 === Stage 1: Environment Deployment & vadd.vv Full-Core DiffTest Verification ===
-emu compiled at Dec 27 2026, 06:30:27
+emu compiled at Dec 31 2026, 01:45:10
 hello xiangshan, I am niKeZhiWoLengNuan, 192.168.157.50
 vadd.vv v3: 02 02 02 02 02 02 02 02 PASS
 LANE_B=220044 FAILS=0
-[PERF ][time=               14699] SimTop.l_soCore 0: [32mHIT GOOD TRAP at pc = 0x80000016
-[0m[35mCore-0 instrCnt = 1,609, cycleCnt = 14,696, IPC = 0.109486
+[PERF ][time=               14699] SimTop.l_soCore 0: HIT GOOD TRAP at pc = 0x80000016
+Core-0 instrCnt = 1,609, cycleCnt = 14,696, IPC = 0.109486
 
 === Stage 1: VFEX2 (VIAluFix) Waveform Cycle Snapshot (vadd.vv v3, v1, v2) ===
 === 阶段一：vadd.vv 波形级执行证据（2026-10-29 01:05）===

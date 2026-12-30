@@ -1,4 +1,5 @@
 === 128KB Cold-Weight GEMV Hardware [PERF] Counter Ablation (4-row vd4 vs 8-row vd8) ===
+Build : emu compiled at Dec 31 2026, 01:45:10
 Source: code/bench/bench_gemv_perf_ablation.c (fixed 64KB-aligned buffers, DefaultConfig emu --no-diff)
 Method: Subtract ABLATION_MODE=0 (L2 warm + 128KB L1D eviction baseline) from MODE=1 (vd4) and MODE=2 (vd8).
 
