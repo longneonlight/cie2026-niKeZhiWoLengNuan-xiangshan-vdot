@@ -172,7 +172,7 @@ code/
   ├── verif/    Verilator 单元级百万随机（VLEN=64/128/256）与操作数隔离翻转率验证
   ├── formal/   Z3 算术归约数据通路形式化证明模型与运行脚本
   └── synth/    Nangate 45nm ABC 综合与 OpenSTA 四点脚本及归档顶层（rtl_tops/）
-scripts/      译码表静态互斥校验（check-decode-disjoint.py）与全核测试一键运行（run_all_emu_tests.sh）
+scripts/      译码互斥校验（check-decode-disjoint.py）、离线证据核验（verify_evidence.py）与全核一键测试（run_all_emu_tests.sh）
 charts/       fig01–fig10 全部数据流、优化与实测图（src/ 含 fig01–fig07 的 HTML/SVG 源文件）
 evidence/     按实验归档的全部实测日志与 1:1 映射索引（README.md）
 ```
@@ -182,7 +182,10 @@ evidence/     按实验归档的全部实测日志与 1:1 映射索引（README.
 依赖环境：Ubuntu 22.04，Verilator 5.x，JDK 17，Yosys 0.9（含 `yosys-abc`），OpenSTA 2.0.17，Z3 4.8+，`riscv64-linux-gnu-gcc`。Nangate45 标准单元库 `NangateOpenCellLibrary_typical.lib` 可从开源 [OpenROAD-flow-scripts (`nangate45`)](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/master/flow/platforms/nangate45/lib) 获取。
 
 ```bash
-# 0. 设置环境路径
+# 0. 零依赖离线一键核验（0.2 秒重算全部加速比、PPA 增量、验证总数与仓库 0 断链）
+python3 scripts/verify_evidence.py
+
+# 1. 设置环境路径
 export NOOP_HOME="$HOME/xs-env/XiangShan"
 export NEMU_HOME="$HOME/xs-env/NEMU"
 export NANGATE_LIB="/path/to/NangateOpenCellLibrary_typical.lib"
