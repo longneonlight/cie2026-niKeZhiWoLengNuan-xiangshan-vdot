@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Build 15-slide CIE 2026 Finals PPTX (faithful to original clean large-font style, 微软雅黑 + Consolas)."""
+"""Build 23-slide CIE 2026 Finals PPTX (clean large-font style, 微软雅黑 + Consolas)."""
 from pathlib import Path
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -192,7 +192,7 @@ add_lines(s4, 7.05, 1.55, 5.75, 5.1, [
 add_section("第二部分", "第一版实现与排错记录")
 
 # ==============================================================================
-# P06: V1 — Separate Unit (faithful to user's actual reasoning!)
+# P07: V1 — Separate Unit (faithful to actual reasoning)
 # ==============================================================================
 s6 = prs.slides.add_slide(BLANK)
 add_title(s6, "第一版：不复用主通路，另写一个单元", 6)
@@ -217,7 +217,7 @@ add_table(s6, 6.95, 1.75, 5.65, 3.60,
           col_widths=[1.75, 1.95, 1.95], font_sz=14, hl_last=False)
 
 # ==============================================================================
-# P07: Pitfall 1 — Encoding Conflict (keeps original screenshot!)
+# P08: Pitfall 1 — Encoding Conflict (keeps original screenshot)
 # ==============================================================================
 s7 = prs.slides.add_slide(BLANK)
 add_title(s7, "遇到的问题 1：编码重复", 7)
@@ -261,7 +261,7 @@ add_table(s8, 0.72, 1.65, 11.90, 4.75,
           col_widths=[2.50, 3.30, 6.10], font_sz=14)
 
 # ==============================================================================
-# P09: Pitfall 3 — mcycle on OoO CPU (keeps user's exact 4.0 / 5.1 / 17 story!)
+# P10: Pitfall 3 — mcycle on OoO CPU (keeps exact 4.0 / 5.1 / 17 story)
 # ==============================================================================
 s9 = prs.slides.add_slide(BLANK)
 add_title(s9, "遇到的问题 3：乱序处理器上的 mcycle 表现", 9)
@@ -463,7 +463,7 @@ add_table(s14, 0.72, 1.55, 11.90, 5.05,
               ["L1 峰值吞吐（斜率法 R²=1.000000）", "4.000 拍/轮", "1.000 拍/轮", "4.00×（流水延迟 2 拍）"],
               ["L2 长内积 K=1024（对称 4 路强 RVV）", "586 拍", "366 拍", "1.60×（vs 标量 5.70×）"],
               ["GEMV 访存墙（4KB → 128KB，同 4 行）", "1,993 → 59,007 拍", "941 → 22,186 拍", "2.12× → 2.66×"],
-              ["真实 5 层 stories260K 整网（W8A8）", "562,401 拍", "317,060 / 278,342 拍", "1.77× (4行) / 2.02× (8行)"],
+              ["真实 5 层 stories260K 整网（W8A8）", "562,401 拍", "317,060 / 278,279 拍", "1.77× (4行) / 2.02× (8行)"],
               ["全核 DiffTest + Z3 形式化 + 陷阱自检", "—", "~10⁵ 条锁步 + Z3 全定理 UNSAT", "0 失配，非法陷阱全通过"],
               ["VLEN = 64 / 128 / 256 双向实测缩放", "三档同口径基线", "10⁶ 级随机向量 0 错", "+4.01% / +4.62% / +4.15%，恒 58 级"],
           ],
@@ -477,4 +477,4 @@ add_lines(s15, 0.95, 2.45, 11.2, 1.2, [("谢谢", 54, True, NAVY, FONT_CN)])
 add_lines(s15, 0.95, 3.85, 11.2, 0.6, [("你可知我冷暖队（陈炯、周振杨 · 武汉大学）", 18, False, MUTED, FONT_CN)])
 
 prs.save(str(OUT_PPTX))
-print(f"Saved clean 15-slide PPTX -> {OUT_PPTX} ({OUT_PPTX.stat().st_size} bytes)")
+print(f"Saved clean 23-slide PPTX -> {OUT_PPTX} ({OUT_PPTX.stat().st_size} bytes)")

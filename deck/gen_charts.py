@@ -29,7 +29,7 @@ C_CORAL = "#C0392B"
 C_GRAY  = "#7F8C8D"
 
 # =========================================================================
-# FIG 1: Clean Orthogonal VIMacU Architecture (Zero Arrow/Text Collisions!)
+# FIG 1: Clean Orthogonal VIMacU Architecture (Zero Arrow/Text Collisions)
 # =========================================================================
 fig, ax = plt.subplots(figsize=(12.2, 5.8))
 ax.set_xlim(0, 12.2)
@@ -76,8 +76,8 @@ box(2.50, 0.70, 2.15, 1.45, "既有 Mgu 单元", "普通 vmul/vmacc/vwmul\n数�
 arrow(2.05, 4.05, 2.50, 4.05, C_BLUE)
 arrow(3.57, 2.90, 3.57, 2.15, C_GRAY)
 
-# S2 CSA (cleanly stacked, zero arrow crossings!)
-box(5.15, 3.30, 3.15, 1.45, "共享主 32b 3:2 CSA 树", "前置 Mux 复用 SEW=8 低半区 & SEW=16\n+ Operand Isolation (非 vdot 清零)\n+ oldVd 并入首轮 9→6 压缩 (4 级 FA)", fc="#FDEDEC", ec=C_CORAL, lw=1.9)
+# S2 CSA (cleanly stacked, zero arrow crossings)
+box(5.15, 3.30, 3.15, 1.45, "共享 32b 3:2 CSA 树", "前置 Mux 复用 SEW=8 低半区 & SEW=16\n+ Operand Isolation (非 vdot 清零)\n+ oldVd 并入首轮 9→6 压缩 (4 级 FA)", fc="#FDEDEC", ec=C_CORAL, lw=1.9)
 box(5.15, 1.65, 3.15, 1.25, "高半区 19b 无符号 CSA 树", "Baugh-Wooley 符号位取反消除符号扩展\nint8×int8: ≤393,216 < 2^19 (0 溢出)\n(hiS19, hiC19) 较 32b 树省 40% FA", fc="#E8F6F3", ec=C_TEAL, lw=1.6)
 
 arrow(4.65, 4.10, 5.15, 4.10, C_CORAL)
@@ -87,7 +87,7 @@ ax.plot([2.05, 2.38, 2.38, 4.98, 4.98], [2.42, 2.42, 4.82, 4.82, 4.55], color=C_
 arrow(4.98, 4.55, 5.15, 4.55, C_AMBER, ls=":")
 
 # S2 Output
-box(8.80, 3.15, 3.20, 1.55, "单级最终 32b CPA + vdot2", "4→2 CSA + 1 个 32b CPA (finalSum32)\nvdot2 复用 finalSum32 + 19b CPA+反相器\n整条路径深度 ≤ 原版 58 级 (+0 级!)", fc="#FDEDEC", ec=C_CORAL, lw=1.9)
+box(8.80, 3.15, 3.20, 1.55, "单级最终 32b CPA + vdot2", "4→2 CSA + 1 个 32b CPA (finalSum32)\nvdot2 复用 finalSum32 + 19b CPA+反相器\n整条路径深度 ≤ 原版 58 级 (+0 级)", fc="#FDEDEC", ec=C_CORAL, lw=1.9)
 box(8.80, 1.50, 3.20, 1.15, "单级 2:1 输出 Mux", "Mux(outIsVdot, vdotRes, mgu.vd)\n既有 Mgu 路径仅 1 级 Mux, 零恶化", fc="#EBF5FB", ec=C_NAVY, lw=1.8)
 box(8.80, 0.40, 3.20, 0.78, "写回结果 (2 拍延迟 / 1 条每拍)", "vd[31:0]=sum (vdot2: vd[63:0]), vxsat=0", fc="#EBF5FB", ec=C_BLUE, lw=1.6)
 
@@ -104,12 +104,12 @@ plt.savefig(f"{OUT}/fig1_vimacu_arch.png", dpi=300, bbox_inches="tight", facecol
 plt.close()
 
 # =========================================================================
-# FIG 2: L2 Strong RVV + Genuine v8 GEMV Memory-Wall Curve (4KB->128KB) + Real 5-Layer stories260K
+# FIG 2: L2 Strong RVV + GEMV Memory-Wall Curve (4KB->128KB) + Real 5-Layer stories260K
 # =========================================================================
 fig, (ax0, ax1, ax2) = plt.subplots(1, 3, figsize=(15.0, 4.9))
 colors6 = [C_GRAY, "#5DADE2", C_BLUE, C_AMBER, C_TEAL, C_CORAL]
 
-# Panel 0: L2 K=1024 (v7/v8 identical ISA & pipeline)
+# Panel 0: L2 K=1024 (identical ISA & pipeline)
 l2_cycs = [2085, 699, 586, 1020, 582, 366]
 l2_lbls = ["Scalar\nRV64I", "1路强RVV\nvwmul+add", "4路强RVV\n(最优RVV)", "Contest\nvdot.vv", "Ext\nvdot.acc", "Ext\nvdot16.acc"]
 sp0 = [l2_cycs[0] / c for c in l2_cycs]
@@ -127,7 +127,7 @@ for i, (b, c, sb) in enumerate(zip(b0, l2_cycs, sp0)):
     ax0.text(b.get_x() + b.get_width()/2, b.get_height() + 0.12, txt, ha="center", va="bottom",
              fontsize=6.9, fontweight="bold" if i == 5 else "normal", color=C_CORAL if i == 5 else "#1F2937")
 
-# Panel 1: Genuine v8 GEMV 4KB -> 128KB Memory-Wall Curve (emu-finals-v8 DefaultConfig)
+# Panel 1: GEMV 4KB -> 128KB Memory-Wall Curve (DefaultConfig)
 sizes_lbl = ["4KB\n(热L1D)", "16KB\n(热L1D)", "64KB\n(冷权重)", "96KB\n(超L1D)", "128KB\n(超L1D)"]
 rvv4_c = [1993, 6974, 29664, 44303, 59007]
 v4_c   = [941,  2867, 11314, 16704, 22186]
@@ -152,7 +152,7 @@ for i, (ba, bb, sa, sb) in enumerate(zip(b1a, b1b, sp_v4, sp_v8)):
     ax1.text(bb.get_x() + bb.get_width()/2, bb.get_height() + 0.04, f"{sb:.2f}×",
              ha="center", va="bottom", fontsize=6.7, color="#92400E")
 
-# Panel 2: Real 5-Layer stories260K Transformer (emu-finals-v8 DefaultConfig)
+# Panel 2: Real 5-Layer stories260K Transformer (DefaultConfig)
 s_cycs = [562401, 317060, 278279]
 s_lbls = ["4行强RVV\n(基准 1.00×)", "4行 vdot16.acc\n(严格同分块)", "8行 vdot16.acc\n(分块消融)"]
 sp2 = [s_cycs[0] / c for c in s_cycs]
@@ -219,7 +219,7 @@ for ox, perf, lbl, col, mk in pts:
     ax2.annotate(lbl, xy=(ox, perf), xytext=(ox*dx, perf*y_mul),
                  ha=ha, va="center", fontsize=7.8, fontweight="bold" if mk=="*" else "normal", color=col)
 
-ax2.set_title("香山昆明湖 V2 Roofline (v7 GEMV 32×256，含 4 路 RAW 上界与 8 行消融)", fontsize=10.2, fontweight="bold", color=C_NAVY)
+ax2.set_title("香山昆明湖 V2 Roofline (GEMV 32×256，含 4 路 RAW 上界与 8 行消融)", fontsize=10.2, fontweight="bold", color=C_NAVY)
 ax2.set_xlabel("计算强度 Operational Intensity (MACs / Byte)", fontsize=9.2, color=C_NAVY)
 ax2.set_ylabel("实测有效吞吐 (MACs / cycle)", fontsize=9.2, color=C_NAVY)
 ax2.set_xlim(0.15, 8); ax2.set_ylim(0.3, 25)
@@ -270,7 +270,7 @@ plt.savefig(f"{OUT}/fig4_waveform_burst.png", dpi=300, bbox_inches="tight", face
 plt.close()
 
 # =========================================================================
-# FIG 5: 4-Point Nangate 45nm Area + Timing Evolution (Baseline -> Contest-Min 19b -> v7 -> v8 vdFull Bypass)
+# FIG 5: 4-Point Nangate 45nm Area + Timing Evolution (Baseline -> Contest-Min 19b -> pre_bypass -> Final vdFull Bypass)
 # =========================================================================
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6))
 
@@ -288,7 +288,7 @@ a_lbls = [
     "81.33k µm²\n(基准, 58级)",
     "82.52k µm²\n(+1.46%, 58级)",
     "86.36k µm²\n(+6.19%)",
-    "85.08k µm²\n(+4.62% FU!\n0新增DFF)"
+    "85.08k µm²\n(+4.62% FU,\n0新增DFF)"
 ]
 for b, t, i in zip(bars, a_lbls, range(4)):
     ax1.text(b.get_x() + b.get_width()/2, b.get_height() + 1.8, t, ha="center", va="bottom",
@@ -314,4 +314,4 @@ for b, v, i in zip(b2b, osta_d, range(4)):
 plt.tight_layout()
 plt.savefig(f"{OUT}/fig5_ppa_45nm.png", dpi=300, bbox_inches="tight", facecolor="white")
 plt.close()
-print("All 5 300-DPI charts generated cleanly!")
+print("All 5 300-DPI charts generated cleanly.")

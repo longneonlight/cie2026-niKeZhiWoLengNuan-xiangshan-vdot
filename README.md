@@ -79,7 +79,7 @@
 
 ### 2.4 动态功耗优化：两级操作数隔离门控
 
-因乘法阵列为公用硬件，不隔离时常规 RVV 指令每拍都在驱动挂在后面的归约树产生 `41.07%` 无效翻转。在主 32b CSA 与高半区 19b CSA 入口分别加两级按需锁 0 门控后：纯 RVV 无效翻转 **`41.07% → 0.00%`（-100%）**，8 路 `vdot.acc` 高半区归零（总翻转 `-24.38%`），10% `vdot` + 90% RVV 混合流量净降 **`78.82%`**，全部工况 `OUT_DIFF=0`（见 [`evidence/verilator_unit_vlen128.log`](evidence/verilator_unit_vlen128.log)）。
+因乘法阵列为公用硬件，不隔离时常规 RVV 指令每拍都在驱动挂在后面的归约树产生 `41.07%` 无效翻转。在 32b CSA 与高半区 19b CSA 入口分别加两级按需锁 0 门控后：纯 RVV 无效翻转 **`41.07% → 0.00%`（-100%）**，8 路 `vdot.acc` 高半区归零（总翻转 `-24.38%`），10% `vdot` + 90% RVV 混合流量净降 **`78.82%`**，全部工况 `OUT_DIFF=0`（见 [`evidence/verilator_unit_vlen128.log`](evidence/verilator_unit_vlen128.log)）。
 
 ![操作数隔离门控](charts/fig11_operand_isolation.png)
 
