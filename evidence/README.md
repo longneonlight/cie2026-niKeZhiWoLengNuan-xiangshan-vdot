@@ -18,6 +18,7 @@
 | [`bench_l1_peak.summary.txt`](bench_l1_peak.summary.txt) | `code/bench/bench_l1_peak.c` | L1 峰值斜率法（`R²=1.000000`）与 7 拍 RAW / 4 路交错实测 |
 | [`bench_l2_long_dot.summary.txt`](bench_l2_long_dot.summary.txt) | `code/bench/bench_l2_long_dot.c` | L2 `K=1024` 长内积（标量 / 朴素 RVV / 4 路强 RVV / `vdot` 家族）实测 |
 | [`bench_gemv_memwall.summary.txt`](bench_gemv_memwall.summary.txt) | `code/bench/bench_gemv_memwall.c` | GEMV 4KB→128KB 跨 64KB L1D 冷热访存墙曲线实测 |
+| [`bench_gemv_perf_ablation.summary.txt`](bench_gemv_perf_ablation.summary.txt) | `code/bench/bench_gemv_perf_ablation.c` | 128KB 冷权重 GEMV 4 行 vs 8 行独立硬件 `[PERF]` 计数器消融（L1 预取 / MissQueue / L2 A→D 延迟 / Bank 冲突） |
 | [`bench_issue_bw.summary.txt`](bench_issue_bw.summary.txt) | `code/bench/bench_issue_bw.c` | 向量发射端口带宽诊断（纯 `vdot16.acc` / 纯 `vle8` / 交替配对） |
 | [`bench_l3_proxy_layer.summary.txt`](bench_l3_proxy_layer.summary.txt) | `code/bench/bench_l3_proxy_layer.c` | W8A8 整数代理微层（11,776 MACs）全核实测 |
 | [`bench_stories260k_llm.summary.txt`](bench_stories260k_llm.summary.txt) | `code/bench/bench_stories260k_llm.c` | 真实 5 层 `stories260K` 整网端到端实测（含完整 FP32 非线性算子） |

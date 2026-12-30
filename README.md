@@ -114,7 +114,7 @@
 
 - **L1 流水与 RAW 延迟**：800 条连续突发波形（[`wave_800_burst.txt`](evidence/wave_800_burst.txt)，时序图见 [`fig08`](charts/fig08_waveform_burst.png)）实测收发恒差 2 拍、稳态 1.000 拍/条。单路 `vdot16.acc` 写后读环路为 7.000 拍，4 路交错累加可摊至 1.750 拍。
 - **L2 扩展必要性**：仅用赛题 8 路 `vdot.vv` 耗时 1,020 拍，慢于 4 路强优化 RVV（586 拍）。引入 `.acc` 原地累加与 16 路满载后降至 366 拍（相对强 RVV **1.60×**，相对标量 **5.70×**）。
-- **GEMV 访存墙与发射带宽**：4KB 热 L1D 下 8 行分块更快（814 拍 / 2.45×），而权重跨过 64KB L1D 后 4 行反超 8 行（128KB 时 22,186 vs 22,805 拍，达 5.91 MAC/拍）。发射带宽诊断（[`bench_issue_bw.summary.txt`](evidence/bench_issue_bw.summary.txt)）测得独立 `vdot16.acc` 0.95 拍/条、独立 `vle8` 1.02 拍/条、交替配对 1.94–2.09 拍/对（上限约 8.00 MAC/拍），说明 GEMV 受限于单核向量发射端口带宽而非 `vdot` 执行延迟。
+- **GEMV 访存墙与发射带宽**：4KB 热 L1D 下 8 行分块更快（814 拍 / 2.45×），而权重跨过 64KB L1D 后 4 行反超 8 行（128KB 时 22,186 vs 22,805 拍，达 5.91 MAC/拍）。发射带宽诊断（[`bench_issue_bw.summary.txt`](evidence/bench_issue_bw.summary.txt)）测得独立 `vdot16.acc` 0.95 拍/条、独立 `vle8` 1.02 拍/条、交替配对 1.94–2.09 拍/对（上限约 8.00 MAC/拍），说明 GEMV 受限于单核向量发射端口带宽而非 `vdot` 执行延迟。针对 128KB 拐点的独立硬件 `[PERF]` 计数器消融（[`bench_gemv_perf_ablation.summary.txt`](evidence/bench_gemv_perf_ablation.summary.txt)）证实：两者主缺失数几乎相同（2,050 vs 2,052），但 8 行并发流使 L1 Stride 预取高置信跟踪下降 43.7%、次级缺失合并减半（0.53×），将 MissQueue 占位推高至 1.52×、L2 切片 A→D 排队延迟推高至 2.19×（单次主缺失 7.04 → 15.43 拍）、L1D 回填总延迟增加 78.7%，从而抵消了少执行 3,131 条指令的收益。
 - **真实模型端到端**：5 层 `stories260K` 包含完整 FP32 RMSNorm、RoPE、Softmax 与 SwiGLU 算子。4 行同分块耗时 317,060 拍（**1.77×**，指令数 -10.5%），8 行分块耗时 278,279 拍（**2.02×**），2-token 生成 `" Once upon"` 且末步 512 维 logits 与强 RVV 逐比特一致。
 
 ---
@@ -244,4 +244,3 @@ bash code/bench/build_all.sh /tmp/vdot_bins
 - **PPA 与时序口径**：Nangate 45nm 单 `VIMacU` 综合后估算，不替代后端签核。`code/synth/rtl_tops/` 归档了移除仅用于仿真性能计数器的 `io_perf_*` 端口后的同口径顶层网表。OpenSTA 四点均无 Tcl/netlist 报错，但在 2.0 ns 参考约束下存在负 slack（最终版 WNS -0.46 ns / TNS -539.41 ns），用于同口径相对演进评估。
 - **验证与模型边界**：Z3 证明针对新增算术归约数据通路模型对 ISA 规格的等价性，全核接口与异常由 DiffTest 与 10⁶ 级 Verilator 随机覆盖。`stories260K` 为真实预训练 5 层算法验证小模型，末步 logits 与同代码 RVV 逐比特一致。
 - **工具链、位宽与许可证边界**：Binutils 与 NEMU 补丁为赛题本地定制件。全核协同仿真基于 `VLEN=128`，`VLEN=64 / 256` 完成了真实 RTL 生成、10⁶ 级单元随机与 45nm 综合/OpenSTA 评估。许可证划分见 [`LICENSE`](LICENSE)（本仓原创内容与香山/NEMU 补丁遵循 Mulan PSL v2，`patches/binutils-2.42-vdot.diff` 遵循 GPL-3.0-or-later）。
-- **访存归因说明**：64KB 起 4 行分块反超 8 行与流式预取/MSHR 争用假说一致，尚待硬件性能计数器消融作进一步定量确认。

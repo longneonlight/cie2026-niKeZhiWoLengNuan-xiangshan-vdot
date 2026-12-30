@@ -1,0 +1,40 @@
+=== 128KB Cold-Weight GEMV Hardware [PERF] Counter Ablation (4-row vd4 vs 8-row vd8) ===
+Source: code/bench/bench_gemv_perf_ablation.c (fixed 64KB-aligned buffers, DefaultConfig emu --no-diff)
+Method: Subtract ABLATION_MODE=0 (L2 warm + 128KB L1D eviction baseline) from MODE=1 (vd4) and MODE=2 (vd8).
+
+[1] Kernel Timing & Bit-Exact Verification
+  MODE=0 (empty) : ABLATION_MODE=0 cyc=61 inst=4 cksum=0x00000000 | [0m[35mCore-0 instrCnt = 34,213, cycleCnt = 36,607, IPC = 0.934603
+  MODE=1 (vd4)   : ABLATION_MODE=1 cyc=22214 inst=31544 cksum=0x84594800 | [0m[35mCore-0 instrCnt = 65,872, cycleCnt = 59,276, IPC = 1.111276
+  MODE=2 (vd8)   : ABLATION_MODE=2 cyc=22882 inst=28413 cksum=0x84594800 | [0m[35mCore-0 instrCnt = 62,741, cycleCnt = 59,886, IPC = 1.047674
+  Kernel delta   : vd8 executes 3,131 fewer insts (28,413 vs 31,544) yet takes +668 more cycles (22,882 vs 22,214, +3.01%); cksum match=0x84594800
+
+[2] Isolated XiangShan Hardware [PERF] Counter Deltas (kernel minus MODE=0 baseline)
+   vd4_delta   vd8_delta     vd8-vd4    ratio  counter
+  ------------------------------------------------------------------------------------------------------------
+       82899       46688      -36211    0.56x  core_with_l2.core.memBlock.inner.l1PrefetcherOpt.stride_meta_array:high_conf_num_sum
+      292812      300160       +7348    1.03x  core_with_l2.core.memBlock.inner.l1PrefetcherOpt.stream_bit_vec_array:bit_vector_active_sum
+        2050        2052          +2    1.00x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue.entries_*:miss_req_primary
+        1437         756        -681    0.53x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue.entries_*:miss_req_merged
+       32158       48778      +16620    1.52x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue:utilization
+       21617       38628      +17011    1.79x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue:miss_load_refill_latency
+       25703       42710      +17007    1.66x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue.entries_*:load_miss_penalty_to_use
+       20541       37747      +17206    1.84x  core_with_l2.core.memBlock.inner.dcache.dcache.missQueue.entries_*:penalty_waiting_for_channel_D
+       14428       31661      +17233    2.19x  core_with_l2.l2top.inner.l2cache.slices_*:a_to_d_delay_sum
+        5740        4924        -816    0.86x  core_with_l2.core.memBlock.inner.dcache.dcache.ldu_*:load_miss
+        6222        6338        +116    1.02x  core_with_l2.core.memBlock.inner.dcache.dcache.ldu_*:load_replay
+        2262        2125        -137    0.94x  core_with_l2.core.memBlock.inner.dcache.dcache.ldu_*:load_replay_for_dcache_no_mshr
+        6545        6965        +420    1.06x  core_with_l2.core.memBlock.inner.dcache.dcache.ldu_*:load_replay_for_dcache_conflict
+        6545        6965        +420    1.06x  core_with_l2.core.memBlock.inner.dcache.dcache.ldu_*:dcache_read_bank_conflict
+      518940      578592      +59652    1.11x  core_with_l2.core.memBlock.inner.lsq.loadQueue.virtualLoadQueue:utilization
+     5261256     5588751     +327495    1.06x  core_with_l2.core.backend.inner.ctrlBlock.rob:load_latency_execute
+       13649       49324      +35675    3.61x  core_with_l2.core.backend.inner.ctrlBlock.rob:vimac_latency_commit
+
+[3] Derived Per-Primary-Miss Latency & Attribution
+  Primary misses (2,048 weight lines + misc) : vd4=2050, vd8=2052 (identical footprint)
+  L2 slice A->D delay / primary miss         : vd4=7.04 cyc -> vd8=15.43 cyc (2.19x)
+  L1D miss refill latency / primary miss     : vd4=10.54 cyc -> vd8=18.82 cyc (1.79x)
+  Root cause confirmed: vd8 does NOT fail due to MSHR-full replay (no_mshr replay is 2,125 vs 2,262, 0.94x).
+  Instead, interleaving 8 concurrent 1KB-strided cold streams reduces L1 stride prefetcher high-confidence
+  tracking by 43.7% (82,899 -> 46,688) and halves secondary miss merging (1,437 -> 756, 0.53x), pushing
+  MissQueue occupancy to 1.52x (32,158 -> 48,778), L2 slice A->D queueing delay to 2.19x (14,428 -> 31,661),
+  L1D refill latency to 1.79x (21,617 -> 38,628), and L1D read bank conflicts by +6.4% (6,545 -> 6,965).
