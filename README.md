@@ -63,7 +63,7 @@
 
 ### 2.2 最长路径时序优化：`vdFull` 寄存器直出旁路
 
-早期从 `VIMac64b.io.vd` 取低半区乘积时，信号被迫先穿过给 `vsmul` 等定点指令准备的舍入、饱和与条件判断电路，OpenSTA S2 路径从原版 `2.157 ns` 飙升至 `3.034 ns`（`+40.7%`）。在 `YunSuan/VIMac64b.scala` 仅增 **4 行只读连线** `io.vdFull := walOut` 直接从 S2 寄存器 Q 端分叉绕开舍入链后，S2 延迟直降至 **`2.286 ns`（-24.7%，仅比原版多 `0.129 ns`）**，且综合器不再被迫换用大驱动单元保时序，面积反而再省 **`1,282 µm²`**。
+早期从 `VIMac64b.io.vd` 取低半区乘积时，数据通路串联了定点指令（如 `vsmul`）使用的舍入、饱和与条件判断电路，OpenSTA S2 路径从原版 `2.157 ns` 增至 `3.034 ns`（`+40.7%`）。在 `YunSuan/VIMac64b.scala` 增加 **4 行只读连线** `io.vdFull := walOut`，从 S2 寄存器 Q 端直接分叉绕开舍入链后，S2 延迟降至 **`2.286 ns`（-24.7%，较原版增加 `0.129 ns`）**；由于时序压力缓解，综合器减少大驱动单元替换，单单元面积同步减少 **`1,282 µm²`**。
 
 ![vdFull 寄存器直出旁路时序优化](charts/fig8_vdfull_bypass.png)
 
@@ -71,7 +71,7 @@
 
 ### 2.3 面积优化：高半区 19 位 Baugh-Wooley 偏置树“一加一减”
 
-高半区 8 个有符号 `int16` 乘积若直接符号扩展到 32 位压缩，高 13 位全加器都在处理冗余符号位。入口处仅用 **8 个反相器** 将每个乘积的符号位 `bit15` 取反（数学等价于每项 `+2¹⁵`，全变正数），8 项偏置和最大 `393,216 < 2¹⁹` 严格零溢出，高半区压缩树宽直接缩至 **19 位**；出口分两条路零延迟抵消 `+2¹⁸`：`vdot16 / .acc` 借 `oldVd[31:18] − 1` 与 CSA 并行折叠，`vdot2.vv` 高路只需 **1 个反相器** 将 `bit18` 取反还原符号位。
+高半区 8 个有符号 `int16` 乘积若直接符号扩展到 32 位压缩，高 13 位全加器均用于处理冗余符号位。入口处用 **8 个反相器** 将每个乘积的符号位 `bit15` 取反（数学上等价于每项加 `+2¹⁵`，全部转为正无符号数），8 项偏置和最大 `393,216 < 2¹⁹` 不发生溢出，高半区压缩树宽缩至 **19 位**。出口按两条路径无额外延迟抵消 `+2¹⁸`：`vdot16 / .acc` 通过并行 14 位减法器 `oldVd[31:18] − 1` 将偏置折叠进 `oldVd` 支路，`vdot2.vv` 高路则以 **1 个反相器** 取反 `bit18` 还原符号位。
 
 ![19b 偏置树一加一减数据流](charts/fig9_19b_bias_flow.png)
 
@@ -79,7 +79,7 @@
 
 ### 2.4 动态功耗优化：两级操作数隔离门控
 
-因乘法阵列为公用硬件，不隔离时常规 RVV 指令每拍都在驱动挂在后面的归约树产生 `41.07%` 无效翻转。在 32b CSA 与高半区 19b CSA 入口分别加两级按需锁 0 门控后：纯 RVV 无效翻转 **`41.07% → 0.00%`（-100%）**，8 路 `vdot.acc` 高半区归零（总翻转 `-24.38%`），10% `vdot` + 90% RVV 混合流量净降 **`78.82%`**，全部工况 `OUT_DIFF=0`（见 [`evidence/verilator_unit_vlen128.log`](evidence/verilator_unit_vlen128.log)）。
+由于两颗 `VIMac64b` 由常规 RVV 与 `vdot` 家族共用，未加隔离时常规向量指令每拍均会驱动后级归约树产生 `41.07%` 无效翻转。在 32b CSA 与高半区 19b CSA 入口分别增设按需置零门控后，纯常规 RVV 下的归约树翻转降至 **`0.00%`（-100%）**，8 路 `vdot.acc` 高半区归零（总翻转 `-24.38%`），10% `vdot` + 90% RVV 混合流量净降 **`78.82%`**，全部工况输出逐比特一致（`OUT_DIFF=0`，见 [`evidence/verilator_unit_vlen128.log`](evidence/verilator_unit_vlen128.log)）。
 
 ![操作数隔离门控](charts/fig11_operand_isolation.png)
 
@@ -89,17 +89,17 @@
 
 ### 3.1 全栈性能实测（完整 `DefaultConfig` 含 4 切片 L3）
 
-从 L1 峰值斜率法一路测到跨 L1D 访存墙与真实 5 层预训练大模型（L2 起全部对标手写 4 路强优化 RVV 基线）：
+性能评测覆盖 L1 稳态吞吐、L2 长内积、跨 64KB L1D 访存墙 GEMV 与真实 5 层预训练小模型 `stories260K`，L2 起均以手写 4 路展开强优化 RVV 为基线：
 
 ![L2 长内积 + GEMV 访存墙 + stories260K 实测](charts/fig2_l2_l3_speedup.png)
 
 | 基准 | 基线 | `vdot16.acc`（同分块） | 关键发现 / 消融 | 实测证据 |
 |---|---|---|---|---|
-| **L1 峰值与 RAW** | 4 指令参考环 `4.000` 拍/轮 | `1.000` 拍/轮（**`4.00×`**） | 流水延迟 2 拍（800 连发 800 拍）；单路 RAW 7 拍，4 路交错藏到 `1.75` 拍 | [`bench_l1_peak.summary.txt`](evidence/bench_l1_peak.summary.txt) |
-| **L2 长内积 `K=1024`** | 对称 4 路强 RVV `586` 拍 | `366` 拍（**`1.60×`** / `5.70×` 标量） | 仅靠赛题 `vdot.vv` 为 `1,020` 拍，实证扩展 `.acc` 与 16 路的必要性 | [`bench_l2_long_dot.summary.txt`](evidence/bench_l2_long_dot.summary.txt) |
-| **GEMV 访存墙 `4→128KB`** | 4 行强 RVV `1,993→59,007` 拍 | `941→22,186` 拍（**`2.12×→2.66×`**） | 128KB 达 `5.91 MAC/拍`；跨过 64KB L1D 后 **4 行反超 8 行**（`22,186` vs `22,805`） | [`bench_gemv_memwall.summary.txt`](evidence/bench_gemv_memwall.summary.txt) |
+| **L1 峰值与 RAW** | 4 指令参考环 `4.000` 拍/轮 | `1.000` 拍/轮（**`4.00×`**） | 流水延迟 2 拍（800 连发 800 拍），单路 RAW 7 拍，4 路交错摊至 `1.75` 拍 | [`bench_l1_peak.summary.txt`](evidence/bench_l1_peak.summary.txt) |
+| **L2 长内积 `K=1024`** | 对称 4 路强 RVV `586` 拍 | `366` 拍（**`1.60×`** / `5.70×` 标量） | 仅用赛题 `vdot.vv` 为 `1,020` 拍，体现 `.acc` 与 16 路扩展的收益 | [`bench_l2_long_dot.summary.txt`](evidence/bench_l2_long_dot.summary.txt) |
+| **GEMV 访存墙 `4→128KB`** | 4 行强 RVV `1,993→59,007` 拍 | `941→22,186` 拍（**`2.12×→2.66×`**） | 128KB 达 `5.91 MAC/拍`，跨过 64KB L1D 后 **4 行反超 8 行**（`22,186` vs `22,805`） | [`bench_gemv_memwall.summary.txt`](evidence/bench_gemv_memwall.summary.txt) |
 | **W8A8 代理微层** | 4 行强 RVV `11,326` 拍 | `6,084` 拍（**`1.86×`** / `3.83×` 标量） | `11,776 MACs` 全整数 Attention + FFN 流水 | [`bench_l3_proxy_layer.summary.txt`](evidence/bench_l3_proxy_layer.summary.txt) |
-| **真实 5 层 `stories260K`** | 4 行强 RVV `562,401` 拍 | `317,060` 拍（**`1.77×`**，指令 `-10.5%`） | 8 行 `278,279` 拍（**`2.02×`**）；含真 FP32 算子，生成 `" Once upon"` 末步 logits 逐比特一致 | [`bench_stories260k_llm.summary.txt`](evidence/bench_stories260k_llm.summary.txt) |
+| **真实 5 层 `stories260K`** | 4 行强 RVV `562,401` 拍 | `317,060` 拍（**`1.77×`**，指令 `-10.5%`） | 8 行 `278,279` 拍（**`2.02×`**），含真 FP32 算子，生成 `" Once upon"` 末步 logits 逐比特一致 | [`bench_stories260k_llm.summary.txt`](evidence/bench_stories260k_llm.summary.txt) |
 
 > 发射带宽边际斜率诊断（[`bench_issue_bw.summary.txt`](evidence/bench_issue_bw.summary.txt)）：纯 `vdot16.acc` `0.95` 拍/条、纯 `vle8` `1.02` 拍/条、交替配对 `1.94–2.09` 拍/对（上限 `8.00 MAC/拍`），说明 GEMV 受限于单核向量发射端口带宽而非 `vdot` 执行延迟。
 
@@ -191,4 +191,4 @@ bash code/bench/run_verilator_unit.sh "$NOOP_HOME/build/rtl"
 - **PPA 与时序口径**：Nangate 45nm 单 `VIMacU` 综合后估算（非后端 sign-off）。OpenSTA 四点均无 Tcl/netlist Error，但 `2.0 ns` 约束下存在负 slack（最终版 WNS `−0.46 ns` / TNS `−539.41 ns`），用于同口径相对演进评估。
 - **验证与模型边界**：Z3 证的是新增算术归约数据通路模型对 ISA 规格的等价性，全核接口与异常由 DiffTest 和 `10⁶` 级 Verilator 随机覆盖；`stories260K` 为真实预训练 5 层算法验证小模型（末步 logits 与同代码 RVV 逐比特一致）。
 - **工具链与位宽边界**：Binutils 与 NEMU 补丁为赛题本地定制件，非上游合入 PR；全核协同仿真基于 `VLEN=128`，`VLEN=64 / 256` 完成了真 RTL 生成、`10⁶` 级单元随机与 45nm 综合/OpenSTA 评估。
-- **访存归因说明**：64KB 起 4 行分块反超 8 行与流式预取/MSHR 争用假说一致，尚待硬件事件计数器消融进一步定量验证。
+- **访存归因说明**：64KB 起 4 行分块反超 8 行与流式预取/MSHR 争用假说一致，尚待硬件性能计数器消融作进一步定量确认。
